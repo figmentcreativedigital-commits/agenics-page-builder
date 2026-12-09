@@ -2,6 +2,7 @@ import { KEEP_ENOUGH, fitOf, frameCrop } from "./crop";
 import { IMAGE_KINDS, MODULES, bgOf, isShown, moduleFields } from "./modules";
 import { inlineLinks, plainText } from "./richtext";
 import { countWords, getAt } from "./path";
+import { linkProblems, useRules } from "./tracking";
 import type { Bg, CtaVal, ImageVal, Limit, ModuleInstance, PageDoc } from "./types";
 
 /** The color a section shows: its chosen background, or its fixed navy treatment. */
@@ -89,6 +90,25 @@ export function checkPage(page: PageDoc): Issue[] {
   if (!page.metaDescription) out.push({ level: "warn", message: "Write a Google description in Page settings (140–160 characters)." });
   else if (page.metaDescription.length < 140 || page.metaDescription.length > 160)
     out.push({ level: "warn", message: `Google description is ${page.metaDescription.length} characters; aim for 140–160.` });
+
+  // Tracked links (Page settings › Tracking). Only for pages that have tracking turned on.
+  const t = page.tracking;
+  if (t) {
+    const tax = useRules.getState().taxonomy;
+    if (!t.goal || !t.audience)
+      out.push({ level: "warn", message: "Tracking: choose the campaign's goal and audience in Page settings › Tracking." });
+    if (!page.slug && t.links.some((l) => !("url" in l.destination)))
+      out.push({ level: "warn", message: "Tracking: give the page a web address, so its tracked links have somewhere to go." });
+    t.links.forEach((l) => {
+      const name = `Tracking: “${l.label || "Untitled link"}”`;
+      if ("url" in l.destination && !/^https:\/\/[^\s]+$/i.test(l.destination.url))
+        out.push({ level: "error", message: `${name} goes to an address that isn't a full https:// address. Fix it or use the page address.` });
+      else {
+        const problems = linkProblems(tax, page, t, l).filter((p) => !/address/.test(p));
+        if (problems.length) out.push({ level: "warn", message: `${name}: ${problems.join(", ")}.` });
+      }
+    });
+  }
 
   // In-page links must point at a section anchor that exists
   const anchors = new Set(mods.map((m) => m.anchor).filter(Boolean));

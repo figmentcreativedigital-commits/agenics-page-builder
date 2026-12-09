@@ -1,0 +1,1093 @@
+{
+ "version": 1,
+ "specVersion": "0.2-draft",
+ "steps": [
+  {
+   "key": "goal",
+   "label": "Goal",
+   "description": "What the campaign is meant to achieve.",
+   "section": "campaign",
+   "required": true,
+   "options": [
+    {
+     "value": "awareness",
+     "label": "Awareness",
+     "description": "Get Agenics in front of people who do not know it yet"
+    },
+    {
+     "value": "acquisition",
+     "label": "Acquisition",
+     "description": "Win a first order or inquiry"
+    },
+    {
+     "value": "conversion",
+     "label": "Conversion",
+     "description": "Turn an interested visitor into a buyer"
+    },
+    {
+     "value": "reorder",
+     "label": "Reorder",
+     "description": "Get a customer to order the next kit"
+    },
+    {
+     "value": "retention",
+     "label": "Retention",
+     "description": "Keep current customers testing on schedule"
+    },
+    {
+     "value": "reactivation",
+     "label": "Reactivation",
+     "description": "Bring back lapsed customers"
+    },
+    {
+     "value": "education",
+     "label": "Education",
+     "description": "Teach waterline and water quality topics"
+    }
+   ]
+  },
+  {
+   "key": "audience",
+   "label": "Audience",
+   "description": "Who the link is aimed at.",
+   "section": "campaign",
+   "required": true,
+   "options": [
+    {
+     "value": "dental_prospect",
+     "label": "Dental prospect",
+     "description": "Dental practices that have not bought yet"
+    },
+    {
+     "value": "dental_customer",
+     "label": "Dental customer",
+     "description": "Dental practices that already buy"
+    },
+    {
+     "value": "dso",
+     "label": "DSO",
+     "description": "Dental service organizations"
+    },
+    {
+     "value": "sterile_processing",
+     "label": "Sterile processing",
+     "description": "Sterile processing departments (ST108)"
+    },
+    {
+     "value": "institution",
+     "label": "Institution",
+     "description": "Institutions and community health centers"
+    },
+    {
+     "value": "consultant",
+     "label": "Consultant",
+     "description": "Infection control and compliance consultants"
+    }
+   ]
+  },
+  {
+   "key": "product",
+   "label": "Product",
+   "description": "The product the link promotes.",
+   "section": "campaign",
+   "required": true,
+   "options": [
+    {
+     "value": "mycheck",
+     "label": "MyCheck",
+     "description": "In-office test"
+    },
+    {
+     "value": "standardcheck",
+     "label": "StandardCheck",
+     "description": "Mail-in test"
+    },
+    {
+     "value": "mailin_24hr",
+     "label": "24-Hour mail-in",
+     "description": "Mail-in test, 24-hour results"
+    },
+    {
+     "value": "affirmcritical",
+     "label": "AffirmCritical",
+     "description": "ST108 sterile processing test"
+    },
+    {
+     "value": "insights",
+     "label": "INSIGHTS",
+     "description": "Reporting and results platform"
+    },
+    {
+     "value": "brand",
+     "label": "Brand",
+     "description": "Several products, or none"
+    }
+   ]
+  },
+  {
+   "key": "initiative",
+   "label": "Initiative",
+   "description": "The program or effort the link belongs to.",
+   "section": "campaign",
+   "required": true,
+   "options": [
+    {
+     "value": "product_launch",
+     "label": "Product launch",
+     "description": ""
+    },
+    {
+     "value": "trade_show",
+     "label": "Trade show",
+     "description": ""
+    },
+    {
+     "value": "webinar",
+     "label": "Webinar",
+     "description": ""
+    },
+    {
+     "value": "lifecycle_email",
+     "label": "Lifecycle email",
+     "description": ""
+    },
+    {
+     "value": "test_reminder",
+     "label": "Test reminder",
+     "description": ""
+    },
+    {
+     "value": "promotion",
+     "label": "Promotion",
+     "description": ""
+    },
+    {
+     "value": "content",
+     "label": "Content",
+     "description": ""
+    },
+    {
+     "value": "compliance_update",
+     "label": "Compliance update",
+     "description": ""
+    },
+    {
+     "value": "paid_search",
+     "label": "Paid search",
+     "description": ""
+    },
+    {
+     "value": "paid_social",
+     "label": "Paid social",
+     "description": ""
+    },
+    {
+     "value": "paid_display",
+     "label": "Paid display",
+     "description": ""
+    },
+    {
+     "value": "partner_marketing",
+     "label": "Partner marketing",
+     "description": ""
+    }
+   ]
+  },
+  {
+   "key": "timeframe",
+   "label": "Timeframe",
+   "description": "When the campaign runs. No year.",
+   "section": "campaign",
+   "required": true,
+   "options": [
+    {
+     "value": "q1",
+     "label": "Q1",
+     "description": ""
+    },
+    {
+     "value": "q2",
+     "label": "Q2",
+     "description": ""
+    },
+    {
+     "value": "q3",
+     "label": "Q3",
+     "description": ""
+    },
+    {
+     "value": "q4",
+     "label": "Q4",
+     "description": ""
+    },
+    {
+     "value": "jan",
+     "label": "Jan",
+     "description": ""
+    },
+    {
+     "value": "feb",
+     "label": "Feb",
+     "description": ""
+    },
+    {
+     "value": "mar",
+     "label": "Mar",
+     "description": ""
+    },
+    {
+     "value": "apr",
+     "label": "Apr",
+     "description": ""
+    },
+    {
+     "value": "may",
+     "label": "May",
+     "description": ""
+    },
+    {
+     "value": "jun",
+     "label": "Jun",
+     "description": ""
+    },
+    {
+     "value": "jul",
+     "label": "Jul",
+     "description": ""
+    },
+    {
+     "value": "aug",
+     "label": "Aug",
+     "description": ""
+    },
+    {
+     "value": "sep",
+     "label": "Sep",
+     "description": ""
+    },
+    {
+     "value": "oct",
+     "label": "Oct",
+     "description": ""
+    },
+    {
+     "value": "nov",
+     "label": "Nov",
+     "description": ""
+    },
+    {
+     "value": "dec",
+     "label": "Dec",
+     "description": ""
+    },
+    {
+     "value": "ongoing",
+     "label": "Ongoing",
+     "description": "Always-on links with no end date"
+    }
+   ]
+  },
+  {
+   "key": "channel",
+   "label": "Channel",
+   "description": "Where the link is placed. Sets source and medium.",
+   "section": "source",
+   "required": true,
+   "options": [
+    {
+     "value": "email",
+     "label": "Email",
+     "description": "Marketing Cloud sends"
+    },
+    {
+     "value": "linkedin",
+     "label": "LinkedIn",
+     "description": ""
+    },
+    {
+     "value": "facebook",
+     "label": "Facebook",
+     "description": ""
+    },
+    {
+     "value": "instagram",
+     "label": "Instagram",
+     "description": ""
+    },
+    {
+     "value": "meta",
+     "label": "Meta",
+     "description": "Meta ads running on Facebook and Instagram"
+    },
+    {
+     "value": "google",
+     "label": "Google Ads",
+     "description": "Search ads. Auto-tagged; tag by hand only where auto-tagging does not apply"
+    },
+    {
+     "value": "display",
+     "label": "Display",
+     "description": "Display ads on a publisher site"
+    },
+    {
+     "value": "distributor",
+     "label": "Distributor",
+     "description": "Distributor listings and emails"
+    },
+    {
+     "value": "association",
+     "label": "Association",
+     "description": "Association newsletters and sites"
+    },
+    {
+     "value": "kit_insert",
+     "label": "Kit insert",
+     "description": "QR on kits and packaging"
+    },
+    {
+     "value": "direct_mail",
+     "label": "Direct mail",
+     "description": "Printed mailers"
+    },
+    {
+     "value": "trade_show",
+     "label": "Trade show",
+     "description": "Booth QR, conference handouts"
+    },
+    {
+     "value": "chat",
+     "label": "Chat",
+     "description": "Links sent in Ask Agenics"
+    },
+    {
+     "value": "owned",
+     "label": "Owned",
+     "description": "Cross-links from blog, results portal, site"
+    }
+   ]
+  },
+  {
+   "key": "placement",
+   "label": "Placement",
+   "description": "Where in the channel the link sits.",
+   "section": "content",
+   "required": true,
+   "options": [
+    {
+     "value": "email_header",
+     "label": "Email header",
+     "description": ""
+    },
+    {
+     "value": "email_body",
+     "label": "Email body",
+     "description": ""
+    },
+    {
+     "value": "email_footer",
+     "label": "Email footer",
+     "description": ""
+    },
+    {
+     "value": "hero",
+     "label": "Hero",
+     "description": ""
+    },
+    {
+     "value": "nav",
+     "label": "Nav",
+     "description": ""
+    },
+    {
+     "value": "footer",
+     "label": "Footer",
+     "description": ""
+    },
+    {
+     "value": "blog_post",
+     "label": "Blog post",
+     "description": ""
+    },
+    {
+     "value": "feed",
+     "label": "Feed post",
+     "description": ""
+    },
+    {
+     "value": "story",
+     "label": "Story",
+     "description": ""
+    },
+    {
+     "value": "reel",
+     "label": "Reel",
+     "description": ""
+    },
+    {
+     "value": "search_ad",
+     "label": "Search ad",
+     "description": ""
+    },
+    {
+     "value": "display_ad",
+     "label": "Display ad",
+     "description": ""
+    },
+    {
+     "value": "kit_insert",
+     "label": "Kit insert",
+     "description": ""
+    },
+    {
+     "value": "booth",
+     "label": "Booth",
+     "description": ""
+    },
+    {
+     "value": "results_portal",
+     "label": "Results portal",
+     "description": ""
+    },
+    {
+     "value": "chat",
+     "label": "Chat",
+     "description": ""
+    },
+    {
+     "value": "partner_newsletter",
+     "label": "Partner newsletter",
+     "description": ""
+    },
+    {
+     "value": "product_listing",
+     "label": "Product listing",
+     "description": ""
+    }
+   ]
+  },
+  {
+   "key": "action",
+   "label": "Action",
+   "description": "What the link asks people to do.",
+   "section": "content",
+   "required": true,
+   "options": [
+    {
+     "value": "buy_kit",
+     "label": "Buy kit",
+     "description": ""
+    },
+    {
+     "value": "reorder",
+     "label": "Reorder",
+     "description": ""
+    },
+    {
+     "value": "register",
+     "label": "Register",
+     "description": ""
+    },
+    {
+     "value": "view_results",
+     "label": "View results",
+     "description": ""
+    },
+    {
+     "value": "download",
+     "label": "Download",
+     "description": ""
+    },
+    {
+     "value": "watch_video",
+     "label": "Watch video",
+     "description": ""
+    },
+    {
+     "value": "learn_more",
+     "label": "Learn more",
+     "description": ""
+    },
+    {
+     "value": "contact_us",
+     "label": "Contact us",
+     "description": ""
+    },
+    {
+     "value": "book_consult",
+     "label": "Book consult",
+     "description": ""
+    },
+    {
+     "value": "redeem_promo",
+     "label": "Redeem promo",
+     "description": ""
+    },
+    {
+     "value": "sign_up",
+     "label": "Sign up",
+     "description": ""
+    }
+   ]
+  },
+  {
+   "key": "variant",
+   "label": "Variant",
+   "description": "Optional. For A/B tests.",
+   "section": "content",
+   "required": false,
+   "options": [
+    {
+     "value": "a",
+     "label": "A",
+     "description": ""
+    },
+    {
+     "value": "b",
+     "label": "B",
+     "description": ""
+    },
+    {
+     "value": "c",
+     "label": "C",
+     "description": ""
+    },
+    {
+     "value": "control",
+     "label": "Control",
+     "description": ""
+    }
+   ]
+  },
+  {
+   "key": "size",
+   "label": "Size",
+   "description": "Optional. Display creative size.",
+   "section": "content",
+   "required": false,
+   "options": [
+    {
+     "value": "300x250",
+     "label": "300x250",
+     "description": ""
+    },
+    {
+     "value": "728x90",
+     "label": "728x90",
+     "description": ""
+    },
+    {
+     "value": "320x50",
+     "label": "320x50",
+     "description": ""
+    },
+    {
+     "value": "300x600",
+     "label": "300x600",
+     "description": ""
+    },
+    {
+     "value": "160x600",
+     "label": "160x600",
+     "description": ""
+    },
+    {
+     "value": "970x250",
+     "label": "970x250",
+     "description": ""
+    },
+    {
+     "value": "563x469",
+     "label": "563x469",
+     "description": ""
+    }
+   ]
+  }
+ ],
+ "channels": [
+  {
+   "key": "email",
+   "label": "Email",
+   "description": "Marketing Cloud sends",
+   "source": "agenics",
+   "medium": "email",
+   "partnerType": null,
+   "social": false,
+   "mediumChoices": [],
+   "excludes": []
+  },
+  {
+   "key": "linkedin",
+   "label": "LinkedIn",
+   "description": "",
+   "source": "linkedin",
+   "medium": "paid_social",
+   "partnerType": null,
+   "social": true,
+   "mediumChoices": [],
+   "excludes": []
+  },
+  {
+   "key": "facebook",
+   "label": "Facebook",
+   "description": "",
+   "source": "facebook",
+   "medium": "paid_social",
+   "partnerType": null,
+   "social": true,
+   "mediumChoices": [],
+   "excludes": [
+    "meta"
+   ]
+  },
+  {
+   "key": "instagram",
+   "label": "Instagram",
+   "description": "",
+   "source": "instagram",
+   "medium": "paid_social",
+   "partnerType": null,
+   "social": true,
+   "mediumChoices": [],
+   "excludes": [
+    "meta"
+   ]
+  },
+  {
+   "key": "meta",
+   "label": "Meta",
+   "description": "Meta ads running on Facebook and Instagram",
+   "source": "meta",
+   "medium": "paid_social",
+   "partnerType": null,
+   "social": true,
+   "mediumChoices": [],
+   "excludes": [
+    "facebook",
+    "instagram"
+   ]
+  },
+  {
+   "key": "google",
+   "label": "Google Ads",
+   "description": "Search ads. Auto-tagged; tag by hand only where auto-tagging does not apply",
+   "source": "google",
+   "medium": "paid_search",
+   "partnerType": null,
+   "social": false,
+   "mediumChoices": [],
+   "excludes": []
+  },
+  {
+   "key": "display",
+   "label": "Display",
+   "description": "Display ads on a publisher site",
+   "source": "",
+   "medium": "display",
+   "partnerType": "publisher",
+   "social": false,
+   "mediumChoices": [],
+   "excludes": []
+  },
+  {
+   "key": "distributor",
+   "label": "Distributor",
+   "description": "Distributor listings and emails",
+   "source": "",
+   "medium": "referral",
+   "partnerType": "distributor",
+   "social": false,
+   "mediumChoices": [],
+   "excludes": []
+  },
+  {
+   "key": "association",
+   "label": "Association",
+   "description": "Association newsletters and sites",
+   "source": "",
+   "medium": "referral",
+   "partnerType": "association",
+   "social": false,
+   "mediumChoices": [],
+   "excludes": []
+  },
+  {
+   "key": "kit_insert",
+   "label": "Kit insert",
+   "description": "QR on kits and packaging",
+   "source": "kit_insert",
+   "medium": "print",
+   "partnerType": null,
+   "social": false,
+   "mediumChoices": [],
+   "excludes": []
+  },
+  {
+   "key": "direct_mail",
+   "label": "Direct mail",
+   "description": "Printed mailers",
+   "source": "mailer",
+   "medium": "print",
+   "partnerType": null,
+   "social": false,
+   "mediumChoices": [],
+   "excludes": []
+  },
+  {
+   "key": "trade_show",
+   "label": "Trade show",
+   "description": "Booth QR, conference handouts",
+   "source": "trade_show",
+   "medium": "event",
+   "partnerType": null,
+   "social": false,
+   "mediumChoices": [],
+   "excludes": []
+  },
+  {
+   "key": "chat",
+   "label": "Chat",
+   "description": "Links sent in Ask Agenics",
+   "source": "askagenics",
+   "medium": "chat",
+   "partnerType": null,
+   "social": false,
+   "mediumChoices": [],
+   "excludes": []
+  },
+  {
+   "key": "owned",
+   "label": "Owned",
+   "description": "Cross-links from blog, results portal, site",
+   "source": "agenics",
+   "medium": "owned",
+   "partnerType": null,
+   "social": false,
+   "mediumChoices": [],
+   "excludes": []
+  }
+ ],
+ "partners": [
+  {
+   "key": "safco",
+   "label": "Safco",
+   "type": "distributor"
+  },
+  {
+   "key": "patterson",
+   "label": "Patterson",
+   "type": "distributor"
+  },
+  {
+   "key": "henry_schein",
+   "label": "Henry Schein",
+   "type": "distributor"
+  },
+  {
+   "key": "darby",
+   "label": "Darby",
+   "type": "distributor"
+  },
+  {
+   "key": "benco",
+   "label": "Benco",
+   "type": "distributor"
+  },
+  {
+   "key": "midwest_dental",
+   "label": "Midwest Dental",
+   "type": "distributor"
+  },
+  {
+   "key": "burkhart",
+   "label": "Burkhart",
+   "type": "distributor"
+  },
+  {
+   "key": "healthfirst",
+   "label": "HealthFirst",
+   "type": "distributor"
+  },
+  {
+   "key": "atlantic_dental",
+   "label": "Atlantic Dental",
+   "type": "distributor"
+  },
+  {
+   "key": "dhps",
+   "label": "DHPS",
+   "type": "distributor"
+  },
+  {
+   "key": "amtouch",
+   "label": "AmTouch",
+   "type": "distributor"
+  },
+  {
+   "key": "ads",
+   "label": "Association for Dental Safety",
+   "type": "association"
+  },
+  {
+   "key": "apic",
+   "label": "APIC",
+   "type": "association"
+  },
+  {
+   "key": "wagd",
+   "label": "Washington AGD",
+   "type": "association"
+  },
+  {
+   "key": "krdo",
+   "label": "KRDO",
+   "type": "publisher"
+  }
+ ],
+ "organicMedium": "organic",
+ "baseUrls": [
+  "https://www.agenics.com/",
+  "https://www.agenics.com/water-testing",
+  "https://www.agenics.com/dental-water",
+  "https://www.agenics.com/in-office-testing",
+  "https://www.agenics.com/mail-in-testing",
+  "https://www.agenics.com/st108-water-testing",
+  "https://www.agenics.com/sterileprocessing",
+  "https://www.agenics.com/shop/p/affirmcritical-9bepc",
+  "https://www.agenics.com/enterprise",
+  "https://www.agenics.com/customer-resources",
+  "https://www.agenics.com/ask",
+  "https://www.agenics.com/blog",
+  "https://www.agenics.com/library",
+  "https://www.agenics.com/stateregulation",
+  "https://www.agenics.com/medical",
+  "https://www.agenics.com/edlanding",
+  "https://www.agenics.com/videos",
+  "https://www.agenics.com/redeem-promotions",
+  "https://www.agenics.com/agenics-contact",
+  "https://www.agenics.com/results"
+ ],
+ "rules": {
+  "campaign": {
+   "parts": [
+    "goal",
+    "audience",
+    "product",
+    "initiative",
+    "timeframe"
+   ],
+   "joiner": "_"
+  },
+  "content": {
+   "parts": [
+    "placement",
+    "action",
+    "variant",
+    "size"
+   ],
+   "joiner": "__"
+  },
+  "sanitize": "lowercase; anything other than a-z, 0-9 and _ becomes _; repeated _ collapse; no _ at either end",
+  "order": [
+   "Partner channels: source is the partner key, medium is the channel's medium",
+   "Channels with medium choices: medium is the chosen one, blank until chosen",
+   "Social channels: medium is the organic medium when organic, the channel's medium when paid; organic sets the override flag",
+   "Every other channel: source and medium from the channel"
+  ],
+  "parameterOrder": [
+   "utm_source",
+   "utm_medium",
+   "utm_campaign",
+   "utm_content",
+   "utm_term"
+  ],
+  "saveMinimum": "a valid https base URL and a channel (plus a partner on partner channels), and no value outside these lists"
+ },
+ "examples": [
+  {
+   "name": "Trade show booth QR (the handoff's worked example)",
+   "input": {
+    "baseUrl": "https://www.agenics.com/in-office-testing",
+    "goal": "acquisition",
+    "audience": "dental_prospect",
+    "product": "mycheck",
+    "initiative": "trade_show",
+    "timeframe": "q1",
+    "channel": "trade_show",
+    "partner": "",
+    "mediumChoice": "",
+    "socialMode": "paid",
+    "placement": "booth",
+    "action": "buy_kit",
+    "variant": "",
+    "size": "",
+    "term": ""
+   },
+   "params": {
+    "source": "trade_show",
+    "medium": "event",
+    "campaign": "acquisition_dental_prospect_mycheck_trade_show_q1",
+    "content": "booth__buy_kit",
+    "term": "",
+    "overrideFlag": false
+   },
+   "finalUrl": "https://www.agenics.com/in-office-testing?utm_source=trade_show&utm_medium=event&utm_campaign=acquisition_dental_prospect_mycheck_trade_show_q1&utm_content=booth__buy_kit",
+   "complete": true,
+   "saveable": true
+  },
+  {
+   "name": "KRDO display ad with variant, size and keyword",
+   "input": {
+    "baseUrl": "https://www.agenics.com/in-office-testing",
+    "goal": "awareness",
+    "audience": "dental_prospect",
+    "product": "mycheck",
+    "initiative": "paid_display",
+    "timeframe": "dec",
+    "channel": "display",
+    "partner": "krdo",
+    "mediumChoice": "",
+    "socialMode": "paid",
+    "placement": "display_ad",
+    "action": "learn_more",
+    "variant": "a",
+    "size": "728x90",
+    "term": "Waterline Testing!"
+   },
+   "params": {
+    "source": "krdo",
+    "medium": "display",
+    "campaign": "awareness_dental_prospect_mycheck_paid_display_dec",
+    "content": "display_ad__learn_more__a__728x90",
+    "term": "waterline_testing",
+    "overrideFlag": false
+   },
+   "finalUrl": "https://www.agenics.com/in-office-testing?utm_source=krdo&utm_medium=display&utm_campaign=awareness_dental_prospect_mycheck_paid_display_dec&utm_content=display_ad__learn_more__a__728x90&utm_term=waterline_testing",
+   "complete": true,
+   "saveable": true
+  },
+  {
+   "name": "Organic Instagram reel",
+   "input": {
+    "baseUrl": "https://www.agenics.com/st108-water-testing",
+    "goal": "education",
+    "audience": "sterile_processing",
+    "product": "affirmcritical",
+    "initiative": "content",
+    "timeframe": "ongoing",
+    "channel": "instagram",
+    "partner": "",
+    "mediumChoice": "",
+    "socialMode": "organic",
+    "placement": "reel",
+    "action": "watch_video",
+    "variant": "",
+    "size": "",
+    "term": ""
+   },
+   "params": {
+    "source": "instagram",
+    "medium": "organic",
+    "campaign": "education_sterile_processing_affirmcritical_content_ongoing",
+    "content": "reel__watch_video",
+    "term": "",
+    "overrideFlag": true
+   },
+   "finalUrl": "https://www.agenics.com/st108-water-testing?utm_source=instagram&utm_medium=organic&utm_campaign=education_sterile_processing_affirmcritical_content_ongoing&utm_content=reel__watch_video",
+   "complete": true,
+   "saveable": true
+  },
+  {
+   "name": "Distributor listing",
+   "input": {
+    "baseUrl": "https://www.agenics.com/dental-water",
+    "goal": "conversion",
+    "audience": "dental_customer",
+    "product": "standardcheck",
+    "initiative": "partner_marketing",
+    "timeframe": "q2",
+    "channel": "distributor",
+    "partner": "henry_schein",
+    "mediumChoice": "",
+    "socialMode": "paid",
+    "placement": "product_listing",
+    "action": "buy_kit",
+    "variant": "",
+    "size": "",
+    "term": ""
+   },
+   "params": {
+    "source": "henry_schein",
+    "medium": "referral",
+    "campaign": "conversion_dental_customer_standardcheck_partner_marketing_q2",
+    "content": "product_listing__buy_kit",
+    "term": "",
+    "overrideFlag": false
+   },
+   "finalUrl": "https://www.agenics.com/dental-water?utm_source=henry_schein&utm_medium=referral&utm_campaign=conversion_dental_customer_standardcheck_partner_marketing_q2&utm_content=product_listing__buy_kit",
+   "complete": true,
+   "saveable": true
+  },
+  {
+   "name": "Email with an existing query string and #section",
+   "input": {
+    "baseUrl": "https://www.agenics.com/st108-water-testing?ref=nav#what-is-st108",
+    "goal": "retention",
+    "audience": "dental_customer",
+    "product": "brand",
+    "initiative": "lifecycle_email",
+    "timeframe": "jan",
+    "channel": "email",
+    "partner": "",
+    "mediumChoice": "",
+    "socialMode": "paid",
+    "placement": "email_header",
+    "action": "learn_more",
+    "variant": "",
+    "size": "",
+    "term": ""
+   },
+   "params": {
+    "source": "agenics",
+    "medium": "email",
+    "campaign": "retention_dental_customer_brand_lifecycle_email_jan",
+    "content": "email_header__learn_more",
+    "term": "",
+    "overrideFlag": false
+   },
+   "finalUrl": "https://www.agenics.com/st108-water-testing?ref=nav&utm_source=agenics&utm_medium=email&utm_campaign=retention_dental_customer_brand_lifecycle_email_jan&utm_content=email_header__learn_more#what-is-st108",
+   "complete": true,
+   "saveable": true
+  },
+  {
+   "name": "Part-filled link: base URL and channel only",
+   "input": {
+    "baseUrl": "https://www.agenics.com/",
+    "goal": "",
+    "audience": "",
+    "product": "",
+    "initiative": "",
+    "timeframe": "",
+    "channel": "linkedin",
+    "partner": "",
+    "mediumChoice": "",
+    "socialMode": "paid",
+    "placement": "",
+    "action": "",
+    "variant": "",
+    "size": "",
+    "term": ""
+   },
+   "params": {
+    "source": "linkedin",
+    "medium": "paid_social",
+    "campaign": "",
+    "content": "",
+    "term": "",
+    "overrideFlag": false
+   },
+   "finalUrl": "https://www.agenics.com/?utm_source=linkedin&utm_medium=paid_social",
+   "complete": false,
+   "saveable": true
+  }
+ ]
+}

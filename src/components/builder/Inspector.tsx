@@ -8,6 +8,7 @@ import { RECIPES } from "@/lib/recipes";
 import { activePage, useBuilder } from "@/lib/store";
 import type { CtaVal, ImageKind, ImageVal, ModuleInstance, Space } from "@/lib/types";
 import { ModuleThumb } from "./thumbs";
+import { TrackingSection } from "./Tracking";
 import { BG_SWATCH, Icon } from "./ui";
 
 function numbered(label: string, path: string) {
@@ -479,6 +480,7 @@ function PageInspector() {
           <textarea value={page.metaDescription} onChange={(e) => updatePage({ metaDescription: e.target.value })} />
         </label>
       </section>
+      <TrackingSection />
       <section>
         <h3>Look</h3>
         <button type="button" className="pb-btn pb-btn--block" onClick={tidy}>
