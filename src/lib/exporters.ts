@@ -9,6 +9,7 @@ import { blobToDataUrl, dataUrlToBlob, getImageBlob, putImage } from "./images";
 import { BACKGROUNDS, IMAGE_KINDS, MODULES, bgOf, isShown, moduleFields } from "./modules";
 import { expand, getAt, itemNumber, slugify, uid } from "./path";
 import { plainText } from "./richtext";
+import { trackingBrief, trackingCsv, useRules } from "./tracking";
 import type { CtaVal, ImageVal, PageDoc } from "./types";
 
 const FORMAT = "agenics-page-builder@1";
@@ -121,6 +122,9 @@ export function buildBrief(page: PageDoc): string {
     lines.push("");
   });
 
+  // Links to the page from email, social, ads and print (Page settings › Tracking)
+  lines.push(...trackingBrief(useRules.getState().taxonomy, page));
+
   const notes = page.modules.filter((m) => m.note);
   if (issues.length || notes.length || tips.length) {
     lines.push("## Open items", "");
@@ -175,6 +179,7 @@ export async function downloadHandoffZip(page: PageDoc) {
     if (blob) folder.file(s.file, blob);
   }
   zip.file("page.json", JSON.stringify({ format: FORMAT, page: withoutShare(page) }, null, 2));
+  if (page.tracking?.links.length) zip.file("tracked-links.csv", trackingCsv(useRules.getState().taxonomy, page));
   const out = await zip.generateAsync({ type: "blob" });
   download(out, `${baseName(page)}-handoff.zip`);
 }

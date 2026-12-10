@@ -61,5 +61,7 @@ export function cleanPage(input: unknown): PageDoc | null {
   if (!p.modules.every((m) => m && typeof m === "object" && m.type in MODULES && typeof m.data === "object")) return null;
   const page = scrub(p) as PageDoc & { share?: unknown };
   delete page.share;
+  // Campaign plans are for the team, not for whoever opens a preview link
+  delete page.tracking;
   return page;
 }

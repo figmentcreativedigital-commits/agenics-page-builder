@@ -59,6 +59,13 @@ Both can be added again at any time from **Pages › New page › Start from a f
   - The newer copy of a page wins. Deleting a page deletes it for everyone.
   - The examples and a template you have only just opened stay in your own browser until you change them, so the team never collects one copy per person.
   - Uploaded photos travel with the page. Offline, changes wait in the browser and go up when the connection is back.
+- **Tracked links.** **Page settings › Tracking** makes the links that point *at* the page from email, social, ads and QR codes, tagged with UTM codes so Google Analytics shows which ones bring visitors. The page's own buttons and links are never tagged: a UTM on a link from agenics.com to agenics.com starts a new visit and loses where the visitor came from.
+  - **Track links to this page** turns it on. Set the campaign once (goal, audience, product, initiative, timeframe; the product is suggested from the page), then **Add a link** from a starting point such as *Email button*, *LinkedIn post, organic* or *Display ad 728x90*.
+  - Each link goes to the page's own address and follows it if the web address changes. **Another address** takes any full `https://` address and removes tracking codes already in it; a typed address never moves on its own, and **Use the page address** puts it back.
+  - The lists and rules come live from the [Agenics UTM Builder](https://agenics-utm-engine.vercel.app). When it can't be reached, the builder uses the last copy this browser received, then the copy built into the builder, and says which.
+  - **Copy** one link, **Copy all** as a table that pastes into Sheets, **Open in UTM tool** to see a link in the UTM tool's generator, filled in.
+  - **Save to UTM log** (team only, with cloud save on) adds the links to the UTM tool's Google Sheet with a note naming the page. It says *Saved* only after the Sheet confirms.
+  - Review lists what's left (the campaign's goal and audience, a link with no channel or partner, an address that isn't `https://`). The brief gets a *Tracked links* table, the zip a `tracked-links.csv`, the page file the links. Preview links never carry them. Every change is one undo step.
 - **Tables.** The Table block holds up to ten rows and eight columns, with an optional intro, notes under the table and a button. It is a real HTML table, so search engines can read it, and it scrolls sideways on phones.
 
 ## Brand implementation
@@ -89,6 +96,7 @@ Both can be added again at any time from **Pages › New page › Start from a f
 | `src/lib/tour.ts`, `src/components/builder/Tour.tsx` | The guided tour: its script, and the spotlight that runs it |
 | `src/lib/cloud.ts`, `src/lib/team-server.ts`, `src/app/api/pages/`, `src/app/api/team/`, `src/components/builder/CloudSave.tsx` | Cloud save: the sync between a browser and the team's storage, the passcode check, and the top bar status and dialog |
 | `src/lib/narration.ts`, `src/lib/speech.ts`, `src/app/api/voice/` | Read aloud: what may be voiced, the player with its browser-voice fallback, and the server route that voices a card once and caches it |
+| `src/lib/utm-rules.ts`, `src/lib/tracking.ts`, `src/lib/utm-builtin.json`, `src/app/api/tracking/`, `src/components/builder/Tracking.tsx` | Tracked links: the UTM tool's rules rewritten against its published lists, the panel, the built-in copy of the lists, and the server routes that read the lists and save to the UTM log |
 | `public/examples/` | Photography used by the worked examples |
 
 ## Saving and sharing
@@ -118,6 +126,7 @@ npm run qa -- undo typing  # some suites
 | `upgrade` | Browser storage, page files and a share link made by the last release open with nothing lost; pages from before October 2026 are upgraded on purpose |
 | `export` | The brief, zip and page file match the recorded baseline (`qa/baseline`); record a new one with `QA_RECORD=1` when a change is intended |
 | `view` | Zoom and Fit (menu and keys, also while typing, kept after a reload), folding panels, focus mode, the floating left panel at 1,024 px, the text bar above the page, the block menu (right-click and ⇧F10, keys stay inside it), hover outlines, one shared Review count, old view settings |
+| `tracking` | Tracked links against a stand-in UTM tool (`qa/stand-in-utm.mjs`): every UTM tool example builds exactly, live lists, addresses that follow the page and typed ones that don't, the page's own links untagged, undo, Review, exports, preview links without tracking, Save shown only after the Sheet confirms, the key never in the browser, the saved and built-in copies when the tool is down, a copy without the key refusing to save |
 | `cloud` | Cloud save between two browsers: the passcode gate, a page made in one showing up in the other with its pictures and the saver's name, changes and deletes crossing over, untouched examples staying local |
 | `tips` | Every template and example starts with no design tips; the three tips, their cards, fixes, undo and Keep as is; text colors by background (never cyan on light); cut-outs; the brief and page file carry colors and image fit |
 | `typing` | Typing p75 under 50 ms on a 19-section page, no layout shift while typing, adding a section in about 120 ms |
@@ -141,6 +150,8 @@ npm run build    # production build check
    - `NEXT_PUBLIC_ADOBE_FONTS_KIT_ID`: the Adobe Fonts web project ID with Neue Kabel
    - `TEAM_PASSCODE` (optional, cloud save): any passcode you choose. With it set, the top bar offers **Turn on cloud save**; everyone who enters it, at Figment and at Agenics, sees the same pages. Changing it signs everyone out. It needs the Blob store that share links already use. Without it, pages stay in each browser.
    - `GOOGLE_TTS_API_KEY` (optional, the tour narrator): a Google Cloud key with the Text-to-Speech API on; the key the Figment Page Builder uses works. The tour's **Read aloud** then uses Google's Chirp 3 HD voices (Charon by default), voiced on the server once per card and voice and cached across deploys. The whole tour is about 3,500 characters per voice. Only tour cards can be voiced, and the key never reaches the browser. Without the key, Read aloud uses the browser's own voice.
+   - `UTM_LOG_KEY` (optional, **Production only**, Save to UTM log): the same value as `BUILDER_LOG_KEY` on the Agenics UTM Builder's Vercel project. With it, **Save to UTM log** writes to the UTM tool's Sheet. Leave it off Preview and Development so they can never write to the live log; they say saving isn't set up. Never put it in code or chat.
+   - `UTM_ENGINE_URL` (optional): another copy of the UTM tool, such as a test copy. Defaults to https://agenics-utm-engine.vercel.app.
 4. In Adobe Fonts, add the Vercel domain (and any custom domain) to the web project.
 5. Every push to `main` deploys to production; every pull request gets its own preview URL.
 

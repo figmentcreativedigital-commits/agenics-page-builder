@@ -90,6 +90,39 @@ export interface PageDoc {
   editedBy?: string;
   /** Design tips someone chose to keep as is (ids from lib/advice). */
   keep?: string[];
+  /** Tracked links that point at this page (email, social, ads, QR). No field = tracking is off. */
+  tracking?: PageTracking;
+}
+
+/**
+ * The campaign a page's tracked links belong to, and the links. Values are keys from the
+ * Agenics UTM Builder's lists. The page's own buttons are never tagged: a UTM on a link from
+ * agenics.com to agenics.com starts a new visit in GA4 and loses where the visitor came from.
+ */
+export interface PageTracking {
+  goal: string;
+  audience: string;
+  product: string;
+  initiative: string;
+  timeframe: string;
+  links: TrackedLink[];
+}
+
+export interface TrackedLink {
+  /** Permanent, like a block's uid. */
+  id: string;
+  /** What the link is for, e.g. "June newsletter, hero button". */
+  label: string;
+  channel: string;
+  partner?: string;
+  social?: "paid" | "organic";
+  placement: string;
+  action: string;
+  variant?: string;
+  size?: string;
+  term?: string;
+  /** auto: the page's own address, and it follows the page. url: an address someone typed; it never moves on its own. */
+  destination: { auto: true } | { url: string };
 }
 
 export type Limit = { chars?: number; words?: number };

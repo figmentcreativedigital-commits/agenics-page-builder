@@ -8,7 +8,7 @@ import { setAt, getAt, uid } from "./path";
 import { EXAMPLES, ST108_NAME, exampleDentalWater, exampleST108, makeModule, pageFromRecipe } from "./recipes";
 import type { Zoom } from "./devices";
 import { remapColors } from "./ink";
-import type { ModuleInstance, ModuleStyle, ModuleType, PageDoc, ShareInfo, TextColor, Viewport } from "./types";
+import type { ModuleInstance, ModuleStyle, ModuleType, PageDoc, PageTracking, ShareInfo, TextColor, Viewport } from "./types";
 import { upgradeModule, upgradePage } from "./upgrade";
 
 export interface SavedBlock {
@@ -23,7 +23,18 @@ const CLIPBOARD = "agenics-page-builder:clipboard";
 /** Bump when a new worked example ships, so browsers that already have pages get it too. */
 const SEED_VERSION = 3;
 
-type Snapshot = { pageId: string; modules: ModuleInstance[] };
+/** An undo step: the page's blocks and its tracked links before a change. */
+type Snapshot = { pageId: string; modules: ModuleInstance[]; tracking?: PageTracking };
+
+const snapOf = (p: PageDoc): Snapshot => ({ pageId: p.id, modules: p.modules, tracking: p.tracking });
+const sameAs = (p: PageDoc, s: Snapshot) => s.modules === p.modules && s.tracking === p.tracking;
+const sameJson = (p: PageDoc, s: Snapshot) => JSON.stringify([p.modules, p.tracking ?? null]) === JSON.stringify([s.modules, s.tracking ?? null]);
+/** The page with a snapshot's blocks and tracked links put back. */
+function restore(p: PageDoc, s: Snapshot): PageDoc {
+  const next: PageDoc = { ...p, modules: s.modules, tracking: s.tracking, updatedAt: Date.now() };
+  if (!s.tracking) delete next.tracking;
+  return next;
+}
 
 interface BuilderState {
   pages: PageDoc[];
@@ -101,6 +112,11 @@ interface BuilderState {
   requestCrop: (target: { uid: string; path: string } | null) => void;
   setAnchor: (uid: string, anchor: string) => void;
   setNote: (uid: string, note: string) => void;
+  /**
+   * Change the page's tracked links (undefined turns tracking off). Each change is one undo step;
+   * changes with the same `key` (typing in one field) without a pause join one step.
+   */
+  setTracking: (fn: (t: PageTracking | undefined) => PageTracking | undefined, key?: string) => void;
   selectAdjacent: (dir: -1 | 1) => void;
   tidyBackgrounds: () => number;
   restoreVersion: (doc: PageDoc, when: string) => void;
@@ -164,7 +180,7 @@ export const useBuilder = create<BuilderState>()(
           pages: s.pages.map((p) => (p.id === page.id ? { ...p, modules: next, updatedAt: Date.now() } : p)),
           savedAt: Date.now(),
           ...(record
-            ? { past: [...s.past, { pageId: page.id, modules: page.modules }].slice(-HISTORY), future: [] }
+            ? { past: [...s.past, snapOf(page)].slice(-HISTORY), future: [] }
             : {}),
         });
       };
@@ -541,6 +557,27 @@ export const useBuilder = create<BuilderState>()(
             }),
           ),
 
+        setTracking: (fn, key) => {
+          const s = get();
+          const page = activePage(s);
+          if (!page) return;
+          const next = fn(page.tracking);
+          if (next === page.tracking) return;
+          const now = Date.now();
+          const join = !!key && lastEdit.key === key && now - lastEdit.t < 1500;
+          lastEdit = { key: key ?? "", t: key ? now : 0 };
+          set({
+            pages: s.pages.map((p) => {
+              if (p.id !== page.id) return p;
+              const doc: PageDoc = { ...p, tracking: next, updatedAt: now };
+              if (!next) delete doc.tracking;
+              return doc;
+            }),
+            savedAt: now,
+            ...(join ? {} : { past: [...s.past, snapOf(page)].slice(-HISTORY), future: [] }),
+          });
+        },
+
         keepAdvice: (id) =>
           set((s) => ({
             pages: s.pages.map((p) => (p.id === s.activeId ? { ...p, keep: [...new Set([...(p.keep ?? []), id])], updatedAt: Date.now() } : p)),
@@ -564,7 +601,10 @@ export const useBuilder = create<BuilderState>()(
           set((s) => ({
             pages: s.pages.map((p) =>
               p.id === page.id
-                ? { ...p, name: doc.name, slug: doc.slug, seoTitle: doc.seoTitle, metaDescription: doc.metaDescription, updatedAt: Date.now() }
+                ? restore(
+                    { ...p, name: doc.name, slug: doc.slug, seoTitle: doc.seoTitle, metaDescription: doc.metaDescription },
+                    { pageId: p.id, modules: p.modules, tracking: doc.tracking ? structuredClone(doc.tracking) : undefined },
+                  )
                 : p,
             ),
             selectedUid: null,
@@ -628,16 +668,15 @@ export const useBuilder = create<BuilderState>()(
           const page = activePage(s);
           if (!page) return;
           // Skip steps that changed nothing in the end (text typed, then taken back inside the field)
-          const same = JSON.stringify(page.modules);
           let i = s.past.length - 1;
-          while (i >= 0 && s.past[i].pageId === page.id && JSON.stringify(s.past[i].modules) === same) i--;
+          while (i >= 0 && s.past[i].pageId === page.id && (sameAs(page, s.past[i]) || sameJson(page, s.past[i]))) i--;
           const snap = s.past[i];
           if (!snap || snap.pageId !== page.id) return;
           lastEdit = { key: "", t: 0 };
           set({
-            pages: s.pages.map((p) => (p.id === page.id ? { ...p, modules: snap.modules, updatedAt: Date.now() } : p)),
+            pages: s.pages.map((p) => (p.id === page.id ? restore(p, snap) : p)),
             past: s.past.slice(0, i),
-            future: [...s.future, { pageId: page.id, modules: page.modules }],
+            future: [...s.future, snapOf(page)],
             toast: null,
           });
         },
@@ -649,9 +688,9 @@ export const useBuilder = create<BuilderState>()(
           if (!snap || !page || snap.pageId !== page.id) return;
           lastEdit = { key: "", t: 0 };
           set({
-            pages: s.pages.map((p) => (p.id === page.id ? { ...p, modules: snap.modules, updatedAt: Date.now() } : p)),
+            pages: s.pages.map((p) => (p.id === page.id ? restore(p, snap) : p)),
             future: s.future.slice(0, -1),
-            past: [...s.past, { pageId: page.id, modules: page.modules }],
+            past: [...s.past, snapOf(page)],
           });
         },
       };

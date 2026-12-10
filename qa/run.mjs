@@ -9,8 +9,9 @@ import { spawn } from "node:child_process";
 import { cpSync, existsSync, rmSync } from "node:fs";
 import path from "node:path";
 import { BASE, QA_DIR, launch, report } from "./lib.mjs";
+import { UTM_KEY, UTM_URL, startStandIn, stopStandIn } from "./stand-in-utm.mjs";
 
-const ORDER = ["smoke", "undo", "upgrade", "export", "view", "tips", "cloud", "typing", "tour", "axe", "screens"];
+const ORDER = ["smoke", "undo", "upgrade", "export", "view", "tips", "cloud", "tracking", "typing", "tour", "axe", "screens"];
 
 const args = process.argv.slice(2);
 const appArg = args.indexOf("--app");
@@ -42,12 +43,14 @@ rmSync(path.join(appDir, ".share-data"), { recursive: true, force: true });
 // A share link made by the last release, for the old-pages, accessibility and screenshot suites
 const fixtureShares = path.join(QA_DIR, "fixtures", "share-data");
 if (existsSync(fixtureShares)) cpSync(fixtureShares, path.join(appDir, ".share-data"), { recursive: true });
+// A stand-in UTM tool, so link tracking never reaches the live tool or its Sheet
+await startStandIn();
 const server = spawn(path.join(appDir, "node_modules/.bin/next"), ["start", "-p", port], {
   cwd: appDir,
   stdio: ["ignore", "ignore", "inherit"],
   detached: true,
   // Cloud save is tested against local storage with a passcode that exists only for these checks
-  env: { ...process.env, BLOB_READ_WRITE_TOKEN: "", TEAM_PASSCODE: "qa-only-passcode" },
+  env: { ...process.env, BLOB_READ_WRITE_TOKEN: "", TEAM_PASSCODE: "qa-only-passcode", UTM_ENGINE_URL: UTM_URL, UTM_LOG_KEY: UTM_KEY },
 });
 let code = 1;
 try {
@@ -71,6 +74,7 @@ try {
 } catch (e) {
   console.error(e instanceof Error ? e.message : e);
 } finally {
+  await stopStandIn();
   try {
     process.kill(-server.pid);
   } catch {
