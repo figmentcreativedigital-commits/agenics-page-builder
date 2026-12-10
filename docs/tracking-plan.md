@@ -104,7 +104,6 @@ The Studio repo is private and wasn't available, so this comes from the live app
 
 ## Still open
 
-- **Push access**: confirmed December 9.
 - **Repository visibility.** The builder repo is public. The handoff recommends private before integrations. The log key lives in Vercel, so nothing secret goes in the code either way.
 - **The taxonomy is still a draft** (spec v0.2). Walter's sign-off on its open decisions applies to the builder too.
 - **Who owns the UTM tool's repo** (now under `harmonyls`). Moving it to the Figment org doesn't change its address.
