@@ -33,8 +33,14 @@ export function isTeam(req: NextRequest): boolean {
 }
 
 /* ------------------------------------------------------------------ */
-/* Stored pages: pages/<id>/<updatedAt>.json, tombstones deleted-<at>  */
+/* Stored projects: pages/<id>/<version>.json, tombstones deleted-<v>  */
 /* ------------------------------------------------------------------ */
+/*
+  The number in the file name is the version. The server hands it out, never a browser, so
+  the order of saves never depends on anyone's clock. A new version is the time on the server,
+  or one more than the last version if that is later. Saves made before versions existed used
+  the browser's updatedAt in the same place, so they read as versions too.
+*/
 
 export const validPageId = (id: unknown): id is string => typeof id === "string" && /^[A-Za-z0-9_-]{6,64}$/.test(id);
 
@@ -48,9 +54,13 @@ export interface CloudDoc {
 
 export interface CloudEntry {
   id: string;
+  /** The version (the number in the file name). */
   updatedAt: number;
   deleted?: boolean;
 }
+
+/** The version a new save gets after the current one. */
+export const nextVersion = (current: number) => Math.max(current + 1, Date.now());
 
 /** Parse "pages/<id>/<n>.json" or "pages/<id>/deleted-<n>.json". */
 export function parseKey(key: string): (CloudEntry & { key: string }) | null {
@@ -86,7 +96,10 @@ export function cleanCloudPage(input: unknown, id: string): PageDoc | null {
   if (!p.modules.every((m) => m && typeof m === "object" && m.type in MODULES && typeof m.data === "object")) return null;
   // Who saved it last: a short first name typed when cloud save was turned on
   if (p.editedBy !== undefined && (typeof p.editedBy !== "string" || p.editedBy.length > 40)) return null;
-  return p;
+  // The browser's own mark of what it last saved; the server's version is in the file name
+  const page = { ...p };
+  delete page.cloud;
+  return page;
 }
 
 export function cleanUploads(input: unknown): Record<string, string> {

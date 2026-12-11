@@ -51,9 +51,11 @@ export async function launch() {
  * A fresh browser context on the builder. The guided tour is marked seen unless the suite is
  * about the tour. `state` preloads browser storage (a saved page from an earlier build).
  */
-export async function openBuilder(browser, { width = 1440, height = 900, tour = false, state = null, extra = {} } = {}) {
+export async function openBuilder(browser, { width = 1440, height = 900, tour = false, state = null, extra = {}, home = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, acceptDownloads: true, ...extra });
   const init = [];
+  // A new tab opens on Home; most suites start in the editor, as after picking a project
+  if (!home) init.push(`if (!sessionStorage.getItem("qa-home")) { sessionStorage.setItem("agenics-page-builder:in-project", "1"); sessionStorage.setItem("qa-home", "1"); }`);
   if (!tour) init.push(`localStorage.setItem(${JSON.stringify(TOUR_KEY)}, "seen");`);
   if (state) init.push(`if (!sessionStorage.getItem("qa-seeded")) { localStorage.setItem(${JSON.stringify(STORE_KEY)}, ${JSON.stringify(JSON.stringify(state))}); sessionStorage.setItem("qa-seeded", "1"); }`);
   if (init.length) await ctx.addInitScript(init.join("\n"));

@@ -92,7 +92,18 @@ export interface PageDoc {
   keep?: string[];
   /** Tracked links that point at this page (email, social, ads, QR). No field = tracking is off. */
   tracking?: PageTracking;
+  /** The product line the project is for (see lib/projects). Unset: worked out from the page. */
+  productLine?: ProductLine;
+  /**
+   * Cloud save's mark: the version the server gave this project's last save or download (v),
+   * and this copy's updatedAt at that moment (at). Changes after it have not gone up yet.
+   * Never counts as an edit, and never leaves this browser in a file or a link.
+   */
+  cloud?: { v: number; at: number };
 }
+
+/** Agenics' product lines, as on the brand guides (Dental, Medical) and the ST108 work. */
+export type ProductLine = "dental" | "sterile" | "medical" | "company";
 
 /**
  * The campaign a page's tracked links belong to, and the links. Values are keys from the

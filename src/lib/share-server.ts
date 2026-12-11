@@ -63,5 +63,6 @@ export function cleanPage(input: unknown): PageDoc | null {
   delete page.share;
   // Campaign plans are for the team, not for whoever opens a preview link
   delete page.tracking;
+  delete page.cloud;
   return page;
 }

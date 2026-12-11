@@ -160,6 +160,8 @@ function download(blob: Blob, name: string) {
 function withoutShare(page: PageDoc): PageDoc {
   const copy = { ...page };
   delete copy.share;
+  // Cloud save's mark belongs to this browser's copy, not to a file someone else opens
+  delete copy.cloud;
   return copy;
 }
 

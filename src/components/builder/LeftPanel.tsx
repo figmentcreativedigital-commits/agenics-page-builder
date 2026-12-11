@@ -183,7 +183,7 @@ function Filmstrip({ types }: { types: string[] }) {
   );
 }
 
-export function NewPageDialog({ onClose }: { onClose: () => void }) {
+export function NewPageDialog({ onClose, onCreated }: { onClose: () => void; onCreated?: () => void }) {
   const create = useBuilder((s) => s.createPage);
   const addExample = useBuilder((s) => s.addExample);
   const [name, setName] = useState("");
@@ -219,6 +219,7 @@ export function NewPageDialog({ onClose }: { onClose: () => void }) {
               onClick={() => {
                 create(name.trim() || r.name, r.id);
                 onClose();
+                onCreated?.();
               }}
             >
               <Filmstrip types={r.modules} />
@@ -239,6 +240,7 @@ export function NewPageDialog({ onClose }: { onClose: () => void }) {
               onClick={() => {
                 addExample(ex.id);
                 onClose();
+                onCreated?.();
               }}
             >
               <Filmstrip types={ex.make().modules.map((m) => `${m.type}:${m.variant}`)} />
@@ -252,7 +254,7 @@ export function NewPageDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-function PagesTab({ onNew }: { onNew: () => void }) {
+function PagesTab({ onNew, onHome }: { onNew: () => void; onHome?: () => void }) {
   const pages = useBuilder((s) => s.pages);
   const activeId = useBuilder((s) => s.activeId);
   const setActive = useBuilder((s) => s.setActive);
@@ -265,6 +267,11 @@ function PagesTab({ onNew }: { onNew: () => void }) {
       <button type="button" className="pb-btn pb-btn--primary pb-btn--block" onClick={onNew}>
         <Icon name="plus" size={16} /> New page
       </button>
+      {onHome ? (
+        <button type="button" className="pb-btn pb-btn--block" onClick={onHome}>
+          <Icon name="grid" size={16} /> All projects
+        </button>
+      ) : null}
       {pages.map((p) => (
         <div key={p.id} className={`pb-pagecard ${p.id === activeId ? "is-active" : ""}`}>
           <button type="button" className="pb-pagecard__name" onClick={() => setActive(p.id)}>
@@ -527,12 +534,14 @@ export function LeftPanel({
   tab,
   setTab,
   onNewPage,
+  onHome,
   onTour,
   touring = false,
 }: {
   tab: Tab;
   setTab: (t: Tab) => void;
   onNewPage: () => void;
+  onHome?: () => void;
   onTour: () => void;
   touring?: boolean;
 }) {
@@ -598,7 +607,7 @@ export function LeftPanel({
           </div>
           {tab === "add" ? <AddTab /> : null}
           {tab === "layers" ? <LayersTab /> : null}
-          {tab === "pages" ? <PagesTab onNew={onNewPage} /> : null}
+          {tab === "pages" ? <PagesTab onNew={onNewPage} onHome={onHome} /> : null}
           {tab === "review" ? <ReviewTab /> : null}
           {tab === "history" ? <HistoryTab /> : null}
         </aside>

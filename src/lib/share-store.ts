@@ -7,6 +7,9 @@
  * - Running locally without a store: files go in ./.share-data so the feature can
  *   be tried end to end.
  * - On Vercel without a store: sharing is off and the API says how to switch it on.
+ *
+ * Preview deployments keep everything under "preview/", so a test on a preview never writes
+ * over, or shows up in, what the live builder stores (the team's pages, share links, pictures).
  */
 import { del, get, list, put } from "@vercel/blob";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -19,6 +22,10 @@ export function storageMode(): Mode {
   if (process.env.VERCEL) return "off";
   return "local";
 }
+
+/** Where this deployment's files live inside the store. Production and local runs: the top. */
+export const AREA = process.env.VERCEL_ENV === "preview" ? "preview/" : "";
+const at = (key: string) => AREA + key;
 
 let access: "public" | "private" = process.env.BLOB_ACCESS === "private" ? "private" : "public";
 
@@ -49,7 +56,7 @@ async function blobPut(key: string, body: Blob | string | ArrayBuffer, contentTy
 export async function saveJson(key: string, data: unknown): Promise<void> {
   const text = JSON.stringify(data);
   if (storageMode() === "blob") {
-    await blobPut(key, text, "application/json", true);
+    await blobPut(at(key), text, "application/json", true);
     return;
   }
   const p = localPath(key);
@@ -59,7 +66,7 @@ export async function saveJson(key: string, data: unknown): Promise<void> {
 
 export async function loadJson<T>(key: string): Promise<T | null> {
   if (storageMode() === "blob") {
-    const res = await get(key, { access, useCache: false }).catch(() => null);
+    const res = await get(at(key), { access, useCache: false }).catch(() => null);
     if (!res || res.statusCode !== 200) return null;
     return JSON.parse(await new Response(res.stream).text()) as T;
   }
@@ -72,7 +79,7 @@ export async function loadJson<T>(key: string): Promise<T | null> {
 
 export async function saveFile(key: string, body: ArrayBuffer, contentType: string): Promise<string> {
   if (storageMode() === "blob") {
-    const res = await blobPut(key, new Blob([body], { type: contentType }), contentType, false);
+    const res = await blobPut(at(key), new Blob([body], { type: contentType }), contentType, false);
     return access === "public" ? res.url : fileRoute(key);
   }
   const p = localPath(key);
@@ -84,7 +91,7 @@ export async function saveFile(key: string, body: ArrayBuffer, contentType: stri
 
 export async function loadFile(key: string): Promise<{ body: BodyInit; contentType: string } | null> {
   if (storageMode() === "blob") {
-    const res = await get(key, { access }).catch(() => null);
+    const res = await get(at(key), { access }).catch(() => null);
     if (!res || res.statusCode !== 200) return null;
     return { body: res.stream, contentType: res.blob.contentType };
   }
@@ -101,7 +108,7 @@ export async function remove(key: string | string[]): Promise<void> {
   const keys = Array.isArray(key) ? key : [key];
   if (!keys.length) return;
   if (storageMode() === "blob") {
-    await del(keys).catch(() => undefined);
+    await del(keys.map(at)).catch(() => undefined);
     return;
   }
   await Promise.all(keys.map((k) => rm(localPath(k), { force: true })));
@@ -113,8 +120,8 @@ export async function listKeys(prefix: string): Promise<string[]> {
     const out: string[] = [];
     let cursor: string | undefined;
     do {
-      const res = await list({ prefix, cursor, limit: 1000 });
-      out.push(...res.blobs.map((b) => b.pathname));
+      const res = await list({ prefix: at(prefix), cursor, limit: 1000 });
+      out.push(...res.blobs.map((b) => b.pathname.slice(AREA.length)));
       cursor = res.hasMore ? res.cursor : undefined;
     } while (cursor);
     return out;

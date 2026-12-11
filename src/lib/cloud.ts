@@ -5,7 +5,11 @@
   team passcode, also in the project's private Blob store, so everyone on the team
   (Figment and Agenics) sees the same pages on any computer. Sync is simple and predictable:
 
-  - Each page carries updatedAt. The newer copy wins, in either direction.
+  - The server numbers every save (a version). Each copy remembers the version it last saved
+    or downloaded, and whether it changed since (lib/types: PageDoc.cloud).
+  - A copy that changed goes up with the version it started from. If a teammate saved in
+    between, nothing is overwritten: this browser keeps its work as "(your version)" beside
+    theirs, and says so. (Merging both into one comes with team editing.)
   - A page nobody has changed since it was made (an example, or a template just opened)
     stays in its own browser, so the team never collects a copy of the examples per person.
   - Each save carries the name of whoever made it, shown on the page's card.
@@ -50,7 +54,11 @@ export function setCloudName(name: string) {
   }
 }
 
-type Remote = { id: string; updatedAt: number; deleted?: boolean };
+type Remote = { id: string; v?: number; updatedAt: number; deleted?: boolean };
+const versionOf = (r: Remote) => r.v ?? r.updatedAt;
+
+/** Changed here since its last save or download. A copy never saved counts once someone edits it. */
+export const changedHere = (p: PageDoc) => (p.cloud ? p.updatedAt > p.cloud.at : !untouched(p));
 
 class CloudError extends Error {
   constructor(
@@ -102,7 +110,8 @@ const pushed = new Map<string, number>();
 async function push(local: PageDoc) {
   // The save carries this browser's name; the local copy gets it too, without counting as an edit
   const by = cloudName();
-  const page: PageDoc = by ? { ...local, editedBy: by } : local;
+  const page: PageDoc = by ? { ...local, editedBy: by } : { ...local };
+  delete page.cloud;
   const uploads: Record<string, string> = {};
   for (const id of uploadIds(page)) {
     try {
@@ -112,19 +121,37 @@ async function push(local: PageDoc) {
     }
   }
   try {
-    await api(`/api/pages/${encodeURIComponent(page.id)}`, { method: "PUT", body: JSON.stringify({ page, uploads }) });
-    pushed.set(page.id, page.updatedAt);
-    if (by) useBuilder.getState().stampEditor(local.id, by);
+    const { v } = await api<{ v: number }>(`/api/pages/${encodeURIComponent(page.id)}`, {
+      method: "PUT",
+      body: JSON.stringify({ page, uploads, base: local.cloud?.v ?? 0 }),
+    });
+    pushed.set(page.id, local.updatedAt);
+    useBuilder.getState().stampCloud(local.id, { v, at: local.updatedAt }, by || undefined);
   } catch (e) {
-    // A newer copy elsewhere: take it instead of overwriting it
-    if (e instanceof CloudError && e.code === "stale") await pull(page.id);
-    else if (e instanceof CloudError && e.code === "deleted") drop(page.id);
-    else throw e;
+    if (e instanceof CloudError && e.code === "conflict") await clash(local.id);
+    else if (e instanceof CloudError && e.code === "deleted") {
+      // Deleted elsewhere while this copy had changes: keep the changes as a project of their own
+      keep(local.id, "was deleted on another computer");
+      drop(local.id);
+    } else throw e;
   }
 }
 
+/** A teammate saved first: keep this browser's work as a copy, then take theirs. */
+async function clash(id: string) {
+  keep(id, "was saved by someone else while you were editing");
+  await pull(id);
+}
+
+function keep(id: string, why: string) {
+  const s = useBuilder.getState();
+  const src = s.pages.find((p) => p.id === id);
+  const copy = s.keepAsCopy(id, "(your version)");
+  if (src && copy) s.showToast(`“${src.name}” ${why}. Your changes are safe in “${copy.name}”.`);
+}
+
 async function pull(id: string) {
-  const { page, uploads } = await api<{ page: PageDoc; uploads: Record<string, string> }>(`/api/pages/${encodeURIComponent(id)}`);
+  const { page, uploads, v } = await api<{ page: PageDoc; uploads: Record<string, string>; v?: number }>(`/api/pages/${encodeURIComponent(id)}`);
   // Fetch image bytes this browser has never seen; the page shows them as they arrive
   await Promise.all(
     Object.entries(uploads ?? {}).map(async ([imgId, url]) => {
@@ -139,7 +166,7 @@ async function pull(id: string) {
   );
   pushed.set(page.id, page.updatedAt);
   const isNew = !useBuilder.getState().pages.some((p) => p.id === page.id);
-  useBuilder.getState().upsertPage(page);
+  useBuilder.getState().upsertPage({ ...page, cloud: { v: v ?? page.updatedAt, at: page.updatedAt } });
   if (isNew) arrived.push(page.name);
 }
 
@@ -171,21 +198,42 @@ export async function syncNow(): Promise<void> {
   useCloud.setState({ status: "syncing" });
   try {
     const { pages: remote } = await api<{ pages: Remote[] }>("/api/pages");
-    const local = new Map(useBuilder.getState().pages.map((p) => [p.id, p]));
+    const local = () => new Map(useBuilder.getState().pages.map((p) => [p.id, p]));
     for (const r of remote) {
-      const l = local.get(r.id);
+      const l = local().get(r.id);
+      const v = versionOf(r);
       if (r.deleted) {
-        if (l && l.updatedAt <= r.updatedAt) drop(r.id);
-      } else if (!l || r.updatedAt > l.updatedAt) {
+        if (!l) continue;
+        // Deleted elsewhere: drop it here too, keeping any changes not yet saved as a copy
+        if (l.cloud && changedHere(l)) keep(l.id, "was deleted on another computer");
+        drop(r.id);
+        continue;
+      }
+      if (!l) {
         await pull(r.id);
+        continue;
+      }
+      if (!l.cloud) {
+        // Saved before versions existed: the copy with the later change wins, as it did then
+        if (l.updatedAt === r.updatedAt) {
+          useBuilder.getState().stampCloud(l.id, { v, at: l.updatedAt });
+          pushed.set(l.id, l.updatedAt);
+        }
+        else if (l.updatedAt < r.updatedAt) await pull(r.id);
+        else useBuilder.getState().stampCloud(l.id, { v, at: 0 }); // newer here: goes up below
+        continue;
+      }
+      if (v > l.cloud.v) {
+        if (changedHere(l)) await clash(l.id);
+        else await pull(r.id);
       } else {
-        pushed.set(r.id, r.updatedAt);
+        pushed.set(r.id, l.cloud.at);
       }
     }
     const byId = new Map(remote.map((r) => [r.id, r]));
     for (const p of useBuilder.getState().pages) {
-      const r = byId.get(p.id);
-      if (!r ? !untouched(p) : p.updatedAt > r.updatedAt) await push(p);
+      if (byId.get(p.id)?.deleted) continue;
+      if (changedHere(p)) await push(p);
     }
     useCloud.setState({ status: "saved", lastSync: Date.now(), message: "" });
     announce();
@@ -219,19 +267,19 @@ function watch() {
       if (now.has(p.id)) continue;
       if (droppedRemotely.delete(p.id)) continue;
       // A page that never went up has nothing to delete for everyone else
-      if (!pushed.has(p.id)) continue;
+      if (!pushed.has(p.id) && !p.cloud) continue;
       pushed.delete(p.id);
       void api(`/api/pages/${encodeURIComponent(p.id)}`, { method: "DELETE" }).catch(() => undefined);
     }
     for (const p of s.pages) {
-      if ((pushed.get(p.id) ?? 0) >= p.updatedAt || untouched(p)) continue;
+      if (!changedHere(p) || (pushed.get(p.id) ?? 0) >= p.updatedAt) continue;
       clearTimeout(timers.get(p.id));
       timers.set(
         p.id,
         setTimeout(async () => {
           timers.delete(p.id);
           const page = useBuilder.getState().pages.find((x) => x.id === p.id);
-          if (!page || (pushed.get(page.id) ?? 0) >= page.updatedAt) {
+          if (!page || !changedHere(page) || (pushed.get(page.id) ?? 0) >= page.updatedAt) {
             // Nothing left to send (it went up with an earlier save)
             if (!timers.size && useCloud.getState().status === "syncing") useCloud.setState({ status: "saved", lastSync: Date.now(), message: "" });
             return;
