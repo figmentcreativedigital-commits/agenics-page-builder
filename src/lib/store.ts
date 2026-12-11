@@ -8,7 +8,7 @@ import { setAt, getAt, uid } from "./path";
 import { EXAMPLES, ST108_NAME, exampleDentalWater, exampleST108, makeModule, pageFromRecipe } from "./recipes";
 import type { Zoom } from "./devices";
 import { remapColors } from "./ink";
-import type { ModuleInstance, ModuleStyle, ModuleType, PageDoc, PageTracking, ShareInfo, TextColor, Viewport } from "./types";
+import type { ModuleInstance, ModuleStyle, ModuleType, PageDoc, PageTracking, ProductLine, ShareInfo, TextColor, Viewport } from "./types";
 import { upgradeModule, upgradePage } from "./upgrade";
 
 export interface SavedBlock {
@@ -74,6 +74,12 @@ interface BuilderState {
   dropPage: (id: string) => void;
   /** Cloud save notes who saved a page last, without counting as an edit. */
   stampEditor: (id: string, name: string) => void;
+  /** Cloud save's mark after a save or a download. Not an edit: updatedAt stays. */
+  stampCloud: (id: string, mark: { v: number; at: number }, editedBy?: string) => void;
+  /** Keep this browser's copy of a project as a new project (a clash with a teammate's save). */
+  keepAsCopy: (id: string, suffix: string) => PageDoc | null;
+  /** Label a project with a product line (Home's filter). null: work it out from the page. */
+  setProductLine: (id: string, line: ProductLine | null) => void;
   setActive: (id: string) => void;
   updatePage: (patch: Partial<Omit<PageDoc, "id" | "modules">>) => void;
   setShare: (pageId: string, share: ShareInfo | undefined) => void;
@@ -272,6 +278,7 @@ export const useBuilder = create<BuilderState>()(
         addPage: (incoming) => {
           // Page files can come from an older version of the builder
           const page = upgradePage(incoming);
+          delete page.cloud;
           set((s) => ({ pages: [...s.pages, page], activeId: page.id, selectedUid: null, past: [], future: [] }));
           return page.id;
         },
@@ -304,6 +311,39 @@ export const useBuilder = create<BuilderState>()(
         stampEditor: (id, name) =>
           set((s) => (s.pages.some((p) => p.id === id && p.editedBy !== name) ? { pages: s.pages.map((p) => (p.id === id ? { ...p, editedBy: name } : p)) } : s)),
 
+        stampCloud: (id, mark, editedBy) =>
+          set((s) => ({
+            pages: s.pages.map((p) => (p.id === id ? { ...p, cloud: { ...mark }, ...(editedBy ? { editedBy } : {}) } : p)),
+          })),
+
+        setProductLine: (id, line) =>
+          set((s) => ({
+            pages: s.pages.map((p) => {
+              if (p.id !== id) return p;
+              const next = { ...p, updatedAt: Date.now() };
+              if (line) next.productLine = line;
+              else delete next.productLine;
+              return next;
+            }),
+            savedAt: Date.now(),
+          })),
+
+        keepAsCopy: (id, suffix) => {
+          const src = get().pages.find((p) => p.id === id);
+          if (!src) return null;
+          const now = Date.now();
+          const copy: PageDoc = { ...structuredClone(src), id: uid(), name: `${src.name} ${suffix}`, createdAt: now, updatedAt: now + 1 };
+          delete copy.share;
+          delete copy.cloud;
+          set((s) => ({
+            pages: [...s.pages, copy],
+            activeId: s.activeId === id ? copy.id : s.activeId,
+            past: s.past.filter((x) => x.pageId !== id),
+            future: s.future.filter((x) => x.pageId !== id),
+          }));
+          return copy;
+        },
+
         duplicatePage: (id) => {
           const src = get().pages.find((p) => p.id === id);
           if (!src) return;
@@ -318,6 +358,7 @@ export const useBuilder = create<BuilderState>()(
           };
           delete copy.share; // a copy gets its own link when shared
           delete copy.editedBy;
+          delete copy.cloud;
           copy.modules = copy.modules.map((m) => ({ ...m, uid: uid() }));
           set((s) => ({ pages: [...s.pages, copy], activeId: copy.id, selectedUid: null, past: [], future: [] }));
         },

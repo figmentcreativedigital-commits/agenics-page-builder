@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { hasTransparency, imageSize, listImages, saveImage } from "@/lib/images";
 import { IMAGE_KINDS } from "@/lib/modules";
 import { getAt } from "@/lib/path";
-import { AGENICS_PHOTOS } from "@/lib/photos";
+import { AGENICS_PHOTOS, BRAND_GRAPHICS } from "@/lib/photos";
 import { activePage, useBuilder } from "@/lib/store";
 import type { ImageVal } from "@/lib/types";
 import { specFor } from "../page/edit";
@@ -93,6 +93,19 @@ export function ImageLibrary() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.src} alt="" />
               <span>{p.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="pb-lib-head">
+          <p className="pb-blocks__cat">Logos and icons</p>
+        </div>
+        <div className="pb-lib-grid">
+          {BRAND_GRAPHICS.map(({ dark, ...g }) => (
+            <button key={g.src} type="button" className={`pb-lib-item ${dark ? "pb-lib-item--dark" : ""} ${current?.src === g.src ? "is-on" : ""}`} onClick={() => choose({ id: null, ...g })}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={g.src} alt="" />
+              <span>{g.label}</span>
             </button>
           ))}
         </div>

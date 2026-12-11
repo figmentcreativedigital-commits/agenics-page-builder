@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { checkPage, leftToDo } from "@/lib/checks";
 import { startCloud } from "@/lib/cloud";
@@ -17,8 +16,10 @@ import { SaveStatus } from "./CloudSave";
 import { Inspector, SettingsStrip } from "./Inspector";
 import { LeftPanel, NewPageDialog, type Tab } from "./LeftPanel";
 import { ImageLibrary } from "./ImageLibrary";
+import { Home } from "./Home";
 import { ShareDialog } from "./ShareDialog";
 import { Tour } from "./Tour";
+import { rememberInProject, startsOnHome } from "@/lib/projects";
 import { tourSeen } from "@/lib/tour";
 import { Icon } from "./ui";
 
@@ -216,7 +217,7 @@ function ViewMenu() {
   );
 }
 
-function TopBar({ onReview, onShortcuts, onShare, onTour }: { onReview: () => void; onShortcuts: () => void; onShare: () => void; onTour: () => void }) {
+function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: () => void; onShortcuts: () => void; onShare: () => void; onTour: () => void; onHome: () => void }) {
   const page = useBuilder((s) => activePage(s));
   const updatePage = useBuilder((s) => s.updatePage);
   const viewport = useBuilder((s) => s.viewport);
@@ -242,11 +243,11 @@ function TopBar({ onReview, onShortcuts, onShare, onTour }: { onReview: () => vo
   return (
     <header className="pb-top">
       <h1 className="sr-only">Agenics Page Builder{page ? `: ${page.name}` : ""}</h1>
-      <Link href="/" className="pb-brand" aria-label="Agenics Page Builder home">
+      <button type="button" className="pb-brand" aria-label="Agenics Page Builder home: all projects" title="All projects" onClick={onHome}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/agenics-logo-reversed-cyan.svg" alt="Agenics Labs" />
+        <img src="/brand/agenics-logo-reversed-cyan.svg" alt="" />
         <span>Page Builder</span>
-      </Link>
+      </button>
       {page ? (
         <span className="pb-docname">
           {/* Grows with the name, so the whole name shows */}
@@ -402,6 +403,7 @@ export function Builder() {
   const [sharing, setSharing] = useState(false);
   const [tour, setTour] = useState(false);
   const [tourRun, setTourRun] = useState(0);
+  const [home, setHome] = useState(false);
   const preview = useBuilder((s) => s.preview);
   const panels = useBuilder((s) => s.panels);
   const focusMode = useBuilder((s) => s.focusMode);
@@ -409,11 +411,14 @@ export function Builder() {
   useEffect(() => {
     Promise.resolve(useBuilder.persist.rehydrate()).then(() => {
       useBuilder.getState().seedIfEmpty();
+      // A new tab opens on Home; a reload while working stays in the project
+      const onHome = startsOnHome();
+      setHome(onHome);
       setReady(true);
       // With cloud save on, bring in the team's pages and keep this browser's changes going up
       void startCloud();
-      // First visit in this browser: offer the tour
-      if (!tourSeen()) setTour(true);
+      // First visit in this browser: offer the tour (once a project is open, see openProject)
+      if (!onHome && !tourSeen()) setTour(true);
     });
   }, []);
 
@@ -459,6 +464,8 @@ export function Builder() {
         return;
       }
       if (typing) return;
+      // Home has no page to act on
+      if (document.querySelector(".pb-home")) return;
       // While a dialog or a menu is open, keys belong to it: arrows and Delete never act on the page
       if (document.querySelector(".pb-modal, .pb-ctxmenu, .pb-menu__list, .pb-more__menu, .pb-colormenu, .pb-tippop")) return;
       const sel = s.selectedUid;
@@ -510,7 +517,34 @@ export function Builder() {
     setTour(true);
   };
 
+  const openProject = (id?: string) => {
+    const s = useBuilder.getState();
+    if (id) s.setActive(id);
+    rememberInProject(true);
+    setHome(false);
+    // Opened from Home: the project starts at the top
+    requestAnimationFrame(() => document.querySelector(".pb-canvas")?.scrollTo({ top: 0 }));
+    if (!tourSeen()) setTour(true);
+  };
+  const goHome = () => {
+    setTour(false);
+    setSharing(false);
+    setKeys(false);
+    useBuilder.getState().setPreview(false);
+    rememberInProject(false);
+    setHome(true);
+  };
+
   if (!ready) return <div className="pb-loading">Loading the page builder…</div>;
+
+  if (home)
+    return (
+      <div className="pb pb--home">
+        <Home onOpen={openProject} onNew={() => setNewPage(true)} />
+        <Toast />
+        {newPage ? <NewPageDialog onClose={() => setNewPage(false)} onCreated={() => openProject()} /> : null}
+      </div>
+    );
 
   return (
     <div
@@ -532,8 +566,9 @@ export function Builder() {
         onShortcuts={() => setKeys(true)}
         onShare={() => setSharing(true)}
         onTour={startTour}
+        onHome={goHome}
       />
-      {!preview ? <LeftPanel tab={tab} setTab={setTab} onNewPage={() => setNewPage(true)} onTour={startTour} touring={tour} /> : null}
+      {!preview ? <LeftPanel tab={tab} setTab={setTab} onNewPage={() => setNewPage(true)} onHome={goHome} onTour={startTour} touring={tour} /> : null}
       <Canvas />
       {preview || focusMode ? null : panels.right ? <Inspector /> : <SettingsStrip />}
       <Toast />

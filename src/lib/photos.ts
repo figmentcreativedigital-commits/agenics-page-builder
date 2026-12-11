@@ -39,3 +39,31 @@ export const AGENICS_PHOTOS: (Required<Pick<ImageVal, "src" | "w" | "h" | "alt" 
     type: "image/png",
   },
 ];
+
+/**
+ * Logos and icons from the Agenics brand kit (Dropbox: Agenics Labs/Branding), as transparent
+ * PNGs. White versions are for dark backgrounds; the library shows them on navy.
+ */
+export const BRAND_GRAPHICS: (Required<Pick<ImageVal, "src" | "w" | "h" | "alt" | "name" | "type" | "cutout">> & { label: string; dark?: boolean })[] = [
+  { label: "MyCheck logo", src: "/brand/kit/mycheck.png", w: 914, h: 200, alt: "MyCheck", name: "mycheck.png", type: "image/png", cutout: true },
+  { label: "RapidCheck logo", src: "/brand/kit/rapidcheck.png", w: 1156, h: 210, alt: "RapidCheck", name: "rapidcheck.png", type: "image/png", cutout: true },
+  { label: "SimCheck logo", src: "/brand/kit/simcheck.png", w: 984, h: 167, alt: "SimCheck", name: "simcheck.png", type: "image/png", cutout: true },
+  { label: "StandardCheck logo", src: "/brand/kit/standardcheck.png", w: 1486, h: 167, alt: "StandardCheck", name: "standardcheck.png", type: "image/png", cutout: true },
+  { label: "MyCheck logo, white", src: "/brand/kit/mycheck-reversed.png", w: 914, h: 210, alt: "MyCheck", name: "mycheck-reversed.png", type: "image/png", cutout: true, dark: true },
+  { label: "RapidCheck logo, white", src: "/brand/kit/rapidcheck-reversed.png", w: 1156, h: 210, alt: "RapidCheck", name: "rapidcheck-reversed.png", type: "image/png", cutout: true, dark: true },
+  { label: "SimCheck logo, white", src: "/brand/kit/simcheck-reversed.png", w: 984, h: 210, alt: "SimCheck", name: "simcheck-reversed.png", type: "image/png", cutout: true, dark: true },
+  { label: "StandardCheck logo, white", src: "/brand/kit/standardcheck-reversed.png", w: 1486, h: 210, alt: "StandardCheck", name: "standardcheck-reversed.png", type: "image/png", cutout: true, dark: true },
+  { label: "AffirmCritical logo", src: "/brand/kit/affirm-critical.png", w: 1318, h: 166, alt: "AffirmCritical", name: "affirm-critical.png", type: "image/png", cutout: true },
+  { label: "AffirmUtility logo", src: "/brand/kit/affirm-utility.png", w: 1226, h: 210, alt: "AffirmUtility", name: "affirm-utility.png", type: "image/png", cutout: true },
+  { label: "AffirmHemo logo", src: "/brand/kit/affirm-hemo.png", w: 1904, h: 210, alt: "AffirmHemo", name: "affirm-hemo.png", type: "image/png", cutout: true },
+  { label: "Agenics arrow", src: "/brand/kit/agenics-arrow.png", w: 612, h: 792, alt: "Agenics arrow", name: "agenics-arrow.png", type: "image/png", cutout: true },
+  { label: "Agenics arrow, white", src: "/brand/kit/agenics-arrow-white.png", w: 613, h: 792, alt: "Agenics arrow", name: "agenics-arrow-white.png", type: "image/png", cutout: true, dark: true },
+  { label: "Treatment system icon", src: "/brand/kit/icon-system.png", w: 652, h: 668, alt: "Water treatment system icon", name: "icon-system.png", type: "image/png", cutout: true },
+  { label: "Cartridge icon", src: "/brand/kit/icon-cartridge.png", w: 653, h: 292, alt: "Treatment cartridge icon", name: "icon-cartridge.png", type: "image/png", cutout: true },
+  { label: "Filter icon", src: "/brand/kit/icon-filter.png", w: 387, h: 544, alt: "Filter icon", name: "icon-filter.png", type: "image/png", cutout: true },
+  { label: "Bottle icon", src: "/brand/kit/icon-bottle.png", w: 238, h: 564, alt: "Treatment bottle icon", name: "icon-bottle.png", type: "image/png", cutout: true },
+  { label: "Tablet icon", src: "/brand/kit/icon-tablet.png", w: 327, h: 612, alt: "Treatment tablet icon", name: "icon-tablet.png", type: "image/png", cutout: true },
+  { label: "Straw icon", src: "/brand/kit/icon-straw.png", w: 236, h: 728, alt: "Treatment straw icon", name: "icon-straw.png", type: "image/png", cutout: true },
+  { label: "Paddle icon", src: "/brand/kit/icon-paddle.png", w: 282, h: 615, alt: "Treatment paddle icon", name: "icon-paddle.png", type: "image/png", cutout: true },
+  { label: "Mail-in test icon", src: "/brand/kit/icon-mail-in.png", w: 400, h: 484, alt: "Mail-in test icon", name: "icon-mail-in.png", type: "image/png", cutout: true },
+];
