@@ -5,6 +5,7 @@ import { BLOCKS, BLOCK_ORDER, newBlock } from "@/lib/email/blocks";
 import { checkEmail } from "@/lib/email/checks";
 import { copyEmailHtml, downloadEmailHtml, downloadEmailZip, emailHtml } from "@/lib/email/export";
 import { TEMPLATES, emailFrom } from "@/lib/email/templates";
+import { renderEmail } from "@/lib/email/render";
 import { useEmailUi } from "@/lib/email/ui";
 import { activePage, useBuilder } from "@/lib/store";
 import type { EmailBlockType, EmailDoc } from "@/lib/types";
@@ -12,20 +13,43 @@ import { Icon } from "../ui";
 import { EmailFrame } from "./EmailFrame";
 import { EmailSettings } from "./EmailSettings";
 
+/** A small picture of the email a layout makes: the real HTML, scaled down. */
+function LayoutThumb({ id }: { id: string }) {
+  const html = useMemo(() => {
+    const origin = typeof window === "undefined" ? "" : window.location.origin;
+    return renderEmail(emailFrom(id, ""), { editor: true, origin }).doc;
+  }, [id]);
+  const box = useRef<HTMLSpanElement>(null);
+  const [scale, setScale] = useState(0.35);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setScale(el.clientWidth / 640));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <span ref={box} className="pb-email__thumb" aria-hidden="true">
+      <iframe srcDoc={html} title="" tabIndex={-1} style={{ transform: `scale(${scale})` }} />
+    </span>
+  );
+}
+
 /** Pick a starting layout for a new email. */
 function NewEmail({ onDone, onCancel }: { onDone: (e: EmailDoc) => void; onCancel?: () => void }) {
   const [name, setName] = useState("");
   return (
     <div className="pb-email__start">
-      <h2>{onCancel ? "New email" : "Start an email"}</h2>
-      <p className="pb-hint">Pick a starting layout. Every part can be changed, moved or removed afterwards.</p>
+      <h2>{onCancel ? "New email" : "Choose an email template"}</h2>
+      <p className="pb-hint">Each template follows Agenics&apos; email design. Pick one, then change any part: words, pictures, buttons and sections.</p>
       <label className="pb-field">
         Email name
         <input value={name} placeholder="e.g. June waterline testing" onChange={(e) => setName(e.target.value)} />
       </label>
       <div className="pb-email__templates">
         {TEMPLATES.map((t) => (
-          <button key={t.id} type="button" className="pb-gcard" onClick={() => onDone(emailFrom(t.id, name))}>
+          <button key={t.id} type="button" className="pb-gcard pb-email__tcard" onClick={() => onDone(emailFrom(t.id, name))}>
+            <LayoutThumb id={t.id} />
             <b>{t.name}</b>
             <small>{t.use}</small>
           </button>

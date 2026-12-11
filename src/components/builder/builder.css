@@ -3760,3 +3760,42 @@ html[data-tour-step="insert"] .pb-insert[data-index="1"] .pb-insert__line {
     grid-template-columns: 240px minmax(0, 1fr) 300px;
   }
 }
+
+/* Template cards: a scaled-down picture of each email */
+.pb-email__start {
+  max-width: 1180px;
+}
+.pb-email__templates {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+.pb-email__tcard b {
+  color: var(--ag-navy);
+  font-size: 14px;
+  padding: 0 4px;
+}
+.pb-email__tcard small {
+  font-size: 12px;
+  color: var(--ag-gray);
+  line-height: 1.4;
+  padding: 0 4px;
+}
+.pb-email__thumb {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f4f5f7;
+  border: 1px solid var(--ag-silver-40);
+}
+.pb-email__thumb iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 640px;
+  height: 853px;
+  border: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
