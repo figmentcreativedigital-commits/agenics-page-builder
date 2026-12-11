@@ -17,6 +17,8 @@ import { Inspector, SettingsStrip } from "./Inspector";
 import { LeftPanel, NewPageDialog, type Tab } from "./LeftPanel";
 import { ImageLibrary } from "./ImageLibrary";
 import { Home } from "./Home";
+import { EmailWorkspace } from "./email/EmailWorkspace";
+import { useEmailUi } from "@/lib/email/ui";
 import { ShareDialog } from "./ShareDialog";
 import { Tour } from "./Tour";
 import { rememberInProject, startsOnHome } from "@/lib/projects";
@@ -228,6 +230,9 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
   const canRedo = useBuilder((s) => s.future.length > 0 && s.future[s.future.length - 1].pageId === s.activeId);
   const undo = useBuilder((s) => s.undo);
   const redo = useBuilder((s) => s.redo);
+  const workspace = useEmailUi((s) => s.workspace);
+  const setUi = useEmailUi((s) => s.set);
+  const emailCount = page?.emails?.length ?? 0;
   const issues = useMemo(() => (page ? checkPage(page) : []), [page]);
   // Design tips count toward what is left, as Review shows them
   const tips = usePageAdvice();
@@ -257,7 +262,36 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
           <SaveStatus />
         </span>
       ) : null}
+      {page ? (
+        <div className="pb-seg pb-seg--dark pb-worksw" role="group" aria-label="Work on">
+          <button type="button" aria-pressed={workspace === "page"} onClick={() => setUi({ workspace: "page", selected: null })}>
+            <Icon name="desktop" size={15} /> Page
+          </button>
+          <button
+            type="button"
+            aria-pressed={workspace === "email"}
+            onClick={() => {
+              setPreview(false);
+              setUi({ workspace: "email", selected: null });
+            }}
+          >
+            <Icon name="note" size={15} /> Email{emailCount ? ` (${emailCount})` : ""}
+          </button>
+        </div>
+      ) : null}
       <span className="pb-spacer" />
+      {workspace === "email" ? (
+        <>
+          <button type="button" className="pb-topicon" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={undo}>
+            <Icon name="undo" />
+          </button>
+          <button type="button" className="pb-topicon" aria-label="Redo" title="Redo (⌘⇧Z)" disabled={!canRedo} onClick={redo}>
+            <Icon name="redo" />
+          </button>
+          <HelpMenu onShortcuts={onShortcuts} onTour={onTour} />
+        </>
+      ) : (
+        <>
       <div className="pb-seg pb-seg--dark" role="group" aria-label="Screen size" data-tour="devices">
         {vps.map((v) => (
           <button key={v.id} type="button" aria-pressed={viewport === v.id} aria-label={v.label} title={v.label} onClick={() => setViewport(v.id)}>
@@ -317,6 +351,8 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
       </button>
       <ExportMenu />
       <HelpMenu onShortcuts={onShortcuts} onTour={onTour} />
+        </>
+      )}
     </header>
   );
 }
@@ -404,6 +440,7 @@ export function Builder() {
   const [tour, setTour] = useState(false);
   const [tourRun, setTourRun] = useState(0);
   const [home, setHome] = useState(false);
+  const workspace = useEmailUi((s) => s.workspace);
   const preview = useBuilder((s) => s.preview);
   const panels = useBuilder((s) => s.panels);
   const focusMode = useBuilder((s) => s.focusMode);
@@ -451,6 +488,15 @@ export function Builder() {
       const typing = t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName);
       const s = useBuilder.getState();
       const mod = e.metaKey || e.ctrlKey;
+      // In an email, only undo and redo come from here; the email editor has its own keys
+      if (useEmailUi.getState().workspace === "email" && !document.querySelector(".pb-home")) {
+        if (!typing && mod && e.key.toLowerCase() === "z" && !document.querySelector(".pb-modal")) {
+          e.preventDefault();
+          if (e.shiftKey) s.redo();
+          else s.undo();
+        }
+        return;
+      }
       // Zoom and focus mode work everywhere, even while typing, as in design tools
       if (mod && !e.altKey && !s.preview && ["=", "+", "-", "_", "0"].includes(e.key)) {
         e.preventDefault();
@@ -520,6 +566,7 @@ export function Builder() {
   const openProject = (id?: string) => {
     const s = useBuilder.getState();
     if (id) s.setActive(id);
+    useEmailUi.getState().set({ workspace: "page", emailId: null, selected: null });
     rememberInProject(true);
     setHome(false);
     // Opened from Home: the project starts at the top
@@ -550,6 +597,7 @@ export function Builder() {
     <div
       className={[
         "pb",
+        workspace === "email" && "pb--email",
         preview && "pb--preview",
         focusMode && "pb--focus",
         (focusMode || !panels.left) && "pb--noleft",
@@ -568,9 +616,15 @@ export function Builder() {
         onTour={startTour}
         onHome={goHome}
       />
-      {!preview ? <LeftPanel tab={tab} setTab={setTab} onNewPage={() => setNewPage(true)} onHome={goHome} onTour={startTour} touring={tour} /> : null}
-      <Canvas />
-      {preview || focusMode ? null : panels.right ? <Inspector /> : <SettingsStrip />}
+      {workspace === "email" ? (
+        <EmailWorkspace />
+      ) : (
+        <>
+          {!preview ? <LeftPanel tab={tab} setTab={setTab} onNewPage={() => setNewPage(true)} onHome={goHome} onTour={startTour} touring={tour} /> : null}
+          <Canvas />
+          {preview || focusMode ? null : panels.right ? <Inspector /> : <SettingsStrip />}
+        </>
+      )}
       <Toast />
       {newPage ? <NewPageDialog onClose={() => setNewPage(false)} /> : null}
       {keys ? <ShortcutsDialog onClose={() => setKeys(false)} /> : null}

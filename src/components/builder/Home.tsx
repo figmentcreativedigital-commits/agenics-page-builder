@@ -140,7 +140,7 @@ function Card({ page, onOpen }: { page: PageDoc; onOpen: (id: string) => void })
           {line ? <span className="pb-chip pb-chip--line">{productLineLabel(line)}</span> : null}
           {kinds.map((k) => (
             <span key={k} className="pb-chip">
-              {KINDS.find((x) => x.id === k)?.label}
+              {k === "email" ? `${page.emails?.length} ${page.emails?.length === 1 ? "email" : "emails"}` : KINDS.find((x) => x.id === k)?.label}
             </span>
           ))}
           {notStarted(page) ? <span className="pb-chip pb-chip--muted">Not started</span> : null}
