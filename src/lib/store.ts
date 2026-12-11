@@ -7,8 +7,9 @@ import { MODULES } from "./modules";
 import { setAt, getAt, uid } from "./path";
 import { EXAMPLES, ST108_NAME, exampleDentalWater, exampleST108, makeModule, pageFromRecipe } from "./recipes";
 import type { Zoom } from "./devices";
+import { emailFrom } from "./email/templates";
 import { remapColors } from "./ink";
-import type { ModuleInstance, ModuleStyle, ModuleType, PageDoc, PageTracking, ProductLine, ShareInfo, TextColor, Viewport } from "./types";
+import type { ModuleInstance, ModuleStyle, ModuleType, PageDoc, PageTracking, ProductLine, ShareInfo, EmailBlock, EmailDoc, TextColor, Viewport } from "./types";
 import { upgradeModule, upgradePage } from "./upgrade";
 
 export interface SavedBlock {
@@ -24,15 +25,17 @@ const CLIPBOARD = "agenics-page-builder:clipboard";
 const SEED_VERSION = 3;
 
 /** An undo step: the page's blocks and its tracked links before a change. */
-type Snapshot = { pageId: string; modules: ModuleInstance[]; tracking?: PageTracking };
+type Snapshot = { pageId: string; modules: ModuleInstance[]; tracking?: PageTracking; emails?: EmailDoc[] };
 
-const snapOf = (p: PageDoc): Snapshot => ({ pageId: p.id, modules: p.modules, tracking: p.tracking });
-const sameAs = (p: PageDoc, s: Snapshot) => s.modules === p.modules && s.tracking === p.tracking;
-const sameJson = (p: PageDoc, s: Snapshot) => JSON.stringify([p.modules, p.tracking ?? null]) === JSON.stringify([s.modules, s.tracking ?? null]);
-/** The page with a snapshot's blocks and tracked links put back. */
+const snapOf = (p: PageDoc): Snapshot => ({ pageId: p.id, modules: p.modules, tracking: p.tracking, emails: p.emails });
+const sameAs = (p: PageDoc, s: Snapshot) => s.modules === p.modules && s.tracking === p.tracking && s.emails === p.emails;
+const sameJson = (p: PageDoc, s: Snapshot) =>
+  JSON.stringify([p.modules, p.tracking ?? null, p.emails ?? null]) === JSON.stringify([s.modules, s.tracking ?? null, s.emails ?? null]);
+/** The page with a snapshot's blocks, tracked links and emails put back. */
 function restore(p: PageDoc, s: Snapshot): PageDoc {
-  const next: PageDoc = { ...p, modules: s.modules, tracking: s.tracking, updatedAt: Date.now() };
+  const next: PageDoc = { ...p, modules: s.modules, tracking: s.tracking, emails: s.emails, updatedAt: Date.now() };
   if (!s.tracking) delete next.tracking;
+  if (!s.emails) delete next.emails;
   return next;
 }
 
@@ -65,6 +68,8 @@ interface BuilderState {
   seedIfEmpty: () => void;
   addExample: (id: string) => void;
   createPage: (name: string, recipeId: string) => string;
+  /** A new project that starts as an email (no page yet). */
+  createEmailProject: (name: string, templateId: string) => { pageId: string; emailId: string };
   addPage: (page: PageDoc) => string;
   duplicatePage: (id: string) => void;
   deletePage: (id: string) => void;
@@ -74,6 +79,14 @@ interface BuilderState {
   dropPage: (id: string) => void;
   /** Cloud save notes who saved a page last, without counting as an edit. */
   stampEditor: (id: string, name: string) => void;
+  /* Emails in the active project (lib/email). Each change can be undone. */
+  addEmail: (email: EmailDoc) => void;
+  /** Change an email's own fields (name, subject, preview text, tracking). Typing in one field is one undo step. */
+  updateEmail: (emailId: string, patch: Partial<Omit<EmailDoc, "id" | "blocks">>, key?: string) => void;
+  removeEmail: (emailId: string) => void;
+  duplicateEmail: (emailId: string) => EmailDoc | null;
+  /** Change an email's blocks. `key` joins a burst of typing in one field into one undo step. */
+  editEmailBlocks: (emailId: string, fn: (blocks: EmailBlock[]) => EmailBlock[], key?: string) => void;
   /** Cloud save's mark after a save or a download. Not an edit: updatedAt stays. */
   stampCloud: (id: string, mark: { v: number; at: number }, editedBy?: string) => void;
   /** Keep this browser's copy of a project as a new project (a clash with a teammate's save). */
@@ -203,6 +216,24 @@ export const useBuilder = create<BuilderState>()(
         lastEdit = { key, t: now };
       };
 
+      /** Change the active project's emails, recording undo history (typing in one field joins a step). */
+      const commitEmails = (fn: (emails: EmailDoc[]) => EmailDoc[], key?: string) => {
+        const s = get();
+        const page = activePage(s);
+        if (!page) return;
+        const now = Date.now();
+        const join = !!key && lastEdit.key === key && now - lastEdit.t < 1500;
+        const next = fn(page.emails ?? []);
+        if (next === page.emails) return;
+        lastEdit = key ? { key, t: now } : { key: "", t: 0 };
+        set({
+          pages: s.pages.map((p) => (p.id === page.id ? { ...p, emails: next, updatedAt: now } : p)),
+          savedAt: now,
+          ...(join ? {} : { past: [...s.past, snapOf(page)].slice(-HISTORY), future: [] }),
+        });
+      };
+      const touchEmail = (e: EmailDoc, patch: Partial<EmailDoc>): EmailDoc => ({ ...e, ...patch, updatedAt: Date.now() });
+
       /** Put a block on the active page: at index, else after the selected block, else above the closing CTA. */
       const insert = (mod: ModuleInstance, index?: number) => {
         commit((mods) => {
@@ -275,6 +306,13 @@ export const useBuilder = create<BuilderState>()(
           return page.id;
         },
 
+        createEmailProject: (name, templateId) => {
+          const email = emailFrom(templateId, name);
+          const page: PageDoc = { ...pageFromRecipe("blank", name || email.name), modules: [], emails: [email] };
+          set((s) => ({ pages: [...s.pages, page], activeId: page.id, selectedUid: null, past: [], future: [] }));
+          return { pageId: page.id, emailId: email.id };
+        },
+
         addPage: (incoming) => {
           // Page files can come from an older version of the builder
           const page = upgradePage(incoming);
@@ -310,6 +348,45 @@ export const useBuilder = create<BuilderState>()(
 
         stampEditor: (id, name) =>
           set((s) => (s.pages.some((p) => p.id === id && p.editedBy !== name) ? { pages: s.pages.map((p) => (p.id === id ? { ...p, editedBy: name } : p)) } : s)),
+
+        addEmail: (email) => commitEmails((list) => [...list, email]),
+
+        updateEmail: (emailId, patch, key) =>
+          commitEmails((list) => list.map((e) => (e.id === emailId ? touchEmail(e, patch) : e)), key ? `email:${emailId}:${key}` : undefined),
+
+        removeEmail: (emailId) => commitEmails((list) => list.filter((e) => e.id !== emailId)),
+
+        duplicateEmail: (emailId) => {
+          const src = activePage(get())?.emails?.find((e) => e.id === emailId);
+          if (!src) return null;
+          const now = Date.now();
+          const copy: EmailDoc = {
+            ...structuredClone(src),
+            id: uid(),
+            name: `${src.name} (copy)`,
+            createdAt: now,
+            updatedAt: now,
+            blocks: src.blocks.map((b) => ({ ...structuredClone(b), uid: uid() })),
+          };
+          commitEmails((list) => {
+            const at = list.findIndex((e) => e.id === emailId);
+            const next = [...list];
+            next.splice(at + 1, 0, copy);
+            return next;
+          });
+          return copy;
+        },
+
+        editEmailBlocks: (emailId, fn, key) =>
+          commitEmails(
+            (list) =>
+              list.map((e) => {
+                if (e.id !== emailId) return e;
+                const blocks = fn(e.blocks);
+                return blocks === e.blocks ? e : touchEmail(e, { blocks });
+              }),
+            key ? `email:${emailId}:${key}` : undefined,
+          ),
 
         stampCloud: (id, mark, editedBy) =>
           set((s) => ({
@@ -360,6 +437,7 @@ export const useBuilder = create<BuilderState>()(
           delete copy.editedBy;
           delete copy.cloud;
           copy.modules = copy.modules.map((m) => ({ ...m, uid: uid() }));
+          if (copy.emails) copy.emails = copy.emails.map((e) => ({ ...e, id: uid() }));
           set((s) => ({ pages: [...s.pages, copy], activeId: copy.id, selectedUid: null, past: [], future: [] }));
         },
 

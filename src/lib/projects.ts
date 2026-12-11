@@ -29,18 +29,22 @@ export function productLineOf(p: PageDoc): ProductLine | undefined {
 }
 
 /** The kinds of work a project can hold. More arrive with each phase. */
-export type Kind = "page";
-export const KINDS: { id: Kind; label: string; plural: string }[] = [{ id: "page", label: "Web page", plural: "Web pages" }];
+export type Kind = "page" | "email";
+export const KINDS: { id: Kind; label: string; plural: string }[] = [
+  { id: "page", label: "Web page", plural: "Web pages" },
+  { id: "email", label: "Email", plural: "Emails" },
+];
 
 const isExample = (p: PageDoc) => p.name.startsWith("Example —") || p.name.startsWith("Example:");
 
 /** Made from a template and never changed. */
-export const notStarted = (p: PageDoc) => p.updatedAt === p.createdAt && !isExample(p);
+export const notStarted = (p: PageDoc) => p.updatedAt === p.createdAt && !isExample(p) && !p.emails?.length;
 
 /** What the project holds, from its data. */
 export function contentsOf(p: PageDoc): Kind[] {
   const out: Kind[] = [];
   if (p.modules.length && !notStarted(p)) out.push("page");
+  if (p.emails?.length) out.push("email");
   return out;
 }
 

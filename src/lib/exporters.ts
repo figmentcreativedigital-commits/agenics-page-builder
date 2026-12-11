@@ -146,7 +146,7 @@ async function slotBlob(image?: ImageVal): Promise<Blob | undefined> {
   return undefined;
 }
 
-function download(blob: Blob, name: string) {
+export function download(blob: Blob, name: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = name;
@@ -193,6 +193,15 @@ export async function downloadPageJson(page: PageDoc) {
     const blob = await getImageBlob(s.image.id);
     if (blob) images[s.image.id] = await blobToDataUrl(blob);
   }
+  // Pictures uploaded into the project's emails travel too
+  for (const e of page.emails ?? []) {
+    for (const b of e.blocks) {
+      const id = (b.data as { image?: { id?: string | null; src?: string } }).image?.id;
+      if (!id || images[id]) continue;
+      const blob = await getImageBlob(id);
+      if (blob) images[id] = await blobToDataUrl(blob);
+    }
+  }
   const json = JSON.stringify({ format: FORMAT, page: withoutShare(page), images }, null, 2);
   download(new Blob([json], { type: "application/json" }), `${baseName(page)}.page.json`);
 }
@@ -211,6 +220,7 @@ export async function importPageJson(file: File): Promise<PageDoc> {
     id: uid(),
     name: `${page.name} (imported)`,
     modules: page.modules.map((m) => ({ ...m, uid: uid() })),
+    ...(page.emails ? { emails: page.emails.map((e) => ({ ...e, id: uid() })) } : {}),
     updatedAt: Date.now(),
   };
 }

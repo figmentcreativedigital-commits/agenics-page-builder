@@ -100,6 +100,76 @@ export interface PageDoc {
    * Never counts as an edit, and never leaves this browser in a file or a link.
    */
   cloud?: { v: number; at: number };
+  /** The project's emails (lib/email). No field = none yet. */
+  emails?: EmailDoc[];
+}
+
+/* ------------------------------------------------------------------ */
+/* Email (lib/email)                                                    */
+/* ------------------------------------------------------------------ */
+
+/** A picture in an email: a web address (https, or a builder file like /brand/kit/…), or an upload in this browser (id). */
+export interface EmailImage {
+  src?: string;
+  id?: string | null;
+  alt: string;
+  name?: string;
+}
+
+export interface EmailLink {
+  label: string;
+  url: string;
+}
+
+export type EmailBg = "white" | "gray" | "navy";
+
+export type EmailBlockType =
+  | "hero"
+  | "rule"
+  | "intro"
+  | "heading"
+  | "text"
+  | "bullets"
+  | "stat"
+  | "features"
+  | "columns"
+  | "quote"
+  | "story"
+  | "details"
+  | "button"
+  | "image"
+  | "divider"
+  | "closing"
+  | "footer";
+
+export interface EmailBlock {
+  /** Permanent, like a page block's uid. */
+  uid: string;
+  type: EmailBlockType;
+  bg?: EmailBg;
+  data: Record<string, unknown>;
+}
+
+/** Link tracking for every button in one email. Off when the field is missing. */
+export interface EmailTracking {
+  goal: string;
+  audience: string;
+  product: string;
+  initiative: string;
+  timeframe: string;
+}
+
+export interface EmailDoc {
+  id: string;
+  name: string;
+  subject: string;
+  preview: string;
+  /** Which starting layout it came from (lib/email/templates). */
+  template: string;
+  blocks: EmailBlock[];
+  tracking?: EmailTracking;
+  createdAt: number;
+  updatedAt: number;
 }
 
 /** Agenics' product lines, as on the brand guides (Dental, Medical) and the ST108 work. */

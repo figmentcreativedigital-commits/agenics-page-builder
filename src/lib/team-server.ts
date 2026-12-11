@@ -5,6 +5,7 @@
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
+import { BLOCKS } from "./email/blocks";
 import { MODULES } from "./modules";
 import type { PageDoc } from "./types";
 
@@ -96,6 +97,14 @@ export function cleanCloudPage(input: unknown, id: string): PageDoc | null {
   if (!p.modules.every((m) => m && typeof m === "object" && m.type in MODULES && typeof m.data === "object")) return null;
   // Who saved it last: a short first name typed when cloud save was turned on
   if (p.editedBy !== undefined && (typeof p.editedBy !== "string" || p.editedBy.length > 40)) return null;
+  // Emails: a list of emails, each a list of blocks the builder knows
+  if (p.emails !== undefined) {
+    if (!Array.isArray(p.emails) || p.emails.length > 40) return null;
+    const ok = p.emails.every(
+      (e) => e && typeof e === "object" && typeof e.id === "string" && typeof e.name === "string" && Array.isArray(e.blocks) && e.blocks.length <= 60 && e.blocks.every((b) => b && typeof b.type === "string" && b.type in BLOCKS && typeof b.data === "object"),
+    );
+    if (!ok) return null;
+  }
   // The browser's own mark of what it last saved; the server's version is in the file name
   const page = { ...p };
   delete page.cloud;
