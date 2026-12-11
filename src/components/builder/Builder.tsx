@@ -563,10 +563,13 @@ export function Builder() {
     setTour(true);
   };
 
-  const openProject = (id?: string) => {
+  const openProject = (id?: string, emailId?: string) => {
     const s = useBuilder.getState();
     if (id) s.setActive(id);
-    useEmailUi.getState().set({ workspace: "page", emailId: null, selected: null });
+    // A project that is only emails (or was just started as one) opens in the Email tab
+    const page = activePage(useBuilder.getState());
+    const emailOnly = !!page?.emails?.length && !page.modules.length;
+    useEmailUi.getState().set({ workspace: emailId || emailOnly ? "email" : "page", emailId: emailId ?? null, selected: null, view: "desktop" });
     rememberInProject(true);
     setHome(false);
     // Opened from Home: the project starts at the top
@@ -589,7 +592,7 @@ export function Builder() {
       <div className="pb pb--home">
         <Home onOpen={openProject} onNew={() => setNewPage(true)} />
         <Toast />
-        {newPage ? <NewPageDialog onClose={() => setNewPage(false)} onCreated={() => openProject()} /> : null}
+        {newPage ? <NewPageDialog project onClose={() => setNewPage(false)} onCreated={(_, emailId) => openProject(undefined, emailId)} /> : null}
       </div>
     );
 

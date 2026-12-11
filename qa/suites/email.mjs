@@ -218,6 +218,35 @@ export default async function email(browser) {
     return r.violations.map((x) => `${x.id} (${x.nodes.length}) at ${x.nodes[0]?.target?.join(" ")}`);
   });
   check("The email screen has no accessibility violations", !v.length, v.join("; ") || "none");
+
+  // From Home: a new project can start as an email
+  await page.locator("button.pb-brand").click();
+  await wait(page);
+  const projectsBefore = await page.evaluate(() => JSON.parse(localStorage.getItem("agenics-page-builder:v1")).state.pages.length);
+  await page.getByRole("button", { name: "New project" }).first().click();
+  await page.getByRole("group", { name: "What are you making?" }).getByRole("button", { name: "Email" }).click();
+  const offered = await page.locator(".pb-dialog .pb-email__tcard b").allInnerTexts();
+  const pictures = await page.locator(".pb-dialog .pb-email__tcard iframe").count();
+  check("New project on Home offers Email, with the five email templates and a picture of each", offered.length === 5 && pictures === 5, offered.join(" | "));
+  await page.locator(".pb-dialog label.pb-field", { hasText: "Email name" }).locator("input").fill("July distributor offer");
+  await page.locator(".pb-dialog .pb-email__tcard", { hasText: "Distributor promo" }).click();
+  await wait(page, 600);
+  const made = await activeDoc(page);
+  const tab = await page.getByRole("group", { name: "Work on" }).getByRole("button", { name: /^Email/ }).getAttribute("aria-pressed");
+  const count = await page.evaluate(() => JSON.parse(localStorage.getItem("agenics-page-builder:v1")).state.pages.length);
+  check(
+    "Picking a template makes a new email project and opens it in the Email tab",
+    count === projectsBefore + 1 && made.name === "July distributor offer" && made.modules.length === 0 && made.emails.length === 1 && made.emails[0].name === "July distributor offer" && tab === "true" && (await page.locator(".pb-email__frame").count()) === 1,
+    `${made.name}: ${made.modules.length} page blocks, ${made.emails.length} email`,
+  );
+  await page.locator("button.pb-brand").click();
+  await wait(page, 600);
+  const card = page.locator(".pb-home__card", { hasText: "July distributor offer" });
+  const cardInfo = [await card.locator(".pb-chip", { hasText: "email" }).innerText().catch(() => ""), await card.locator(".pb-home__emailthumb iframe").count()];
+  await card.locator(".pb-home__name").click();
+  await wait(page, 500);
+  const reopened = await page.getByRole("group", { name: "Work on" }).getByRole("button", { name: /^Email/ }).getAttribute("aria-pressed");
+  check("On Home it shows its email and \"1 email\", and opens back in the Email tab", cardInfo[0] === "1 email" && cardInfo[1] === 1 && reopened === "true", JSON.stringify(cardInfo));
   check("No errors on the email screen", !errors.length, errors[0]);
   await ctx.close();
 }

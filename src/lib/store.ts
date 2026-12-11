@@ -7,6 +7,7 @@ import { MODULES } from "./modules";
 import { setAt, getAt, uid } from "./path";
 import { EXAMPLES, ST108_NAME, exampleDentalWater, exampleST108, makeModule, pageFromRecipe } from "./recipes";
 import type { Zoom } from "./devices";
+import { emailFrom } from "./email/templates";
 import { remapColors } from "./ink";
 import type { ModuleInstance, ModuleStyle, ModuleType, PageDoc, PageTracking, ProductLine, ShareInfo, EmailBlock, EmailDoc, TextColor, Viewport } from "./types";
 import { upgradeModule, upgradePage } from "./upgrade";
@@ -67,6 +68,8 @@ interface BuilderState {
   seedIfEmpty: () => void;
   addExample: (id: string) => void;
   createPage: (name: string, recipeId: string) => string;
+  /** A new project that starts as an email (no page yet). */
+  createEmailProject: (name: string, templateId: string) => { pageId: string; emailId: string };
   addPage: (page: PageDoc) => string;
   duplicatePage: (id: string) => void;
   deletePage: (id: string) => void;
@@ -301,6 +304,13 @@ export const useBuilder = create<BuilderState>()(
           const page = pageFromRecipe(recipeId, name);
           set((s) => ({ pages: [...s.pages, page], activeId: page.id, selectedUid: null, past: [], future: [] }));
           return page.id;
+        },
+
+        createEmailProject: (name, templateId) => {
+          const email = emailFrom(templateId, name);
+          const page: PageDoc = { ...pageFromRecipe("blank", name || email.name), modules: [], emails: [email] };
+          set((s) => ({ pages: [...s.pages, page], activeId: page.id, selectedUid: null, past: [], future: [] }));
+          return { pageId: page.id, emailId: email.id };
         },
 
         addPage: (incoming) => {

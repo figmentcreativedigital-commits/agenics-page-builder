@@ -4,36 +4,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BLOCKS, BLOCK_ORDER, newBlock } from "@/lib/email/blocks";
 import { checkEmail } from "@/lib/email/checks";
 import { copyEmailHtml, downloadEmailHtml, downloadEmailZip, emailHtml } from "@/lib/email/export";
-import { TEMPLATES, emailFrom } from "@/lib/email/templates";
-import { renderEmail } from "@/lib/email/render";
+import { emailFrom } from "@/lib/email/templates";
 import { useEmailUi } from "@/lib/email/ui";
 import { activePage, useBuilder } from "@/lib/store";
 import type { EmailBlockType, EmailDoc } from "@/lib/types";
 import { Icon } from "../ui";
 import { EmailFrame } from "./EmailFrame";
+import { EmailTemplates } from "./EmailThumb";
 import { EmailSettings } from "./EmailSettings";
-
-/** A small picture of the email a layout makes: the real HTML, scaled down. */
-function LayoutThumb({ id }: { id: string }) {
-  const html = useMemo(() => {
-    const origin = typeof window === "undefined" ? "" : window.location.origin;
-    return renderEmail(emailFrom(id, ""), { editor: true, origin }).doc;
-  }, [id]);
-  const box = useRef<HTMLSpanElement>(null);
-  const [scale, setScale] = useState(0.35);
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => setScale(el.clientWidth / 640));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return (
-    <span ref={box} className="pb-email__thumb" aria-hidden="true">
-      <iframe srcDoc={html} title="" tabIndex={-1} style={{ transform: `scale(${scale})` }} />
-    </span>
-  );
-}
 
 /** Pick a starting layout for a new email. */
 function NewEmail({ onDone, onCancel }: { onDone: (e: EmailDoc) => void; onCancel?: () => void }) {
@@ -46,15 +24,7 @@ function NewEmail({ onDone, onCancel }: { onDone: (e: EmailDoc) => void; onCance
         Email name
         <input value={name} placeholder="e.g. June waterline testing" onChange={(e) => setName(e.target.value)} />
       </label>
-      <div className="pb-email__templates">
-        {TEMPLATES.map((t) => (
-          <button key={t.id} type="button" className="pb-gcard pb-email__tcard" onClick={() => onDone(emailFrom(t.id, name))}>
-            <LayoutThumb id={t.id} />
-            <b>{t.name}</b>
-            <small>{t.use}</small>
-          </button>
-        ))}
-      </div>
+      <EmailTemplates onPick={(id) => onDone(emailFrom(id, name))} />
       {onCancel ? (
         <button type="button" className="pb-btn pb-btn--ghost" onClick={onCancel}>
           Cancel

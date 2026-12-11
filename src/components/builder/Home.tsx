@@ -1,5 +1,6 @@
 "use client";
 
+import { EmailThumb } from "./email/EmailThumb";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageRenderer } from "@/components/page/PageRenderer";
 import { useCloud } from "@/lib/cloud";
@@ -34,7 +35,9 @@ function Thumb({ page }: { page: PageDoc }) {
   const top = useMemo(() => ({ ...page, modules: page.modules.slice(0, 2) }), [page]);
   return (
     <div className="pb-home__thumb" ref={box} aria-hidden="true" inert>
-      {seen && page.modules.length ? (
+      {seen && !page.modules.length && page.emails?.length ? (
+        <EmailThumb email={page.emails[0]} className="pb-home__emailthumb" />
+      ) : seen && page.modules.length ? (
         <div className="pb-home__thumbpage" style={{ transform: `scale(${scale})` }}>
           <PageRenderer page={top} editing={false} specs={false} />
         </div>

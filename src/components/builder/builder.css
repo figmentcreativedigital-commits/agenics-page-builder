@@ -3799,3 +3799,31 @@ html[data-tour-step="insert"] .pb-insert[data-index="1"] .pb-insert__line {
   pointer-events: none;
   transform-origin: 0 0;
 }
+
+.pb-newkind {
+  align-self: flex-start;
+}
+.pb-newkind button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pb-dialog .pb-email__templates {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+.pb-home__emailthumb {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #f4f5f7;
+}
+.pb-home__emailthumb iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 640px;
+  height: 900px;
+  border: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
