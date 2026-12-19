@@ -1,0 +1,61 @@
+# Agenics Studio: one hub for the five tools
+
+December 19, 2026. Approved December 19. Extends `docs/studio-plan.md` (December 11), which stays the plan for content types.
+
+Full analysis: https://claude.ai/artifact/KUkn9otuftBKTQAZLcTTE8
+
+## Decision
+
+This repo becomes the hub. The other four Agenics tools move in as workspaces. No new platform, no more separate sites.
+
+| Workspace | Comes from | What moves in |
+| --- | --- | --- |
+| Plan | Agenics UTM Builder | Link rules, bulk builder, the Sheet log. A campaign is set up once here |
+| Pages | This builder | Everything, as is |
+| Email | Email Brief Builder, Content Studio, the `studio-email` branch | One editor. The brief form and the rep sequence become ways to start an email. Zoho package out |
+| Create | Content Studio | Social posts and captions, graphics, rep PDFs, rep hub page, saved to team storage |
+| Results | Performance Report | The report, fed on a schedule, readable by campaign, behind the sign-in |
+
+## Shared parts
+
+Built once, used by every workspace.
+
+- **Sign-in.** Today: one team passcode. Later: named accounts with three roles (Figment editor, client reviewer, viewer).
+- **Brand kit.** One source for colors, type, logos, product marks, icons and words to avoid. Named themes if a program keeps its own look.
+- **Campaign record.** Goal, audience, product, initiative, timeframe. The source of every tracked link and every report filter.
+- **Storage.** One project store with server versions. A clash keeps both copies.
+- **Checks.** Brand, copy, link and accessibility checks on every content type, with one "left to do" count.
+- **Tests.** A suite per workspace. Work saved before a release must still open after it.
+
+## Phases
+
+| # | Phase | Ships | Done when | Size |
+| --- | --- | --- | --- | --- |
+| 0 | Make safe | The report behind the sign-in. A dated export of the Content Studio project in team storage | The report needs the passcode. The rep program exists in two places | S |
+| 1 | Email, once | The email workspace merged. "Start from a brief". Zoho package | Renders in Gmail, Outlook and Apple Mail. Imports into Zoho as built. The old brief builder address points here | M |
+| 2 | Content Studio moves in | Rep sequence, social, graphics, PDFs and rep hub as project content. One brand kit | Everything in today's file opens here, unchanged. Two people see the same work | L |
+| 3 | Plan | Campaign record. UTM Builder as a workspace. Tracked links on email buttons, captions, PDFs and QR codes | Every outbound link in a campaign comes from its record and is logged | M |
+| 4 | Results | Scheduled pulls from Google Ads, Analytics and Metricool. By channel and by campaign. Client view | An update takes minutes and the numbers match the sources | L |
+| 5 | People | Named accounts, roles, client review with comments and Approve | A client approves a piece here and the record shows who and when | M |
+| 6 | Client settings | Agenics values out of the code, into a settings file. A second client on the same build | Two clients on one build. Neither sees the other's work | L |
+| 7 | Assistant | Brief to draft set, facts library, live sweep of published pages, drafted report notes | Every flag names its rule or source. Nothing ships without a person | M each |
+
+One-pagers, ads and distributor banners from `studio-plan.md` follow phase 2, on the same canvas as social graphics.
+
+## Rules for client settings (phase 6)
+
+- No client name in the code. Anything that says Agenics moves to the settings file.
+- Data is separated by client from the first database table.
+- Fonts are per client. Neue Kabel can't be bundled, so each settings file names its fallbacks.
+
+## Rules that don't change
+
+Each phase has its own branch and pull request, a Vercel preview, every QA suite passing and approval before merging. Nothing publishes to agenics.com. Keys and passcodes are set in Vercel by Figment, never in the repo.
+
+## Open
+
+1. Source for the UTM Builder, Email Brief Builder and Performance Report. Not on GitHub under this account.
+2. Whose browser holds the current Content Studio work. Needed for the phase 0 export.
+3. The Content Studio's blues differ from the Corporate standards. A rep program theme, or a fix.
+4. Which Zoho product sends Agenics email.
+5. A database (Postgres on Vercel) before phase 3.
