@@ -1,5 +1,6 @@
 "use client";
 
+import { EmailTemplates } from "./email/EmailThumb";
 import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -183,10 +184,22 @@ function Filmstrip({ types }: { types: string[] }) {
   );
 }
 
-export function NewPageDialog({ onClose, onCreated }: { onClose: () => void; onCreated?: () => void }) {
+export function NewPageDialog({
+  onClose,
+  onCreated,
+  project = false,
+}: {
+  onClose: () => void;
+  /** "email": the new project starts as an email; open it in the Email tab. */
+  onCreated?: (kind: "page" | "email", emailId?: string) => void;
+  /** From Home: a new project can start as a web page or an email. */
+  project?: boolean;
+}) {
   const create = useBuilder((s) => s.createPage);
+  const createEmail = useBuilder((s) => s.createEmailProject);
   const addExample = useBuilder((s) => s.addExample);
   const [name, setName] = useState("");
+  const [kind, setKind] = useState<"page" | "email">("page");
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -200,15 +213,41 @@ export function NewPageDialog({ onClose, onCreated }: { onClose: () => void; onC
     <div className="pb-modal" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="pb-dialog" role="dialog" aria-modal="true" aria-labelledby="np-title" ref={ref}>
         <div className="pb-dialog__head">
-          <h2 id="np-title">New page</h2>
+          <h2 id="np-title">{project ? "New project" : "New page"}</h2>
           <button type="button" className="pb-mini" aria-label="Close" onClick={onClose}>
             <Icon name="close" />
           </button>
         </div>
+        {project ? (
+          <div className="pb-field">
+            What are you making?
+            <div className="pb-seg pb-newkind" role="group" aria-label="What are you making?">
+              <button type="button" aria-pressed={kind === "page"} onClick={() => setKind("page")}>
+                <Icon name="desktop" size={15} /> Web page
+              </button>
+              <button type="button" aria-pressed={kind === "email"} onClick={() => setKind("email")}>
+                <Icon name="note" size={15} /> Email
+              </button>
+            </div>
+          </div>
+        ) : null}
         <label className="pb-field">
-          Page name
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Sterile Processing" />
+          {kind === "email" ? "Email name" : project ? "Project name" : "Page name"}
+          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={kind === "email" ? "e.g. June waterline testing" : "e.g. Sterile Processing"} />
         </label>
+        {kind === "email" ? (
+          <>
+            <p className="pb-dialog__sub">Choose an email template. Each follows Agenics&apos; email design; change any part afterwards.</p>
+            <EmailTemplates
+              onPick={(id) => {
+                const { emailId } = createEmail(name.trim(), id);
+                onClose();
+                onCreated?.("email", emailId);
+              }}
+            />
+          </>
+        ) : (
+          <>
         <p className="pb-dialog__sub">Pick a starting layout. You can add, remove and reorder blocks afterwards.</p>
         <div className="pb-gallery">
           {recipes.map((r) => (
@@ -219,7 +258,7 @@ export function NewPageDialog({ onClose, onCreated }: { onClose: () => void; onC
               onClick={() => {
                 create(name.trim() || r.name, r.id);
                 onClose();
-                onCreated?.();
+                onCreated?.("page");
               }}
             >
               <Filmstrip types={r.modules} />
@@ -240,7 +279,7 @@ export function NewPageDialog({ onClose, onCreated }: { onClose: () => void; onC
               onClick={() => {
                 addExample(ex.id);
                 onClose();
-                onCreated?.();
+                onCreated?.("page");
               }}
             >
               <Filmstrip types={ex.make().modules.map((m) => `${m.type}:${m.variant}`)} />
@@ -249,6 +288,8 @@ export function NewPageDialog({ onClose, onCreated }: { onClose: () => void; onC
             </button>
           ))}
         </div>
+          </>
+        )}
       </div>
     </div>
   );
