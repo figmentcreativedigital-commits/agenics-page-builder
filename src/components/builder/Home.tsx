@@ -187,6 +187,9 @@ export function Home({ onOpen, onNew }: { onOpen: (id: string) => void; onNew: (
         </span>
         <SaveStatus />
         <span className="pb-spacer" />
+        <a className="pb-topbtn" href="/results" aria-label="Results" title="The performance report, behind its passcode">
+          <Icon name="eye" size={16} /> <span className="pb-mid">Results</span>
+        </a>
         <button type="button" className="pb-topbtn" aria-label="Open a page file" title="Open a .page.json someone sent you" onClick={() => file.current?.click()}>
           <Icon name="download" size={16} /> <span className="pb-mid">Open a page file</span>
         </button>

@@ -11,7 +11,7 @@ import path from "node:path";
 import { BASE, QA_DIR, launch, report } from "./lib.mjs";
 import { UTM_KEY, UTM_URL, startStandIn, stopStandIn } from "./stand-in-utm.mjs";
 
-const ORDER = ["smoke", "undo", "upgrade", "export", "view", "tips", "cloud", "projects", "tracking", "email", "typing", "tour", "axe", "screens"];
+const ORDER = ["smoke", "undo", "upgrade", "export", "view", "tips", "cloud", "projects", "tracking", "email", "results", "typing", "tour", "axe", "screens"];
 
 const args = process.argv.slice(2);
 const appArg = args.indexOf("--app");
@@ -50,7 +50,7 @@ const server = spawn(path.join(appDir, "node_modules/.bin/next"), ["start", "-p"
   stdio: ["ignore", "ignore", "inherit"],
   detached: true,
   // Cloud save is tested against local storage with a passcode that exists only for these checks
-  env: { ...process.env, BLOB_READ_WRITE_TOKEN: "", TEAM_PASSCODE: "qa-only-passcode", UTM_ENGINE_URL: UTM_URL, UTM_LOG_KEY: UTM_KEY },
+  env: { ...process.env, BLOB_READ_WRITE_TOKEN: "", TEAM_PASSCODE: "qa-only-passcode", REPORT_PASSCODE: "qa-view-passcode", UTM_ENGINE_URL: UTM_URL, UTM_LOG_KEY: UTM_KEY },
 });
 let code = 1;
 try {
