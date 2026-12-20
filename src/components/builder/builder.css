@@ -3827,3 +3827,8 @@ html[data-tour-step="insert"] .pb-insert[data-index="1"] .pb-insert__line {
   pointer-events: none;
   transform-origin: 0 0;
 }
+
+/* Results: a link in the Home bar that looks like its buttons */
+a.pb-topbtn {
+  text-decoration: none;
+}
