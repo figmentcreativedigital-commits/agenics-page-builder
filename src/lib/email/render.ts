@@ -52,8 +52,11 @@ export const esc = (s: unknown) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-/** Text as typed: line breaks kept. */
-const txt = (s: unknown) => esc(String(s ?? "").trim()).replace(/\r?\n/g, "<br>");
+/** Text as typed: line breaks kept, and **words** between two pairs of stars set bold. */
+const txt = (s: unknown) =>
+  esc(String(s ?? "").trim())
+    .replace(/\*\*(\S(?:[^*\n]*\S)?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\r?\n/g, "<br>");
 const has = (s: unknown) => typeof s === "string" && s.trim() !== "";
 const TABLE = 'role="presentation" cellspacing="0" cellpadding="0" border="0"';
 const TCSS = "border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt;";

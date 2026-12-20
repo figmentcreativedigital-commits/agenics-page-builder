@@ -20,7 +20,8 @@ export const PREVIEW_MAX = 110;
 export const GMAIL_CLIP = 102_000;
 
 const PLACEHOLDER = /\[[^\]]*\]/;
-const LINKABLE = /^(https:\/\/|http:\/\/|mailto:|tel:)/i;
+// A merge tag alone is a link too: the email platform swaps in the address when it sends
+const LINKABLE = /^(https:\/\/|http:\/\/|mailto:|tel:|\{\{[A-Za-z]+\}\}$)/i;
 
 /** Every bit of text in a block, for the placeholder check. */
 function texts(v: unknown): string[] {

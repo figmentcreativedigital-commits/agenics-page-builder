@@ -168,6 +168,8 @@ export interface EmailDoc {
   template: string;
   blocks: EmailBlock[];
   tracking?: EmailTracking;
+  /** A note for the team: what's still to do, or which segment it goes to. Never sent. */
+  note?: string;
   createdAt: number;
   updatedAt: number;
 }

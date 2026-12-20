@@ -42,6 +42,45 @@ Built once, used by every workspace.
 
 One-pagers, ads and distributor banners from `studio-plan.md` follow phase 2, on the same canvas as social graphics.
 
+## Progress
+
+| Date | What shipped |
+| --- | --- |
+| December 20 | Phase 0: the report at `/results`, behind a view-only passcode. The Content Studio export backed up outside its browser |
+| December 20 | Phase 1, first part: the email workspace merged |
+| December 20 | Phase 2, first part: a Content Studio project file opens as a project of rep emails |
+
+## On par with onDiem Studio, and past it
+
+The handoff "onDiem Studio: handoff for the Agenics web page builder" sets the bar. Where each Studio capability stands here, and the hub phase it belongs to:
+
+| Studio capability | Here today | Still to do | Hub phase |
+| --- | --- | --- | --- |
+| Projects and Home | Done | Categories on Home | 2 |
+| Server versions, a clash keeps both copies | Done | | |
+| Link tracking | Done for links to a page and for email buttons | Captions, PDFs, QR codes | 3 |
+| Email builder | Done: 17 blocks, 5 layouts | Checklist block, a share link for an email, start from a brief | 1 |
+| Email hand-off | Download package | Zoho package checked in Zoho; a draft straight into Zoho when access exists | 1 |
+| Social graphics in every size | None | The whole canvas | 2 |
+| One-off graphics | None | Small once the canvas exists | 2 |
+| Google Ads | None | Download only: image ad sets, search ads, Google's rules | After 2 |
+| Team editing: merge by block, presence | None | The largest single piece | 5 |
+| Comments pinned to the work | One note per block; a team note per email | Threads, reply, resolve | 5 |
+| Walkthroughs and tooltips | One 18-step tour with read-aloud | A walkthrough per task | 7 |
+| Words check and talking points | Layout and color checks | Checks on words, from the brand voice guide | 7 |
+| Canva in and out | None | Left out for now. Depends on fonts | |
+| Animated stickers, app screens | None | Left out. They are onDiem's own | |
+
+Out of date in the handoff: Agenics email is moving to Zoho, not Salesforce Marketing Cloud; the Agenics UTM Builder now exists; and this repo should be private before client data or integrations go further.
+
+Where the hub goes past Studio, using what is Agenics' own:
+
+- **Results in the same tool.** Studio has no reporting.
+- **The rep program.** A numbered sequence with state versions and dealer merge tags.
+- **One-pagers and sell sheets.** Print PDFs with distributor versions and QR codes to tracked links.
+- **A facts library.** Agenics copy rests on cited figures (CDC, ADA, state rules). A claim with no source is flagged.
+- **Web pages.** Studio has no page tab. Pages, design tips and the Squarespace brief stay the center.
+
 ## Rules for client settings (phase 6)
 
 - No client name in the code. Anything that says Agenics moves to the settings file.
