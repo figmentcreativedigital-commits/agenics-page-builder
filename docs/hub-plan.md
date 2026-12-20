@@ -10,7 +10,7 @@ This repo becomes the hub. The other four Agenics tools move in as workspaces. N
 
 | Workspace | Comes from | What moves in |
 | --- | --- | --- |
-| Plan | Agenics UTM Builder | Link rules, bulk builder, the Sheet log. A campaign is set up once here |
+| Plan | The tracked-links panel already here, fed by the Agenics UTM Builder | The panel grows into the campaign record. The UTM Builder stays the one place the rules are edited (decided December 20). Its code moves in at phase 6, if at all |
 | Pages | This builder | Everything, as is |
 | Email | Email Brief Builder, Content Studio, the `studio-email` branch | One editor. The brief form and the rep sequence become ways to start an email. Zoho package out |
 | Create | Content Studio | Social posts and captions, graphics, rep PDFs, rep hub page, saved to team storage |
@@ -34,7 +34,7 @@ Built once, used by every workspace.
 | 0 | Make safe | The report behind the sign-in. A dated export of the Content Studio project in team storage | The report needs the passcode. The rep program exists in two places | S |
 | 1 | Email, once | The email workspace merged. "Start from a brief". Zoho package | Renders in Gmail, Outlook and Apple Mail. Imports into Zoho as built. The old brief builder address points here | M |
 | 2 | Content Studio moves in | Rep sequence, social, graphics, PDFs and rep hub as project content. One brand kit | Everything in today's file opens here, unchanged. Two people see the same work | L |
-| 3 | Plan | Campaign record. UTM Builder as a workspace. Tracked links on email buttons, captions, PDFs and QR codes | Every outbound link in a campaign comes from its record and is logged | M |
+| 3 | Plan | Campaign record. Tracked links on email buttons, captions, PDFs and QR codes, from the same rules feed as pages | Every outbound link in a campaign comes from its record and is logged | M |
 | 4 | Results | Scheduled pulls from Google Ads, Analytics and Metricool. By channel and by campaign. Client view | An update takes minutes and the numbers match the sources | L |
 | 5 | People | Named accounts, roles, client review with comments and Approve | A client approves a piece here and the record shows who and when | M |
 | 6 | Client settings | Agenics values out of the code, into a settings file. A second client on the same build | Two clients on one build. Neither sees the other's work | L |
@@ -54,7 +54,7 @@ Each phase has its own branch and pull request, a Vercel preview, every QA suite
 
 ## Open
 
-1. Source for the UTM Builder, Email Brief Builder and Performance Report. Not on GitHub under this account.
+1. Closed December 20: the Performance Report and Email Brief Builder are single pages with no repo, copied from their live sites. The UTM Builder is a colleague's and stays where it is.
 2. Whose browser holds the current Content Studio work. Needed for the phase 0 export.
 3. The Content Studio's blues differ from the Corporate standards. A rep program theme, or a fix.
 4. Which Zoho product sends Agenics email.
