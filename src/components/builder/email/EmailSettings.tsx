@@ -422,6 +422,11 @@ function EmailDetails({ email }: { email: EmailDoc }) {
         <small className="pb-hint">Only your team sees this.</small>
       </label>
       <label className="pb-field">
+        <span className="pb-field__label">Team note</span>
+        <textarea rows={3} value={email.note ?? ""} onChange={(e) => update(email.id, { note: e.target.value }, "note")} />
+        <small className="pb-hint">What&apos;s still to do, or who it goes to. Never sent.</small>
+      </label>
+      <label className="pb-field">
         <span className="pb-field__label">
           Subject line
           <Count value={email.subject} max={SUBJECT_MAX} />

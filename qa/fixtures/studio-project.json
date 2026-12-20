@@ -1,0 +1,40 @@
+{
+ "v": 2,
+ "emails": [
+  {
+   "n": 1, "phase": 1, "status": "final", "template": "field", "product": "",
+   "subject": "Made-up subject one", "alt": "Made-up alternate", "preview": "Made-up preview one.", "signer": "pres",
+   "graphic": { "layout": "headline", "eyebrow": "For testers", "big": "A made-up headline", "line": "One line under it." },
+   "blocks": [
+    { "t": "p", "x": "First made-up paragraph." },
+    { "t": "p", "x": "Second paragraph with **bold words** in it." },
+    { "t": "ul", "items": ["Point one", "**Bold start:** point two"] },
+    { "t": "say", "x": "A line to say out loud." },
+    { "t": "btn", "x": "Get the made-up guide", "href": "", "note": "made-up guide" },
+    { "t": "order", "x": "Order through", "link": "{{DealerName}}", "item": true }
+   ],
+   "variants": {
+    "WA": { "label": "State = WA", "subject": "Made-up subject for Washington", "blocks": [ { "t": "p", "x": "Only Washington sees this." }, { "t": "btn", "x": "Check the rule", "href": "https://agenics.com/stateregulation" } ] }
+   },
+   "track": { "stage": "copy" }
+  },
+  {
+   "n": 2, "phase": 1, "status": "outline", "template": "field", "product": "MyCheck",
+   "subject": "Made-up subject two", "alt": "", "preview": "", "signer": "eric",
+   "graphic": { "layout": "steps", "eyebrow": "Three steps", "big": "Made-up steps", "line": "Collect|Pack|Ship" },
+   "blocks": [
+    { "t": "note", "x": "OUTLINE ONLY. A private note that must never be sent." },
+    { "t": "ol", "items": ["Ask this", "Then this"] },
+    { "t": "p", "x": "Off paragraph", "off": true }
+   ],
+   "track": { "stage": "outline" }
+  }
+ ],
+ "docs": [ { "id": "one", "name": "Made-up one-pager", "sections": [] } ],
+ "settings": {
+  "sigEric": { "name": "Tester Two", "title": "Made-up title", "contact": "two@example.com" },
+  "sigPres": { "name": "Tester One", "title": "Made-up president", "contact": "" },
+  "assets": {}
+ },
+ "tracker": [ { "n": 1, "item": "Made-up item" }, { "n": 2, "item": "Another" } ]
+}

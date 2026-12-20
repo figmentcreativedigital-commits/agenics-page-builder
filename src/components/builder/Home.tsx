@@ -4,6 +4,7 @@ import { EmailThumb } from "./email/EmailThumb";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageRenderer } from "@/components/page/PageRenderer";
 import { useCloud } from "@/lib/cloud";
+import { isStudioFile, projectFromStudio } from "@/lib/email/studio-import";
 import { importPageJson } from "@/lib/exporters";
 import { HOME_DEFAULT, KINDS, PRODUCT_LINES, contentsOf, homeList, notStarted, productLineLabel, productLineOf, type HomeFilter } from "@/lib/projects";
 import { useBuilder } from "@/lib/store";
@@ -190,7 +191,7 @@ export function Home({ onOpen, onNew }: { onOpen: (id: string) => void; onNew: (
         <a className="pb-topbtn" href="/results" aria-label="Results" title="The performance report, behind its passcode">
           <Icon name="eye" size={16} /> <span className="pb-mid">Results</span>
         </a>
-        <button type="button" className="pb-topbtn" aria-label="Open a page file" title="Open a .page.json someone sent you" onClick={() => file.current?.click()}>
+        <button type="button" className="pb-topbtn" aria-label="Open a page file" title="Open a .page.json someone sent you, or a Content Studio project file" onClick={() => file.current?.click()}>
           <Icon name="download" size={16} /> <span className="pb-mid">Open a page file</span>
         </button>
         <button type="button" className="pb-btn pb-btn--cta" onClick={onNew}>
@@ -206,6 +207,15 @@ export function Home({ onOpen, onNew }: { onOpen: (id: string) => void; onNew: (
             e.target.value = "";
             if (!picked) return;
             try {
+              // A Content Studio project file brings in the rep emails; anything else is a page file
+              const parsed = await picked.text().then(JSON.parse).catch(() => null);
+              if (isStudioFile(parsed)) {
+                const got = projectFromStudio(parsed);
+                onOpen(addPage(got.page));
+                const left = [got.left.pdfs ? `${got.left.pdfs} PDFs` : "", got.left.tracker ? `${got.left.tracker} tracker items` : ""].filter(Boolean).join(" and ");
+                showToast(`Brought in ${got.emails} emails from the Content Studio.${left ? ` The ${left} stay in the file for now.` : ""}`);
+                return;
+              }
               onOpen(addPage(await importPageJson(picked)));
             } catch (err) {
               showToast(err instanceof Error ? err.message : "That file could not be opened.");
