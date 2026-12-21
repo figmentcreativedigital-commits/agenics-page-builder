@@ -195,6 +195,10 @@ function addBlock(email: EmailDoc, type: EmailBlockType) {
  * The project's emails: the list and blocks on the left, the email in the middle, settings on
  * the right. What shows in the middle is the HTML that goes out.
  */
+const LIST_KEY = "agenics-page-builder:email-list";
+/** Up to this many emails, the list starts open. */
+const LIST_OPEN_UP_TO = 8;
+
 export function EmailWorkspace() {
   const page = useBuilder((s) => activePage(s));
   const stored = page?.mergeTags;
@@ -204,6 +208,17 @@ export function EmailWorkspace() {
   const duplicateEmail = useBuilder((s) => s.duplicateEmail);
   const { emailId, selected, view, set } = useEmailUi();
   const [creating, setCreating] = useState(false);
+  // The list of emails folds away. A long list starts folded, so the blocks are in reach; the choice is remembered.
+  const [fold, setFold] = useState<boolean | null>(null);
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem(LIST_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- read once, after the page is in the browser
+      if (v) setFold(v === "closed");
+    } catch {
+      /* private window: the default stands */
+    }
+  }, []);
   const emails = useMemo(() => page?.emails ?? [], [page?.emails]);
   const email = emails.find((e) => e.id === emailId) ?? emails[0] ?? null;
   // As it is sent: tracked by the project's campaign unless the email says otherwise
@@ -256,6 +271,16 @@ export function EmailWorkspace() {
     );
   }
 
+  const listOpen = fold === null ? emails.length <= LIST_OPEN_UP_TO : !fold;
+  const foldList = (open: boolean) => {
+    setFold(!open);
+    try {
+      localStorage.setItem(LIST_KEY, open ? "open" : "closed");
+    } catch {
+      /* private window: for this visit only */
+    }
+  };
+  const at = emails.findIndex((e) => e.id === email.id);
   const groups = (["Top", "Content", "Close"] as const).map((g) => ({ g, types: BLOCK_ORDER.filter((t) => BLOCKS[t].group === g) }));
   const has = (t: EmailBlockType) => email.blocks.some((b) => b.type === t);
 
@@ -263,12 +288,33 @@ export function EmailWorkspace() {
     <div className="pb-email">
       <aside className="pb-email__left" aria-label="Emails and blocks">
         <div className="pb-email__listhead">
-          <h2>Emails in this project</h2>
+          <h2>
+            <button type="button" className="pb-email__fold" aria-expanded={listOpen} aria-controls="pb-email-list" onClick={() => foldList(!listOpen)}>
+              <Icon name="chevronDown" size={14} /> Emails <span>{emails.length}</span>
+            </button>
+          </h2>
           <button type="button" className="pb-btn pb-btn--sm" onClick={() => setCreating(true)}>
             <Icon name="plus" size={14} /> New email
           </button>
         </div>
-        <ul className="pb-email__list">
+        {/* Folded: the one email being worked on, with a step to its neighbors */}
+        {!listOpen ? (
+          <div className="pb-email__now">
+            <button type="button" className="pb-mini" aria-label="Previous email" title="Previous email" disabled={at <= 0} onClick={() => set({ emailId: emails[at - 1].id, selected: null })}>
+              <Icon name="up" size={14} />
+            </button>
+            <button type="button" className="pb-email__nowname" title="Show all emails" onClick={() => foldList(true)}>
+              <b>{email.name || "Untitled email"}</b>
+              <small>
+                {at + 1} of {emails.length}
+              </small>
+            </button>
+            <button type="button" className="pb-mini" aria-label="Next email" title="Next email" disabled={at >= emails.length - 1} onClick={() => set({ emailId: emails[at + 1].id, selected: null })}>
+              <Icon name="down" size={14} />
+            </button>
+          </div>
+        ) : null}
+        <ul className="pb-email__list" id="pb-email-list" hidden={!listOpen}>
           {emails.map((e) => (
             <li key={e.id} className={e.id === email.id ? "is-on" : ""}>
               <button type="button" className="pb-email__pick" aria-current={e.id === email.id} onClick={() => set({ emailId: e.id, selected: null })}>

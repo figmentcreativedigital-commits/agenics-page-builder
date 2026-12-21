@@ -4639,3 +4639,133 @@ button.pb-chip--go:hover {
     opacity: 0;
   }
 }
+
+/* Email: the list of emails folds to the one in hand ----------------------- */
+.pb-email__listhead h2 {
+  display: flex;
+}
+.pb-email__fold {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--space-2) 0 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.pb-email__fold svg {
+  transition: transform var(--motion-micro) var(--ease-enter);
+}
+.pb-email__fold[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+.pb-email__fold span {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--ag-silver-18);
+  border: 1px solid var(--ag-silver-40);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ag-charcoal);
+}
+.pb-email__list:not([hidden]) {
+  animation: pb-camp-fade var(--motion-part) var(--ease-enter) both;
+}
+.pb-email__now {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: var(--space-2);
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid #b5e9fa;
+  background: var(--ag-cyan-12);
+  animation: pb-camp-fade var(--motion-part) var(--ease-enter) both;
+}
+.pb-email__nowname {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--ag-charcoal);
+  cursor: pointer;
+}
+.pb-email__nowname b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: var(--ag-navy);
+}
+.pb-email__nowname small {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pb-email__now .pb-mini:disabled {
+  opacity: 0.35;
+}
+
+/* Under a button's address: what the link goes out as */
+.pb-linknote {
+  margin: var(--space-2) 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ag-charcoal);
+}
+.pb-linknote:empty {
+  display: none;
+}
+.pb-linknote p {
+  margin: 0;
+}
+.pb-linknote i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 2px;
+  border-radius: 50%;
+  background: var(--ag-navy);
+}
+.pb-linknote.is-todo i {
+  border-radius: 2px;
+  background: #e0a100;
+}
+.pb-linknote b {
+  color: var(--ag-navy);
+}
+.pb-linknote code {
+  display: block;
+  margin: var(--space-1) 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--ag-silver-18);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  animation: pb-camp-fade var(--motion-part) var(--ease-enter) both;
+}
+.pb-linknote__row {
+  display: flex;
+  gap: var(--space-4);
+}
+.pb-linknote__row .pb-linkbtn {
+  min-height: 24px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-email__fold svg {
+    transition: none;
+  }
+}
+
+.pb-email__list[hidden] {
+  display: none;
+}

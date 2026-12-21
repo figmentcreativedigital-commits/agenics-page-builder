@@ -57,6 +57,7 @@ One-pagers, ads and distributor banners from `studio-plan.md` follow phase 2, on
 | December 21 | Social graphics, third part: a link per graphic, tracked separately for LinkedIn and Instagram |
 | December 21 | Home lists the pieces: Emails, One-pagers and Social graphics show each piece from every project; a card's counts open that part; the same Content Studio file opened twice adds nothing |
 | December 21 | Campaign record, first part: the five values set once per project as a sentence; emails, social links and the page's links follow it; a ledger of every outbound link with status, copy and .csv |
+| December 21 | Email: the list of emails folds to the one in hand; a button's panel shows its tracked link |
 
 ## On par with onDiem Studio, and past it
 
