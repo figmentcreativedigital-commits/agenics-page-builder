@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BLOCKS, BLOCK_ORDER, newBlock } from "@/lib/email/blocks";
-import { checkEmail } from "@/lib/email/checks";
+import { PREVIEW_MAX, SUBJECT_MAX, checkEmail } from "@/lib/email/checks";
+import { EMPTY_BRIEF, briefProblems, briefReady, emailFromBrief, type Brief } from "@/lib/email/brief";
 import { mergeFor } from "@/lib/email/merge";
 import { copyEmailHtml, downloadEmailHtml, downloadEmailZip, emailHtml } from "@/lib/email/export";
 import { emailFrom } from "@/lib/email/templates";
@@ -15,12 +16,96 @@ import { EmailTemplates } from "./EmailThumb";
 import { EmailSettings } from "./EmailSettings";
 
 /** Pick a starting layout for a new email. */
+function BriefForm({ onDone, onBack }: { onDone: (e: EmailDoc) => void; onBack: () => void }) {
+  const [b, setB] = useState<Brief>(EMPTY_BRIEF);
+  const set = (k: keyof Brief) => (e: { target: { value: string } }) => setB((cur) => ({ ...cur, [k]: e.target.value }));
+  const problems = briefProblems(b);
+  const text = (k: keyof Brief, label: string, opts: { placeholder?: string; max?: number; hint?: string; type?: string } = {}) => (
+    <label className="pb-field">
+      <span className="pb-field__label">
+        {label}
+        {opts.max ? <span className={`pb-count ${b[k].length > opts.max ? "is-over" : ""}`}>{`${b[k].length}/${opts.max}`}</span> : null}
+      </span>
+      <input type={opts.type ?? "text"} value={b[k]} placeholder={opts.placeholder} onChange={set(k)} />
+      {opts.hint ? <small className="pb-hint">{opts.hint}</small> : null}
+    </label>
+  );
+  const area = (k: keyof Brief, label: string, hint?: string) => (
+    <label className="pb-field">
+      <span className="pb-field__label">{label}</span>
+      <textarea rows={2} value={b[k]} onChange={set(k)} />
+      {hint ? <small className="pb-hint">{hint}</small> : null}
+    </label>
+  );
+  return (
+    <div className="pb-email__start pb-brief">
+      <h2>Start from a brief</h2>
+      <p className="pb-hint">Answer these and the builder makes the email: subject, preview text, photo, headline and buttons filled in, in Agenics&apos; article layout. You can change anything after.</p>
+      <div className="pb-brief__grid">
+        <fieldset>
+          <legend>Setup</legend>
+          {text("name", "Campaign name", { placeholder: "e.g. HSPA 2026 pre-show" })}
+          {text("audience", "Audience", { placeholder: "e.g. Sterile processing contacts" })}
+          {text("sendDate", "Send date (optional)", { type: "date" })}
+        </fieldset>
+        <fieldset>
+          <legend>The one thing</legend>
+          {area("action", "What should the reader do", "If this is vague, the email will be too.")}
+          {area("why", "Why would they care (optional)")}
+        </fieldset>
+        <fieldset>
+          <legend>Words</legend>
+          {text("subject", "Subject line", { max: SUBJECT_MAX })}
+          {text("preview", "Preview text", { max: PREVIEW_MAX, hint: "Adds to the subject. Never repeats it." })}
+          {text("headline", "Headline", { max: 70 })}
+          {area("lead", "Line under the headline (optional)")}
+        </fieldset>
+        <fieldset>
+          <legend>Button and photo</legend>
+          {text("cta", "Button words", { placeholder: "e.g. Read the article →" })}
+          {text("ctaUrl", "Button link", { placeholder: "https://www.agenics.com/…" })}
+          {text("heroUrl", "Photo address (optional)", { placeholder: "https://…", hint: "Or add the photo in the editor." })}
+          {text("heroAlt", "What the photo shows")}
+          {area("notes", "Must say, must not say (optional)", "Kept in the team note. Never sent.")}
+        </fieldset>
+      </div>
+      {problems.length ? (
+        <ul className="pb-email__issues" aria-label="Before you make the email">
+          {problems.map((p) => (
+            <li key={p} className="is-warn">
+              {p}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="pb-brief__go">
+        <button type="button" className="pb-btn pb-btn--primary" disabled={!briefReady(b)} onClick={() => onDone(emailFromBrief(b))}>
+          Make the email
+        </button>
+        <button type="button" className="pb-btn pb-btn--ghost" onClick={onBack}>
+          Back to templates
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function NewEmail({ onDone, onCancel }: { onDone: (e: EmailDoc) => void; onCancel?: () => void }) {
   const [name, setName] = useState("");
+  const [brief, setBrief] = useState(false);
+  if (brief) return <BriefForm onDone={onDone} onBack={() => setBrief(false)} />;
   return (
     <div className="pb-email__start">
       <h2>{onCancel ? "New email" : "Choose an email template"}</h2>
       <p className="pb-hint">Each template follows Agenics&apos; email design. Pick one, then change any part: words, pictures, buttons and sections.</p>
+      <div className="pb-brief__offer">
+        <span>
+          <b>Know what the email has to say?</b> Answer a short brief and the builder fills in the subject, headline, photo and buttons.
+        </span>
+        <button type="button" className="pb-btn" onClick={() => setBrief(true)}>
+          Start from a brief
+        </button>
+      </div>
       <label className="pb-field">
         Email name
         <input value={name} placeholder="e.g. June waterline testing" onChange={(e) => setName(e.target.value)} />

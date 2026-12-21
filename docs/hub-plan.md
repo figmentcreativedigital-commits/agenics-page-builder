@@ -51,6 +51,7 @@ One-pagers, ads and distributor banners from `studio-plan.md` follow phase 2, on
 | December 20 | Phase 2, first part: a Content Studio project file opens as a project of rep emails |
 | December 21 | Links in email text, merge tags swapped in at download, and the Rep note layout (logo header, say-this card, signature) |
 | December 21 | One-pagers (US Letter, print to PDF) and a project tracker. The Content Studio's 8 rep PDFs and 22 tracker items come in with its emails |
+| December 21 | Phase 1 done: Start from a brief, in the email workspace. The Email Brief Builder can be retired |
 
 ## On par with onDiem Studio, and past it
 
@@ -61,7 +62,7 @@ The handoff "onDiem Studio: handoff for the Agenics web page builder" sets the b
 | Projects and Home | Done | Categories on Home | 2 |
 | Server versions, a clash keeps both copies | Done | | |
 | Link tracking | Done for links to a page and for email buttons | Captions, PDFs, QR codes | 3 |
-| Email builder | Done: 20 blocks, 6 layouts | Checklist block, a share link for an email, start from a brief | 1 |
+| Email builder | Done: 20 blocks, 6 layouts, start from a brief | Checklist block, a share link for an email | 1 |
 | Email hand-off | Download package | Zoho package checked in Zoho; a draft straight into Zoho when access exists | 1 |
 | Social graphics in every size | None | The whole canvas | 2 |
 | One-off graphics | None | Small once the canvas exists | 2 |
