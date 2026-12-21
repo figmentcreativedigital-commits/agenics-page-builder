@@ -2,6 +2,7 @@ import { uid } from "../path";
 import { pageFromRecipe } from "../recipes";
 import type { EmailBlock, EmailDoc, PageDoc } from "../types";
 import { newBlock } from "./blocks";
+import { REP_REASON } from "./templates";
 
 /*
   Bring a Content Studio project file (agenics-studio-project.json) into the builder.
@@ -110,7 +111,7 @@ function emailOf(e: Raw, settings: Raw, variant: { key: string; v: Raw } | null,
   const body = bodyOf(list(variant?.v.blocks ?? e.blocks), notes);
   const s = obj(str(e.signer) === "pres" ? settings.sigPres : settings.sigEric);
   const sig = str(s.name) ? [block("signature", { name: str(s.name), title: str(s.title), contact: str(s.contact) })] : [];
-  const footer = newBlock("footer");
+  const footer = block("footer", { reason: REP_REASON });
   return {
     id: uid(),
     name: `Rep ${n}${variant ? ` (${str(variant.v.label) || variant.key})` : ""}${e.status === "outline" ? " (outline)" : ""}: ${str(e.subject)}`,

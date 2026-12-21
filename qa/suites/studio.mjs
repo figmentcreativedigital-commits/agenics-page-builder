@@ -35,6 +35,7 @@ export default async function studio(browser) {
   check("Merge tags stay exactly as typed", ["{{FirstName}}", "{{DealerName}}", "{{DealerItemNumber}}", "{{DealerProductLink}}"].every((t) => texts.includes(t)));
   const sigOf = (e) => e.blocks.find((x) => x.type === "signature")?.data ?? {};
   check("The right person signs each email", sigOf(one).name === "Tester One" && sigOf(one).title === "Made-up president" && sigOf(two).name === "Tester Two" && sigOf(two).contact === "two@example.com");
+  check("The footer says why a rep gets the email", one.blocks.at(-1).data.reason === "You're receiving this because you sell Agenics Labs water tests through {{DealerName}}.");
   const introOf = (e) => e.blocks.find((x) => x.type === "intro")?.data ?? {};
   check("The headline graphic's words become the navy band, and steps read as one line", introOf(one).headline === "A made-up headline" && introOf(one).lead === "One line under it." && introOf(two).lead === "Collect · Pack · Ship");
   check("Numbered steps keep their numbers, and a paragraph switched off stays out", /1\. Ask this/.test(JSON.stringify(two.blocks)) && !/Off paragraph/.test(JSON.stringify(two.blocks)));
