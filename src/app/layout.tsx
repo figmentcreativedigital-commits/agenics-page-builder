@@ -18,7 +18,7 @@ const raleway = localFont({
 const ADOBE_KIT = process.env.NEXT_PUBLIC_ADOBE_FONTS_KIT_ID;
 
 export const metadata: Metadata = {
-  title: "Agenics Page Builder",
+  title: "Agenics Studio",
   description: "Build Agenics web pages from the approved module library, then export a content brief for Squarespace.",
   robots: { index: false, follow: false },
 };

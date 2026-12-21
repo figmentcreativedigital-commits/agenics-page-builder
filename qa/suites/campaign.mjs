@@ -181,6 +181,25 @@ export default async function campaign(browser) {
   await wait(page, 300);
   check("The folded email's name opens the list again", await page.locator(".pb-email__list").isVisible());
 
+  // The top bar: the parts of the project, reachable by key, with the page's tools only on Page
+  await page.evaluate(() => document.activeElement?.blur?.());
+  await page.keyboard.press("Alt+2");
+  await wait(page, 400);
+  const nowOn = () => page.getByRole("group", { name: "Work on" }).locator('[aria-pressed="true"]').innerText();
+  const onPage = (await nowOn()).trim() === "Page" && (await page.getByRole("toolbar", { name: "Page tools" }).count()) === 1;
+  await page.keyboard.press("Alt+5");
+  await wait(page, 400);
+  const onSocial = /^Social/.test(await nowOn()) && (await page.getByRole("toolbar", { name: "Page tools" }).count()) === 0;
+  check("⌥ and a number goes to a part of the project, and only Page shows the page tools", onPage && onSocial, `${onPage} ${onSocial}`);
+  const bar = await page.evaluate(() => {
+    const b = document.querySelector(".pb-top__main").getBoundingClientRect();
+    const items = [...document.querySelectorAll(".pb-top__main > :not(.sr-only):not(.pb-spacer)")].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+    let hits = 0;
+    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) if (items[i].right > items[j].left + 1 && items[j].right > items[i].left + 1) hits++;
+    return { hits, out: items.filter((r) => r.right > b.right + 1).length, name: document.querySelector(".pb-brand")?.getAttribute("aria-label") };
+  });
+  check("With every part showing, nothing in the top bar overlaps, and it is named Agenics Studio", bar.hits === 0 && bar.out === 0 && /Agenics Studio/.test(bar.name), JSON.stringify(bar));
+
   // Accessibility, on the full ledger
   await work(page, /^Campaign/);
   await wait(page, 600);

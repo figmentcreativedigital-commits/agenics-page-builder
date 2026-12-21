@@ -24,7 +24,7 @@ export default async function screens(browser) {
     // Nothing in the top bar may spill out of it
     const spill = await page.evaluate(() => {
       const bar = document.querySelector(".pb-top")?.getBoundingClientRect();
-      return [...document.querySelectorAll(".pb-top > *")].filter((el) => {
+      return [...document.querySelectorAll(".pb-top__main > *, .pb-tools > *")].filter((el) => {
         const r = el.getBoundingClientRect();
         return r.width && (r.right > window.innerWidth + 1 || r.bottom > (bar?.bottom ?? 0) + 1);
       }).length;

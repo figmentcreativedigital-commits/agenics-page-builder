@@ -238,7 +238,7 @@ export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
         <span className="pb-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/agenics-logo-reversed-cyan.svg" alt="Agenics Labs" />
-          <span>Page Builder</span>
+          <span>Studio</span>
         </span>
         <SaveStatus />
         <span className="pb-spacer" />

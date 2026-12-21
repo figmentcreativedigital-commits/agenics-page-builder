@@ -27,7 +27,7 @@ export default async function social(browser) {
   let doc = await activeDoc(page);
   check("Each email's headline graphic comes in as a social graphic", doc.graphics?.length === 2 && doc.graphics[0].big === "A made-up headline" && doc.graphics[1].layout === "steps", JSON.stringify(doc.graphics?.map((g) => [g.layout, g.big])));
 
-  await page.getByRole("group", { name: "Work on" }).getByRole("button", { name: /Social \(2\)/ }).click();
+  await page.getByRole("group", { name: "Work on" }).getByRole("button", { name: /^Social\s*2$/ }).click();
   await wait(page, 900);
   const shape = async () => page.locator(".pb-social__art").evaluate((c) => `${c.width}x${c.height}`);
   const sq = await shape();

@@ -18,6 +18,7 @@ import { LeftPanel, NewPageDialog, type Tab } from "./LeftPanel";
 import { ImageLibrary } from "./ImageLibrary";
 import { Home, type OpenAt } from "./Home";
 import { CampaignWorkspace } from "./campaign/CampaignWorkspace";
+import { Palette } from "./Palette";
 import { EmailWorkspace } from "./email/EmailWorkspace";
 import { SheetWorkspace } from "./onepager/SheetWorkspace";
 import { Tracker } from "./onepager/Tracker";
@@ -55,6 +56,13 @@ function ExportMenu() {
   const [open, setOpen] = useState(false);
   const ref = useOutside(open, () => setOpen(false));
   const file = useRef<HTMLInputElement>(null);
+  // While the menu is open the page under it is out of reach, for the keyboard as for the mouse
+  useEffect(() => {
+    if (!open) return;
+    const under = [...document.querySelectorAll<HTMLElement>(".pb-rail, .pb-left, .pb-canvas, .pb-right")];
+    under.forEach((el) => (el.inert = true));
+    return () => under.forEach((el) => (el.inert = false));
+  }, [open]);
 
   if (!page) return null;
   const run = (fn: () => unknown) => async () => {
@@ -71,6 +79,8 @@ function ExportMenu() {
       <button type="button" className="pb-btn pb-btn--cta" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <Icon name="download" size={16} /> Export
       </button>
+      {/* Behind the open menu, the page is covered: a click there closes it and touches nothing else */}
+      {open ? <div className="pb-menu__scrim" aria-hidden="true" onMouseDown={() => setOpen(false)} /> : null}
       {open ? (
         <div className="pb-menu__list" role="menu">
           <button type="button" role="menuitem" onClick={run(() => downloadHandoffZip(page))}>
@@ -223,7 +233,7 @@ function ViewMenu() {
   );
 }
 
-function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: () => void; onShortcuts: () => void; onShare: () => void; onTour: () => void; onHome: () => void }) {
+function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { onReview: () => void; onShortcuts: () => void; onShare: () => void; onTour: () => void; onHome: () => void; onJump: () => void }) {
   const page = useBuilder((s) => activePage(s));
   const updatePage = useBuilder((s) => s.updatePage);
   const viewport = useBuilder((s) => s.viewport);
@@ -250,12 +260,13 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
   ];
 
   return (
-    <header className="pb-top">
-      <h1 className="sr-only">Agenics Page Builder{page ? `: ${page.name}` : ""}</h1>
-      <button type="button" className="pb-brand" aria-label="Agenics Page Builder home: all projects" title="All projects" onClick={onHome}>
+    <header className="pb-top pb-top--work">
+      <div className="pb-top__main">
+      <h1 className="sr-only">Agenics Studio{page ? `: ${page.name}` : ""}</h1>
+      <button type="button" className="pb-brand" aria-label="Agenics Studio home: all projects" title="All projects" onClick={onHome}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/agenics-logo-reversed-cyan.svg" alt="" />
-        <span>Page Builder</span>
+        <span>Studio</span>
       </button>
       {page ? (
         <span className="pb-docname">
@@ -290,7 +301,7 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
               setUi({ workspace: "email", selected: null });
             }}
           >
-            <Icon name="note" size={15} /> Email{emailCount ? ` (${emailCount})` : ""}
+            <Icon name="note" size={15} /> Email{emailCount ? <span className="pb-worksw__n">{emailCount}</span> : null}
           </button>
           {/* One-pagers and the tracker show once a project has them, or from the Email tab's side */}
           {page.sheets?.length || workspace === "sheets" || emailCount ? (
@@ -302,7 +313,7 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
                 setUi({ workspace: "sheets", selected: null });
               }}
             >
-              <Icon name="copy" size={15} /> One-pagers{page.sheets?.length ? ` (${page.sheets.length})` : ""}
+              <Icon name="copy" size={15} /> One-pagers{page.sheets?.length ? <span className="pb-worksw__n">{page.sheets.length}</span> : null}
             </button>
           ) : null}
           {page.graphics?.length || workspace === "social" || emailCount || page.sheets?.length ? (
@@ -314,7 +325,7 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
                 setUi({ workspace: "social", selected: null });
               }}
             >
-              <Icon name="image" size={15} /> Social{page.graphics?.length ? ` (${page.graphics.length})` : ""}
+              <Icon name="image" size={15} /> Social{page.graphics?.length ? <span className="pb-worksw__n">{page.graphics.length}</span> : null}
             </button>
           ) : null}
           {page.tasks?.length || workspace === "tracker" ? (
@@ -326,13 +337,21 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
                 setUi({ workspace: "tracker", selected: null });
               }}
             >
-              <Icon name="review" size={15} /> Tracker ({page.tasks?.length ?? 0})
+              <Icon name="review" size={15} /> Tracker<span className="pb-worksw__n">{page.tasks?.length ?? 0}</span>
             </button>
           ) : null}
         </div>
       ) : null}
       <span className="pb-spacer" />
-      {workspace !== "page" ? (
+      <button type="button" className="pb-jump" aria-label="Jump to… ⌘K: any email, graphic, project or action" title="Jump to any email, graphic, project or action (⌘K)" onClick={onJump}>
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.5" />
+          <path d="M13.5 13.5L17 17" />
+        </svg>
+        <span>Jump to…</span>
+        <kbd>⌘K</kbd>
+      </button>
+      {!preview || workspace !== "page" ? (
         <>
           <button type="button" className="pb-topicon" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={undo}>
             <Icon name="undo" />
@@ -340,10 +359,13 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
           <button type="button" className="pb-topicon" aria-label="Redo" title="Redo (⌘⇧Z)" disabled={!canRedo} onClick={redo}>
             <Icon name="redo" />
           </button>
-          <HelpMenu onShortcuts={onShortcuts} onTour={onTour} />
         </>
-      ) : (
-        <>
+      ) : null}
+      <HelpMenu onShortcuts={onShortcuts} onTour={onTour} />
+      </div>
+      {/* The page's own tools sit under the bar, as each other workspace keeps its tools in its own bar */}
+      {workspace === "page" ? (
+        <div className="pb-tools" role="toolbar" aria-label="Page tools">
       <div className="pb-seg pb-seg--dark" role="group" aria-label="Screen size" data-tour="devices">
         {vps.map((v) => (
           <button key={v.id} type="button" aria-pressed={viewport === v.id} aria-label={v.label} title={v.label} onClick={() => setViewport(v.id)}>
@@ -351,15 +373,10 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
           </button>
         ))}
       </div>
+      {!preview ? <ViewMenu /> : null}
+      <span className="pb-spacer" />
       {!preview ? (
         <>
-          <button type="button" className="pb-topicon" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={undo}>
-            <Icon name="undo" />
-          </button>
-          <button type="button" className="pb-topicon" aria-label="Redo" title="Redo (⌘⇧Z)" disabled={!canRedo} onClick={redo}>
-            <Icon name="redo" />
-          </button>
-          <ViewMenu />
           <button
             type="button"
             data-tour="review"
@@ -402,9 +419,8 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
         <Icon name="link" size={16} /> <span className="pb-mid">Share</span>
       </button>
       <ExportMenu />
-      <HelpMenu onShortcuts={onShortcuts} onTour={onTour} />
-        </>
-      )}
+        </div>
+      ) : null}
     </header>
   );
 }
@@ -445,7 +461,9 @@ const SHORTCUTS: [string, string][] = [
   ["Zoom in / out · fit to screen", "⌘+ · ⌘− · ⌘0"],
   ["Focus mode: hide the side panels", "⌘\\"],
   ["Actions for the selected block", "⇧F10"],
+  ["Jump to any email, graphic, project or action", "⌘K"],
   ["Preview on / off", "P"],
+  ["Go to Campaign, Page, Email, One-pagers, Social, Tracker", "⌥1 to ⌥6"],
   ["Deselect · close", "Esc"],
   ["This list", "?"],
 ];
@@ -488,6 +506,7 @@ export function Builder() {
   const [tab, setTab] = useState<Tab>("add");
   const [newPage, setNewPage] = useState(false);
   const [keys, setKeys] = useState(false);
+  const [jump, setJump] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [tour, setTour] = useState(false);
   const [tourRun, setTourRun] = useState(0);
@@ -540,6 +559,19 @@ export function Builder() {
       const typing = t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName);
       const s = useBuilder.getState();
       const mod = e.metaKey || e.ctrlKey;
+      // ⌘K: jump to anything. While typing a paragraph on the page, ⌘K is still "make a link"
+      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k" && !t.isContentEditable) {
+        e.preventDefault();
+        setJump((j) => !j);
+        return;
+      }
+      // ⌥1 to ⌥6 go to a part of the project, from any part: Campaign, Page, Email, One-pagers, Social, Tracker
+      if (e.altKey && !mod && !typing && /^Digit[1-6]$/.test(e.code) && !document.querySelector(".pb-home, .pb-modal")) {
+        e.preventDefault();
+        s.setPreview(false);
+        useEmailUi.getState().set({ workspace: (["campaign", "page", "email", "sheets", "social", "tracker"] as const)[+e.code.slice(5) - 1], selected: null });
+        return;
+      }
       // In an email, only undo and redo come from here; the email editor has its own keys
       if (useEmailUi.getState().workspace !== "page" && !document.querySelector(".pb-home")) {
         if (!typing && mod && e.key.toLowerCase() === "z" && !document.querySelector(".pb-modal")) {
@@ -651,6 +683,7 @@ export function Builder() {
       <div className="pb pb--home">
         <Home onOpen={(id, at) => openProject(id, at?.emailId, at)} onNew={() => setNewPage(true)} />
         <Toast />
+        {jump ? <Palette inProject={false} onGo={(id, at) => openProject(id, at?.emailId, at)} onClose={() => setJump(false)} actions={[{ label: "New project", run: () => setNewPage(true) }]} /> : null}
         {newPage ? <NewPageDialog project onClose={() => setNewPage(false)} onCreated={(_, emailId) => openProject(undefined, emailId)} /> : null}
       </div>
     );
@@ -669,6 +702,7 @@ export function Builder() {
         .join(" ")}
     >
       <TopBar
+        onJump={() => setJump(true)}
         onReview={() => {
           useBuilder.getState().select(null);
           setTab("review");
@@ -698,6 +732,18 @@ export function Builder() {
       <Toast />
       {newPage ? <NewPageDialog onClose={() => setNewPage(false)} /> : null}
       {keys ? <ShortcutsDialog onClose={() => setKeys(false)} /> : null}
+      {jump ? (
+        <Palette
+          inProject
+          onGo={(id, at) => openProject(id, at?.emailId, at)}
+          onClose={() => setJump(false)}
+          actions={[
+            { label: "All projects", run: goHome },
+            { label: "Share a preview link", run: () => setSharing(true) },
+            { label: "Keyboard shortcuts", hint: "?", run: () => setKeys(true) },
+          ]}
+        />
+      ) : null}
       {sharing ? <ShareDialog onClose={() => setSharing(false)} /> : null}
       <ImageLibrary />
       {tour ? <Tour key={tourRun} tab={tab} setTab={setTab} onClose={() => setTour(false)} /> : null}
