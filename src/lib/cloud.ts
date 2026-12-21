@@ -98,6 +98,8 @@ function uploadIds(page: PageDoc): string[] {
   page.modules.forEach((m) => walk(m.data));
   // Pictures uploaded into the project's emails travel the same way
   (page.emails ?? []).forEach((e) => e.blocks.forEach((b) => walk(b.data)));
+  // And a social graphic's photo
+  (page.graphics ?? []).forEach((g) => walk(g.photo));
   return [...out];
 }
 

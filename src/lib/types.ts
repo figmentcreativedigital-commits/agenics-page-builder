@@ -148,6 +148,9 @@ export interface GraphicDoc {
   line: string;
   /** The post's text. Not drawn on the graphic. */
   caption: string;
+  /** A photo, and where it goes: behind the words under a navy wash, or beside them. */
+  photo?: EmailImage;
+  photoPlace?: "behind" | "beside";
   createdAt: number;
   updatedAt: number;
 }
