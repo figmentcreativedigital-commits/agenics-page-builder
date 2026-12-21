@@ -18,6 +18,8 @@ import { LeftPanel, NewPageDialog, type Tab } from "./LeftPanel";
 import { ImageLibrary } from "./ImageLibrary";
 import { Home } from "./Home";
 import { EmailWorkspace } from "./email/EmailWorkspace";
+import { SheetWorkspace } from "./onepager/SheetWorkspace";
+import { Tracker } from "./onepager/Tracker";
 import { useEmailUi } from "@/lib/email/ui";
 import { ShareDialog } from "./ShareDialog";
 import { Tour } from "./Tour";
@@ -277,10 +279,35 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
           >
             <Icon name="note" size={15} /> Email{emailCount ? ` (${emailCount})` : ""}
           </button>
+          {/* One-pagers and the tracker show once a project has them, or from the Email tab's side */}
+          {page.sheets?.length || workspace === "sheets" || emailCount ? (
+            <button
+              type="button"
+              aria-pressed={workspace === "sheets"}
+              onClick={() => {
+                setPreview(false);
+                setUi({ workspace: "sheets", selected: null });
+              }}
+            >
+              <Icon name="copy" size={15} /> One-pagers{page.sheets?.length ? ` (${page.sheets.length})` : ""}
+            </button>
+          ) : null}
+          {page.tasks?.length || workspace === "tracker" ? (
+            <button
+              type="button"
+              aria-pressed={workspace === "tracker"}
+              onClick={() => {
+                setPreview(false);
+                setUi({ workspace: "tracker", selected: null });
+              }}
+            >
+              <Icon name="review" size={15} /> Tracker ({page.tasks?.length ?? 0})
+            </button>
+          ) : null}
         </div>
       ) : null}
       <span className="pb-spacer" />
-      {workspace === "email" ? (
+      {workspace !== "page" ? (
         <>
           <button type="button" className="pb-topicon" aria-label="Undo" title="Undo (⌘Z)" disabled={!canUndo} onClick={undo}>
             <Icon name="undo" />
@@ -489,7 +516,7 @@ export function Builder() {
       const s = useBuilder.getState();
       const mod = e.metaKey || e.ctrlKey;
       // In an email, only undo and redo come from here; the email editor has its own keys
-      if (useEmailUi.getState().workspace === "email" && !document.querySelector(".pb-home")) {
+      if (useEmailUi.getState().workspace !== "page" && !document.querySelector(".pb-home")) {
         if (!typing && mod && e.key.toLowerCase() === "z" && !document.querySelector(".pb-modal")) {
           e.preventDefault();
           if (e.shiftKey) s.redo();
@@ -600,7 +627,7 @@ export function Builder() {
     <div
       className={[
         "pb",
-        workspace === "email" && "pb--email",
+        workspace !== "page" && "pb--email",
         preview && "pb--preview",
         focusMode && "pb--focus",
         (focusMode || !panels.left) && "pb--noleft",
@@ -621,6 +648,10 @@ export function Builder() {
       />
       {workspace === "email" ? (
         <EmailWorkspace />
+      ) : workspace === "sheets" ? (
+        <SheetWorkspace />
+      ) : workspace === "tracker" ? (
+        <Tracker />
       ) : (
         <>
           {!preview ? <LeftPanel tab={tab} setTab={setTab} onNewPage={() => setNewPage(true)} onHome={goHome} onTour={startTour} touring={tour} /> : null}

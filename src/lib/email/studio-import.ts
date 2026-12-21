@@ -1,6 +1,6 @@
 import { uid } from "../path";
 import { pageFromRecipe } from "../recipes";
-import type { EmailBlock, EmailDoc, PageDoc } from "../types";
+import type { EmailBlock, EmailDoc, PageDoc, SheetDoc, SheetSection, TaskItem } from "../types";
 import { newBlock } from "./blocks";
 import { REP_REASON } from "./templates";
 
@@ -17,8 +17,7 @@ import { REP_REASON } from "./templates";
   Notes for the team, and buttons still waiting for a link, go in the email's team note, which
   is never sent.
 
-  What doesn't yet: the rep PDFs and the content tracker. The count of each is reported so
-  nobody thinks they came along.
+  The rep PDFs come in as one-pagers and the content tracker as the project's tracker.
 */
 
 type Raw = Record<string, unknown>;
@@ -128,8 +127,37 @@ function emailOf(e: Raw, settings: Raw, variant: { key: string; v: Raw } | null,
 export interface StudioImport {
   page: PageDoc;
   emails: number;
-  /** Parts of the file that have no home in the builder yet. */
-  left: { pdfs: number; tracker: number };
+  sheets: number;
+  tasks: number;
+}
+
+const SHEET_TYPES = new Set<string>(["hero", "stats", "steps", "text", "list", "table", "quote", "say", "zones", "cards", "sources", "note"]);
+
+/** A rep PDF as a one-pager. The Content Studio's sections are the builder's, so they come across as they are. */
+function sheetOf(raw: unknown, at: number): SheetDoc {
+  const d = obj(raw);
+  const sections: SheetSection[] = list(d.sections)
+    .map(obj)
+    .filter((s) => SHEET_TYPES.has(str(s.t)))
+    .map((s) => {
+      const { t, ...data } = s;
+      return { uid: uid(), type: t as SheetSection["type"], data };
+    });
+  return { id: uid(), name: str(d.name) || "One-pager", audience: str(d.audience), sections, createdAt: at, updatedAt: at };
+}
+
+const STATUS = new Set(["Not started", "In progress", "Complete"]);
+function taskOf(raw: unknown): TaskItem {
+  const t = obj(raw);
+  const status = str(t.status);
+  return {
+    id: uid(),
+    item: str(t.item) + (typeof t.email === "number" ? ` (email ${t.email})` : ""),
+    type: str(t.type),
+    owner: str(t.owner),
+    status: (STATUS.has(status) ? status : "Not started") as TaskItem["status"],
+    done: str(t.done),
+  };
 }
 
 /** A new project holding every email in a Content Studio file. Throws if there are too many. */
@@ -145,6 +173,8 @@ export function projectFromStudio(parsed: unknown): StudioImport {
     for (const [key, v] of Object.entries(obj(e.variants))) emails.push(emailOf(e, settings, { key, v: obj(v) }, now + emails.length));
   });
   if (emails.length > 40) throw new Error(`That file has ${emails.length} emails, counting state versions. A project holds 40.`);
-  const page: PageDoc = { ...pageFromRecipe("blank", "Dealer rep emails"), modules: [], emails };
-  return { page, emails: emails.length, left: { pdfs: list(p.docs).length, tracker: list(p.tracker).length } };
+  const sheets = list(p.docs).slice(0, 40).map((d, i) => sheetOf(d, now + i));
+  const tasks = list(p.tracker).slice(0, 200).map(taskOf);
+  const page: PageDoc = { ...pageFromRecipe("blank", "Dealer rep emails"), modules: [], emails, ...(sheets.length ? { sheets } : {}), ...(tasks.length ? { tasks } : {}) };
+  return { page, emails: emails.length, sheets: sheets.length, tasks: tasks.length };
 }

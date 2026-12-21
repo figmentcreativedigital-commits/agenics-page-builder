@@ -9,7 +9,7 @@ import { EXAMPLES, ST108_NAME, exampleDentalWater, exampleST108, makeModule, pag
 import type { Zoom } from "./devices";
 import { emailFrom } from "./email/templates";
 import { remapColors } from "./ink";
-import type { ModuleInstance, ModuleStyle, ModuleType, PageDoc, PageTracking, ProductLine, ShareInfo, EmailBlock, EmailDoc, TextColor, Viewport } from "./types";
+import type { ModuleInstance, ModuleStyle, ModuleType, PageDoc, PageTracking, ProductLine, ShareInfo, EmailBlock, EmailDoc, SheetDoc, TaskItem, TextColor, Viewport } from "./types";
 import { upgradeModule, upgradePage } from "./upgrade";
 
 export interface SavedBlock {
@@ -25,17 +25,19 @@ const CLIPBOARD = "agenics-page-builder:clipboard";
 const SEED_VERSION = 3;
 
 /** An undo step: the page's blocks and its tracked links before a change. */
-type Snapshot = { pageId: string; modules: ModuleInstance[]; tracking?: PageTracking; emails?: EmailDoc[] };
+type Snapshot = { pageId: string; modules: ModuleInstance[]; tracking?: PageTracking; emails?: EmailDoc[]; sheets?: SheetDoc[]; tasks?: TaskItem[] };
 
-const snapOf = (p: PageDoc): Snapshot => ({ pageId: p.id, modules: p.modules, tracking: p.tracking, emails: p.emails });
-const sameAs = (p: PageDoc, s: Snapshot) => s.modules === p.modules && s.tracking === p.tracking && s.emails === p.emails;
+const snapOf = (p: PageDoc): Snapshot => ({ pageId: p.id, modules: p.modules, tracking: p.tracking, emails: p.emails, sheets: p.sheets, tasks: p.tasks });
+const sameAs = (p: PageDoc, s: Snapshot) => s.modules === p.modules && s.tracking === p.tracking && s.emails === p.emails && s.sheets === p.sheets && s.tasks === p.tasks;
 const sameJson = (p: PageDoc, s: Snapshot) =>
-  JSON.stringify([p.modules, p.tracking ?? null, p.emails ?? null]) === JSON.stringify([s.modules, s.tracking ?? null, s.emails ?? null]);
+  JSON.stringify([p.modules, p.tracking ?? null, p.emails ?? null, p.sheets ?? null, p.tasks ?? null]) === JSON.stringify([s.modules, s.tracking ?? null, s.emails ?? null, s.sheets ?? null, s.tasks ?? null]);
 /** The page with a snapshot's blocks, tracked links and emails put back. */
 function restore(p: PageDoc, s: Snapshot): PageDoc {
-  const next: PageDoc = { ...p, modules: s.modules, tracking: s.tracking, emails: s.emails, updatedAt: Date.now() };
+  const next: PageDoc = { ...p, modules: s.modules, tracking: s.tracking, emails: s.emails, sheets: s.sheets, tasks: s.tasks, updatedAt: Date.now() };
   if (!s.tracking) delete next.tracking;
   if (!s.emails) delete next.emails;
+  if (!s.sheets) delete next.sheets;
+  if (!s.tasks) delete next.tasks;
   return next;
 }
 
@@ -80,6 +82,9 @@ interface BuilderState {
   /** Cloud save notes who saved a page last, without counting as an edit. */
   stampEditor: (id: string, name: string) => void;
   /* Emails in the active project (lib/email). Each change can be undone. */
+  /* One-pagers and the tracker in the active project. Each change can be undone. */
+  editSheets: (fn: (sheets: SheetDoc[]) => SheetDoc[], key?: string) => void;
+  editTasks: (fn: (tasks: TaskItem[]) => TaskItem[], key?: string) => void;
   addEmail: (email: EmailDoc) => void;
   /** Change an email's own fields (name, subject, preview text, tracking). Typing in one field is one undo step. */
   updateEmail: (emailId: string, patch: Partial<Omit<EmailDoc, "id" | "blocks">>, key?: string) => void;
@@ -232,6 +237,23 @@ export const useBuilder = create<BuilderState>()(
           ...(join ? {} : { past: [...s.past, snapOf(page)].slice(-HISTORY), future: [] }),
         });
       };
+      /** Change the active project's one-pagers or tracker, recording undo history the same way. */
+      const commitPart = <K extends "sheets" | "tasks">(part: K, fn: (list: NonNullable<PageDoc[K]>) => NonNullable<PageDoc[K]>, key?: string) => {
+        const s = get();
+        const page = activePage(s);
+        if (!page) return;
+        const now = Date.now();
+        const join = !!key && lastEdit.key === key && now - lastEdit.t < 1500;
+        const cur = (page[part] ?? []) as NonNullable<PageDoc[K]>;
+        const next = fn(cur);
+        if (next === cur) return;
+        lastEdit = key ? { key, t: now } : { key: "", t: 0 };
+        set({
+          pages: s.pages.map((p) => (p.id === page.id ? { ...p, [part]: next, updatedAt: now } : p)),
+          savedAt: now,
+          ...(join ? {} : { past: [...s.past, snapOf(page)].slice(-HISTORY), future: [] }),
+        });
+      };
       const touchEmail = (e: EmailDoc, patch: Partial<EmailDoc>): EmailDoc => ({ ...e, ...patch, updatedAt: Date.now() });
 
       /** Put a block on the active page: at index, else after the selected block, else above the closing CTA. */
@@ -349,6 +371,9 @@ export const useBuilder = create<BuilderState>()(
         stampEditor: (id, name) =>
           set((s) => (s.pages.some((p) => p.id === id && p.editedBy !== name) ? { pages: s.pages.map((p) => (p.id === id ? { ...p, editedBy: name } : p)) } : s)),
 
+        editSheets: (fn, key) => commitPart("sheets", fn, key ? `sheet:${key}` : undefined),
+        editTasks: (fn, key) => commitPart("tasks", fn, key ? `task:${key}` : undefined),
+
         addEmail: (email) => commitEmails((list) => [...list, email]),
 
         updateEmail: (emailId, patch, key) =>
@@ -438,6 +463,7 @@ export const useBuilder = create<BuilderState>()(
           delete copy.cloud;
           copy.modules = copy.modules.map((m) => ({ ...m, uid: uid() }));
           if (copy.emails) copy.emails = copy.emails.map((e) => ({ ...e, id: uid() }));
+          if (copy.sheets) copy.sheets = copy.sheets.map((e) => ({ ...e, id: uid() }));
           set((s) => ({ pages: [...s.pages, copy], activeId: copy.id, selectedUid: null, past: [], future: [] }));
         },
 

@@ -50,6 +50,7 @@ One-pagers, ads and distributor banners from `studio-plan.md` follow phase 2, on
 | December 20 | Phase 1, first part: the email workspace merged |
 | December 20 | Phase 2, first part: a Content Studio project file opens as a project of rep emails |
 | December 21 | Links in email text, merge tags swapped in at download, and the Rep note layout (logo header, say-this card, signature) |
+| December 21 | One-pagers (US Letter, print to PDF) and a project tracker. The Content Studio's 8 rep PDFs and 22 tracker items come in with its emails |
 
 ## On par with onDiem Studio, and past it
 

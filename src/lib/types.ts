@@ -104,6 +104,46 @@ export interface PageDoc {
   emails?: EmailDoc[];
   /** What each merge tag in this project's emails is sent as, e.g. DealerName → the email tool's own tag (lib/email/merge). */
   mergeTags?: Record<string, string>;
+  /** One-pagers: printable US Letter sheets (lib/onepager). */
+  sheets?: SheetDoc[];
+  /** The project's tracker: what still has to be made, by whom (lib/onepager/tasks). */
+  tasks?: TaskItem[];
+}
+
+/* ------------------------------------------------------------------ */
+/* One-pagers (lib/onepager)                                            */
+/* ------------------------------------------------------------------ */
+
+export type SheetSectionType = "hero" | "stats" | "steps" | "text" | "list" | "table" | "quote" | "say" | "zones" | "cards" | "sources" | "note";
+
+export interface SheetSection {
+  /** Permanent, like a page block's uid. */
+  uid: string;
+  type: SheetSectionType;
+  data: Record<string, unknown>;
+}
+
+export interface SheetDoc {
+  id: string;
+  name: string;
+  /** Who it is for, e.g. "Customer-facing leave-behind". Only the team sees it. */
+  audience: string;
+  sections: SheetSection[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type TaskStatus = "Not started" | "In progress" | "Complete";
+
+export interface TaskItem {
+  id: string;
+  item: string;
+  /** New, Update, Setup, Website fix, Finish draft: free text. */
+  type: string;
+  owner: string;
+  status: TaskStatus;
+  /** What "done" means for this item. */
+  done: string;
 }
 
 /* ------------------------------------------------------------------ */

@@ -14,7 +14,7 @@ export default async function studio(browser) {
   await page.locator('.pb-home__top input[type=file]').setInputFiles(path.join(FIXTURES, "studio-project.json"));
   await wait(page, 1200);
   const toast = await page.locator(".pb-toast, [role=status]").allInnerTexts().then((t) => t.join(" "));
-  check("Opening a Content Studio file says what came in and what didn't", /Brought in 3 emails/.test(toast) && /1 PDFs and 2 tracker items stay in the file/.test(toast), toast.slice(0, 160));
+  check("Opening a Content Studio file says what came in", /Brought in 3 emails, 1 one-pagers and 2 tracker items/.test(toast), toast.slice(0, 160));
 
   const doc = await activeDoc(page);
   const emails = doc?.emails ?? [];

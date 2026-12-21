@@ -144,7 +144,11 @@ function Card({ page, onOpen }: { page: PageDoc; onOpen: (id: string) => void })
           {line ? <span className="pb-chip pb-chip--line">{productLineLabel(line)}</span> : null}
           {kinds.map((k) => (
             <span key={k} className="pb-chip">
-              {k === "email" ? `${page.emails?.length} ${page.emails?.length === 1 ? "email" : "emails"}` : KINDS.find((x) => x.id === k)?.label}
+              {k === "email"
+                ? `${page.emails?.length} ${page.emails?.length === 1 ? "email" : "emails"}`
+                : k === "onepager"
+                  ? `${page.sheets?.length} ${page.sheets?.length === 1 ? "one-pager" : "one-pagers"}`
+                  : KINDS.find((x) => x.id === k)?.label}
             </span>
           ))}
           {notStarted(page) ? <span className="pb-chip pb-chip--muted">Not started</span> : null}
@@ -212,8 +216,8 @@ export function Home({ onOpen, onNew }: { onOpen: (id: string) => void; onNew: (
               if (isStudioFile(parsed)) {
                 const got = projectFromStudio(parsed);
                 onOpen(addPage(got.page));
-                const left = [got.left.pdfs ? `${got.left.pdfs} PDFs` : "", got.left.tracker ? `${got.left.tracker} tracker items` : ""].filter(Boolean).join(" and ");
-                showToast(`Brought in ${got.emails} emails from the Content Studio.${left ? ` The ${left} stay in the file for now.` : ""}`);
+                const more = [got.sheets ? `${got.sheets} one-pagers` : "", got.tasks ? `${got.tasks} tracker items` : ""].filter(Boolean);
+                showToast(`Brought in ${[`${got.emails} emails`, ...more].join(", ").replace(/, ([^,]*)$/, " and $1")} from the Content Studio.`);
                 return;
               }
               onOpen(addPage(await importPageJson(picked)));
