@@ -110,6 +110,10 @@ export function cleanCloudPage(input: unknown, id: string): PageDoc | null {
     if (!Array.isArray(p.sheets) || p.sheets.length > 40) return null;
     if (!p.sheets.every((s) => s && typeof s === "object" && typeof s.id === "string" && typeof s.name === "string" && Array.isArray(s.sections) && s.sections.length <= 30 && s.sections.every((x) => x && typeof x.type === "string" && typeof x.data === "object"))) return null;
   }
+  if (p.graphics !== undefined) {
+    if (!Array.isArray(p.graphics) || p.graphics.length > 80) return null;
+    if (!p.graphics.every((g) => g && typeof g === "object" && typeof g.id === "string" && typeof g.big === "string" && typeof g.caption === "string" && g.caption.length <= 5000)) return null;
+  }
   if (p.tasks !== undefined) {
     if (!Array.isArray(p.tasks) || p.tasks.length > 200) return null;
     if (!p.tasks.every((t) => t && typeof t === "object" && typeof t.id === "string" && typeof t.item === "string")) return null;

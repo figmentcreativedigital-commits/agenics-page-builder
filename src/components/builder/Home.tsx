@@ -148,6 +148,8 @@ function Card({ page, onOpen }: { page: PageDoc; onOpen: (id: string) => void })
                 ? `${page.emails?.length} ${page.emails?.length === 1 ? "email" : "emails"}`
                 : k === "onepager"
                   ? `${page.sheets?.length} ${page.sheets?.length === 1 ? "one-pager" : "one-pagers"}`
+                  : k === "social"
+                    ? `${page.graphics?.length} ${page.graphics?.length === 1 ? "graphic" : "graphics"}`
                   : KINDS.find((x) => x.id === k)?.label}
             </span>
           ))}
@@ -216,7 +218,7 @@ export function Home({ onOpen, onNew }: { onOpen: (id: string) => void; onNew: (
               if (isStudioFile(parsed)) {
                 const got = projectFromStudio(parsed);
                 onOpen(addPage(got.page));
-                const more = [got.sheets ? `${got.sheets} one-pagers` : "", got.tasks ? `${got.tasks} tracker items` : ""].filter(Boolean);
+                const more = [got.sheets ? `${got.sheets} one-pagers` : "", got.graphics ? `${got.graphics} social graphics` : "", got.tasks ? `${got.tasks} tracker items` : ""].filter(Boolean);
                 showToast(`Brought in ${[`${got.emails} emails`, ...more].join(", ").replace(/, ([^,]*)$/, " and $1")} from the Content Studio.`);
                 return;
               }
