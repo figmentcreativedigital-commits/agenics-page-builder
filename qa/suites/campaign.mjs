@@ -137,6 +137,69 @@ export default async function campaign(browser) {
   const panel = await page.locator(".pb-email__right").innerText();
   check("An email's button goes out with the campaign's tags, with nothing set on the email", hrefs.includes(mail.url) && /Follows the campaign/.test(panel) && /1 button carries the tags/.test(panel), `${hrefs.filter((h) => /utm_/.test(h ?? "")).length} tagged of ${hrefs.length}`);
 
+  // On the button itself: what its link goes out as
+  await page.frameLocator(".pb-email__frame").locator(`a[href="${mail.url}"]`).click();
+  await wait(page, 500);
+  const note = await page.locator(".pb-linknote").first().innerText();
+  await page.locator(".pb-linknote .pb-linkbtn", { hasText: "Copy link" }).click();
+  await wait(page, 200);
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  check("A button's panel shows the tracked link under its address, with a copy", /^\s*Tracked\. Goes out as:/.test(note) && note.includes(mail.url) && clip === mail.url, note.replace(/\s+/g, " ").slice(0, 120));
+  const goes = page.locator(".pb-efield label.pb-field", { hasText: "Goes to" }).locator("input").first();
+  await goes.fill("https://example.com/elsewhere");
+  await wait(page, 300);
+  const other = await page.locator(".pb-linknote").first().innerText();
+  await goes.fill("{{DealerProductLink}}");
+  await wait(page, 300);
+  const tag = await page.locator(".pb-linknote").first().innerText();
+  check("A link to another site, or one the email tool fills in, says it goes out as typed", /Only links to agenics\.com are tracked/.test(other) && /email tool fills this in/.test(tag), `${other} | ${tag}`);
+  await goes.fill(mail.url.split("?")[0]);
+  await wait(page, 300);
+
+  // The list of emails folds to the one in hand
+  const fold = page.locator(".pb-email__fold");
+  const openAtFirst = (await fold.getAttribute("aria-expanded")) === "true" && (await page.locator(".pb-email__list").isVisible());
+  await fold.click();
+  await wait(page, 300);
+  const now = await page.locator(".pb-email__nowname").innerText();
+  const hiddenList = !(await page.locator(".pb-email__list").isVisible());
+  const doc5 = await activeDoc(page);
+  const idx = doc5.emails.findIndex((e) => now.startsWith(e.name));
+  check("The email list folds to the email in hand and says where it is in the list", openAtFirst && hiddenList && (await fold.getAttribute("aria-expanded")) === "false" && idx >= 0 && now.includes(`${idx + 1} of ${doc5.emails.length}`), now.replace(/\s+/g, " "));
+  const step = idx < doc5.emails.length - 1 ? "Next email" : "Previous email";
+  await page.getByRole("button", { name: step }).click();
+  await wait(page, 500);
+  const moved2 = await page.locator(".pb-email__nowname b").innerText();
+  check("Folded, the arrows step to the next email", moved2 === doc5.emails[idx + (step === "Next email" ? 1 : -1)].name, moved2);
+  await page.reload();
+  await page.waitForSelector(".pb-top");
+  await wait(page, 700);
+  await work(page, /^Email/);
+  await wait(page, 500);
+  check("The fold is remembered", (await page.locator(".pb-email__fold").getAttribute("aria-expanded")) === "false" && (await page.locator(".pb-email__now").count()) === 1);
+  await page.locator(".pb-email__nowname").click();
+  await wait(page, 300);
+  check("The folded email's name opens the list again", await page.locator(".pb-email__list").isVisible());
+
+  // The top bar: the parts of the project, reachable by key, with the page's tools only on Page
+  await page.evaluate(() => document.activeElement?.blur?.());
+  await page.keyboard.press("Alt+2");
+  await wait(page, 400);
+  const nowOn = () => page.getByRole("group", { name: "Work on" }).locator('[aria-pressed="true"]').innerText();
+  const onPage = (await nowOn()).trim() === "Page" && (await page.getByRole("toolbar", { name: "Page tools" }).count()) === 1;
+  await page.keyboard.press("Alt+5");
+  await wait(page, 400);
+  const onSocial = /^Social/.test(await nowOn()) && (await page.getByRole("toolbar", { name: "Page tools" }).count()) === 0;
+  check("⌥ and a number goes to a part of the project, and only Page shows the page tools", onPage && onSocial, `${onPage} ${onSocial}`);
+  const bar = await page.evaluate(() => {
+    const b = document.querySelector(".pb-top__main").getBoundingClientRect();
+    const items = [...document.querySelectorAll(".pb-top__main > :not(.sr-only):not(.pb-spacer)")].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+    let hits = 0;
+    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) if (items[i].right > items[j].left + 1 && items[j].right > items[i].left + 1) hits++;
+    return { hits, out: items.filter((r) => r.right > b.right + 1).length, name: document.querySelector(".pb-brand")?.getAttribute("aria-label") };
+  });
+  check("With every part showing, nothing in the top bar overlaps, and it is named Agenics Studio", bar.hits === 0 && bar.out === 0 && /Agenics Studio/.test(bar.name), JSON.stringify(bar));
+
   // Accessibility, on the full ledger
   await work(page, /^Campaign/);
   await wait(page, 600);

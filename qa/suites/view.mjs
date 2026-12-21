@@ -263,7 +263,7 @@ export default async function view(browser) {
     region: document.querySelectorAll("section[aria-label='Page']").length,
     h1: document.querySelector("h1")?.textContent ?? "",
   }));
-  check("The page area is a named region and the builder has a heading", landmarks.region === 1 && /Agenics Page Builder: Example — ST108/.test(landmarks.h1), landmarks.h1);
+  check("The page area is a named region and the builder has a heading", landmarks.region === 1 && /Agenics Studio: Example — ST108/.test(landmarks.h1), landmarks.h1);
 
   /* ---------------- Tour ---------------- */
   await page.locator("[data-tour=tour]").click();
@@ -287,12 +287,16 @@ export default async function view(browser) {
   const small = await openBuilder(browser, { width: 1024, height: 768 });
   await openPageNamed(small.page, "Example — ST108");
   const crowded = await small.page.evaluate(() => {
-    const bar = document.querySelector(".pb-top").getBoundingClientRect();
-    const items = [...document.querySelectorAll(".pb-top > :not(.sr-only):not(.pb-spacer)")].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
-    const out = items.filter((r) => r.left < bar.left - 1 || r.right > bar.right + 1 || r.top < bar.top - 1 || r.bottom > bar.bottom + 1).length;
-    let hits = 0;
-    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) if (items[i].right > items[j].left + 1 && items[j].right > items[i].left + 1) hits++;
-    return { out, hits, n: items.length };
+    // Each row of the bar on its own: where you are, then the page's tools
+    let out = 0, hits = 0, n = 0;
+    for (const row of [".pb-top__main", ".pb-tools"]) {
+      const bar = document.querySelector(row).getBoundingClientRect();
+      const items = [...document.querySelectorAll(`${row} > :not(.sr-only):not(.pb-spacer)`)].map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+      out += items.filter((r) => r.left < bar.left - 1 || r.right > bar.right + 1 || r.top < bar.top - 1 || r.bottom > bar.bottom + 1).length;
+      for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) if (items[i].right > items[j].left + 1 && items[j].right > items[i].left + 1) hits++;
+      n += items.length;
+    }
+    return { out, hits, n };
   });
   check("At 1,024 px nothing in the top bar overlaps or spills out", !crowded.out && !crowded.hits, `${crowded.n} items, ${crowded.hits} overlapping, ${crowded.out} outside`);
   const pos = await small.page.locator(".pb-left").evaluate((el) => getComputedStyle(el).position);

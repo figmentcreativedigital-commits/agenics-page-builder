@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { BLOCKS, ICONS, bgOf, type Field } from "@/lib/email/blocks";
-import { PREVIEW_MAX, SUBJECT_MAX, checkEmail, trackedList, type EmailIssue } from "@/lib/email/checks";
+import { PREVIEW_MAX, SUBJECT_MAX, checkEmail, trackedHref, trackedList, tracks, type EmailIssue } from "@/lib/email/checks";
 import { mergeFor, tagsIn } from "@/lib/email/merge";
 import { useEmailUi } from "@/lib/email/ui";
 import { saveImage } from "@/lib/images";
@@ -10,7 +10,7 @@ import { uid } from "@/lib/path";
 import { AGENICS_PHOTOS, BRAND_GRAPHICS } from "@/lib/photos";
 import { activePage, useBuilder } from "@/lib/store";
 import { loadRules, useRules } from "@/lib/tracking";
-import { emailInCampaign } from "@/lib/campaign";
+import { emailInCampaign, missing } from "@/lib/campaign";
 import { PieceTracking } from "../campaign/PieceTracking";
 import type { EmailBg, EmailBlock, EmailDoc, EmailImage, EmailLink } from "@/lib/types";
 import { Icon } from "../ui";
@@ -135,7 +135,70 @@ function PictureField({ label, hint, value, onChange }: { label: string; hint?: 
 /* One field                                                           */
 /* ------------------------------------------------------------------ */
 
-function FieldInput({ field, value, onChange }: { field: Field; value: unknown; onChange: (v: unknown, key?: string) => void }) {
+/** Under a button's address: what the link goes out as. Tracking is set once, in Campaign, so this is where it shows. */
+function LinkNote({ email, block, link }: { email: EmailDoc; block: EmailBlock; link: EmailLink }) {
+  const tax = useRules((s) => s.taxonomy);
+  const campaign = useBuilder((s) => activePage(s)?.campaign);
+  const pageTrack = useBuilder((s) => activePage(s)?.tracking);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1600);
+    return () => clearTimeout(t);
+  }, [copied]);
+  const url = link.url?.trim() ?? "";
+  if (!url) return null;
+  const openCampaign = () => useEmailUi.getState().set({ workspace: "campaign", selected: null });
+  if (!tracks(url)) {
+    return <p className="pb-linknote">{/^\{\{[^}]+\}\}$/.test(url) ? "The email tool fills this in for each person." : /^https:\/\//i.test(url) ? "Goes out as typed. Only links to agenics.com are tracked." : ""}</p>;
+  }
+  if (email.untracked) return <p className="pb-linknote">Goes out as typed. This email is left out of tracking.</p>;
+  const sent = emailInCampaign({ campaign, tracking: pageTrack }, email);
+  if (!sent.tracking) {
+    return (
+      <p className="pb-linknote is-todo">
+        <i aria-hidden="true" /> Not tracked yet.{" "}
+        <button type="button" className="pb-linkbtn" onClick={openCampaign}>
+          Set the campaign
+        </button>
+      </p>
+    );
+  }
+  const out = trackedHref(tax, sent, url, block, link.label);
+  const gaps = missing(sent.tracking);
+  return (
+    <div className={`pb-linknote ${gaps.length ? "is-todo" : "is-on"}`}>
+      <p>
+        <i aria-hidden="true" /> <b>{gaps.length ? "Tracked, with a value missing." : "Tracked."}</b> Goes out as:
+      </p>
+      <code>{out}</code>
+      <span className="pb-linknote__row">
+        <button
+          type="button"
+          className="pb-linkbtn"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(out);
+              setCopied(true);
+            } catch {
+              useBuilder.getState().showToast("Couldn't copy. Select the link and copy it.");
+            }
+          }}
+        >
+          {copied ? "Copied" : "Copy link"}
+        </button>
+        <button type="button" className="pb-linkbtn" onClick={openCampaign}>
+          {gaps.length ? "Finish the campaign" : "Change the campaign"}
+        </button>
+      </span>
+      <span className="sr-only" role="status">
+        {copied ? "Link copied" : ""}
+      </span>
+    </div>
+  );
+}
+
+function FieldInput({ field, value, onChange, note }: { field: Field; value: unknown; onChange: (v: unknown, key?: string) => void; note?: (l: EmailLink) => ReactNode }) {
   switch (field.kind) {
     case "text":
     case "area": {
@@ -180,6 +243,7 @@ function FieldInput({ field, value, onChange }: { field: Field; value: unknown; 
             Goes to
             <input type="url" inputMode="url" value={l.url} placeholder="https://www.agenics.com/…" onChange={(e) => onChange({ ...l, url: e.target.value }, `${field.key}.url`)} />
           </label>
+          {note?.(l)}
         </fieldset>
       );
     }
@@ -217,7 +281,7 @@ function FieldInput({ field, value, onChange }: { field: Field; value: unknown; 
                 </button>
               </div>
               {field.fields.map((f) => (
-                <FieldInput key={f.key} field={f} value={it[f.key]} onChange={(v, k) => onChange(list.map((x, j) => (j === i ? { ...x, [f.key]: v } : x)), k ? `${field.key}.${i}.${k}` : undefined)} />
+                <FieldInput key={f.key} field={f} note={note} value={it[f.key]} onChange={(v, k) => onChange(list.map((x, j) => (j === i ? { ...x, [f.key]: v } : x)), k ? `${field.key}.${i}.${k}` : undefined)} />
               ))}
             </div>
           ))}
@@ -318,7 +382,7 @@ function BlockSettings({ email, block }: { email: EmailDoc; block: EmailBlock })
         </div>
       ) : null}
       {spec.fields.map((f) => (
-        <FieldInput key={f.key} field={f} value={(block.data as Record<string, unknown>)[f.key]} onChange={(v, k) => change(f.key, v, k)} />
+        <FieldInput key={f.key} field={f} note={(l) => <LinkNote email={email} block={block} link={l} />} value={(block.data as Record<string, unknown>)[f.key]} onChange={(v, k) => change(f.key, v, k)} />
       ))}
     </div>
   );

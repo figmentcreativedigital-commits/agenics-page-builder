@@ -21,7 +21,7 @@ export default async function onepager(browser) {
   const types = doc.sheets[0].sections.map((s) => s.type).join(",");
   check("Sections come across in order, and a kind the builder doesn't know is left out", types === "hero,stats,table,zones,say,note,sources", types);
 
-  await work(page, /One-pagers \(1\)/).click();
+  await work(page, /^One-pagers\s*1$/).click();
   await wait(page, 900);
   const html = await sheet(page).locator("body").innerHTML();
   check("The sheet shows as it prints: logo, title band, big numbers, table, ranges and takeaway", /alt="Agenics Labs"/.test(html) && /<h1>A made-up sheet title<\/h1>/.test(html) && /<b>42%<\/b>/.test(html) && /<th scope="col">Thing<\/th>/.test(html) && />Pass<\/b>/.test(html) && /A made-up takeaway\./.test(html));
@@ -99,7 +99,7 @@ export default async function onepager(browser) {
   check("The one-pager screen and the sheet itself have no accessibility problems", axe.length === 0, axe.join(", "));
 
   // Tracker
-  await work(page, /Tracker \(2\)/).click();
+  await work(page, /^Tracker\s*2$/).click();
   await wait(page, 600);
   const summary = await page.locator(".pb-tracker__head .pb-hint").innerText();
   check("The tracker counts what is done and what isn't", /2 items: 1 complete, 0 in progress, 1 not started/.test(summary), summary);
