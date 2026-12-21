@@ -11,6 +11,7 @@ import BUILTIN from "./utm-builtin.json";
 import { uid } from "./path";
 import { DEFAULT_ENGINE_URL, EMPTY_INPUT, checkExamples, finalUrlFor, isTaxonomy, saveProblems, type LinkInput, type Taxonomy } from "./utm-rules";
 import type { PageDoc, PageTracking, TrackedLink } from "./types";
+import { pageTracking } from "./campaign";
 
 export { DEFAULT_ENGINE_URL };
 export const SITE = "https://www.agenics.com";
@@ -165,7 +166,7 @@ export const TABLE_COLUMNS = ["Link", "Channel", "Address", "Tracked link"] as c
 const labelOf = (tax: Taxonomy, step: string, value: string) => tax.steps.find((s) => s.key === step)?.options.find((o) => o.value === value)?.label ?? value;
 
 export function trackingRows(tax: Taxonomy, page: PageDoc): string[][] {
-  const t = page.tracking;
+  const t = pageTracking(page);
   if (!t) return [];
   return t.links.map((l) => [
     l.label || "Untitled link",
@@ -188,7 +189,7 @@ export function trackingCsv(tax: Taxonomy, page: PageDoc): string {
 
 /** The "Tracked links" section of the brief. Empty for pages without tracked links. */
 export function trackingBrief(tax: Taxonomy, page: PageDoc): string[] {
-  const t = page.tracking;
+  const t = pageTracking(page);
   if (!t || !t.links.length) return [];
   const campaign = (["goal", "audience", "product", "initiative", "timeframe"] as const)
     .map((k) => (t[k] ? `${tax.steps.find((s) => s.key === k)?.label ?? k}: ${labelOf(tax, k, t[k])}` : ""))

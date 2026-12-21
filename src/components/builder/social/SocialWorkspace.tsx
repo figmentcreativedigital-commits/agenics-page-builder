@@ -7,7 +7,9 @@ import { download } from "@/lib/exporters";
 import { saveImage, useImageUrl } from "@/lib/images";
 import { uid } from "@/lib/path";
 import { AGENICS_PHOTOS } from "@/lib/photos";
-import { emptySocialTracking, linkIssues, postText, socialLinks } from "@/lib/social/links";
+import { linkIssues, postText, socialLinks } from "@/lib/social/links";
+import { graphicInCampaign } from "@/lib/campaign";
+import { PieceTracking } from "../campaign/PieceTracking";
 import { loadRules, useRules } from "@/lib/tracking";
 import { LAYOUTS, SIZES, THEMES, checkGraphic, drawGraphic, graphicFile, sizeOf, type Logos, type SizeId } from "@/lib/social/draw";
 import { activePage, useBuilder } from "@/lib/store";
@@ -124,10 +126,12 @@ export function SocialWorkspace() {
     );
   }
   const patch = (p: Partial<GraphicDoc>, key: string) => edit((list) => list.map((x) => (x.id === g.id ? { ...x, ...p, updatedAt: Date.now() } : x)), `${g.id}:${key}`);
-  const links = socialLinks(tax, g);
+  // As it is posted: the link tracked by the project's campaign unless the graphic says otherwise
+  const posted = page ? graphicInCampaign(page, g) : g;
+  const links = socialLinks(tax, posted);
   const issues = [
     ...checkGraphic(g),
-    ...linkIssues(tax, g),
+    ...linkIssues(tax, posted),
     ...SIZES.filter((s) => fits[s.id] === false).map((s) => ({ level: "error" as const, message: `The words don't fit the ${s.label.toLowerCase()} size. Shorten them.` })),
   ];
   const s = sizeOf(size);
@@ -311,34 +315,7 @@ export function SocialWorkspace() {
               <span className="pb-field__label">Where the post sends people</span>
               <input value={g.link ?? ""} placeholder="https://www.agenics.com/…" spellCheck={false} onChange={(e) => patch({ link: e.target.value }, "link")} />
             </label>
-            {!g.tracking ? (
-              <button type="button" className="pb-btn pb-btn--sm" onClick={() => patch({ tracking: emptySocialTracking() }, "tracking")}>
-                Track this link
-              </button>
-            ) : (
-              <>
-                <p className="pb-hint">Each channel gets its own tagged link, built by the same rules as the Agenics UTM Builder.</p>
-                {(["goal", "audience", "product", "initiative", "timeframe"] as const).map((k) => {
-                  const step = tax.steps.find((s) => s.key === k);
-                  return step ? (
-                    <label key={k} className="pb-field">
-                      <span className="pb-field__label">{step.label}</span>
-                      <select value={g.tracking?.[k] ?? ""} onChange={(e) => g.tracking && patch({ tracking: { ...g.tracking, [k]: e.target.value } }, `track:${k}`)}>
-                        <option value="">Not set</option>
-                        {step.options.map((o) => (
-                          <option key={o.value} value={o.value}>
-                            {o.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ) : null;
-                })}
-                <button type="button" className="pb-btn pb-btn--sm pb-btn--ghost" onClick={() => patch({ tracking: undefined }, "tracking")}>
-                  Stop tracking this link
-                </button>
-              </>
-            )}
+            <PieceTracking own={g.tracking} off={g.untracked} noun="link" startLabel="Track this link" stopLabel="Stop tracking this link" onChange={(p, key) => patch(p, key)} />
             {links.length ? (
               <ul className="pb-email__links pb-social__links">
                 {links.map((l) => (

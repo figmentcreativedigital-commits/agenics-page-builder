@@ -97,6 +97,12 @@ export function cleanCloudPage(input: unknown, id: string): PageDoc | null {
   if (!p.modules.every((m) => m && typeof m === "object" && m.type in MODULES && typeof m.data === "object")) return null;
   // Who saved it last: a short first name typed when cloud save was turned on
   if (p.editedBy !== undefined && (typeof p.editedBy !== "string" || p.editedBy.length > 40)) return null;
+  // The campaign: five short keys from the UTM Builder's lists
+  if (p.campaign !== undefined) {
+    const c = p.campaign as unknown as Record<string, unknown>;
+    if (!c || typeof c !== "object" || Array.isArray(c)) return null;
+    if (!["goal", "audience", "product", "initiative", "timeframe"].every((k) => typeof c[k] === "string" && (c[k] as string).length <= 60)) return null;
+  }
   // Emails: a list of emails, each a list of blocks the builder knows
   if (p.emails !== undefined) {
     if (!Array.isArray(p.emails) || p.emails.length > 40) return null;

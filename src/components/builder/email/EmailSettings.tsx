@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BLOCKS, ICONS, bgOf, type Field } from "@/lib/email/blocks";
-import { PREVIEW_MAX, SUBJECT_MAX, checkEmail, emptyEmailTracking, trackedList, type EmailIssue } from "@/lib/email/checks";
+import { PREVIEW_MAX, SUBJECT_MAX, checkEmail, trackedList, type EmailIssue } from "@/lib/email/checks";
 import { mergeFor, tagsIn } from "@/lib/email/merge";
 import { useEmailUi } from "@/lib/email/ui";
 import { saveImage } from "@/lib/images";
@@ -10,7 +10,9 @@ import { uid } from "@/lib/path";
 import { AGENICS_PHOTOS, BRAND_GRAPHICS } from "@/lib/photos";
 import { activePage, useBuilder } from "@/lib/store";
 import { loadRules, useRules } from "@/lib/tracking";
-import type { EmailBg, EmailBlock, EmailDoc, EmailImage, EmailLink, EmailTracking } from "@/lib/types";
+import { emailInCampaign } from "@/lib/campaign";
+import { PieceTracking } from "../campaign/PieceTracking";
+import type { EmailBg, EmailBlock, EmailDoc, EmailImage, EmailLink } from "@/lib/types";
 import { Icon } from "../ui";
 
 const BG_LABEL: Record<EmailBg, string> = { white: "White", gray: "Light gray", navy: "Navy" };
@@ -329,45 +331,32 @@ function BlockSettings({ email, block }: { email: EmailDoc; block: EmailBlock })
 function TrackingSettings({ email }: { email: EmailDoc }) {
   const update = useBuilder((s) => s.updateEmail);
   const tax = useRules((s) => s.taxonomy);
+  const campaign = useBuilder((s) => activePage(s)?.campaign);
+  const pageTrack = useBuilder((s) => activePage(s)?.tracking);
   useEffect(() => {
     void loadRules();
   }, []);
-  const list = useMemo(() => trackedList(tax, email), [tax, email]);
-  const t = email.tracking;
-  if (!t) {
-    return (
-      <section className="pb-email__section" aria-labelledby="et-title">
-        <h3 id="et-title">Link tracking</h3>
-        <p className="pb-hint">Tag the buttons that go to agenics.com with UTM codes, using the same rules as the Agenics UTM Builder.</p>
-        <button type="button" className="pb-btn pb-btn--sm" onClick={() => update(email.id, { tracking: emptyEmailTracking() })}>
-          Track this email&apos;s buttons
-        </button>
-      </section>
-    );
-  }
-  const steps = (["goal", "audience", "product", "initiative", "timeframe"] as const).map((k) => tax.steps.find((s) => s.key === k)).filter((s): s is NonNullable<typeof s> => !!s);
+  const sent = useMemo(() => emailInCampaign({ campaign, tracking: pageTrack }, email), [campaign, pageTrack, email]);
+  const list = useMemo(() => trackedList(tax, sent), [tax, sent]);
   const problems = [...new Set(list.flatMap((l) => l.problems))];
   return (
     <section className="pb-email__section" aria-labelledby="et-title">
       <h3 id="et-title">Link tracking</h3>
-      <p className="pb-hint">These apply to every button that goes to agenics.com. Each button&apos;s place and action come from where it sits and what it says.</p>
-      {steps.map((s) => (
-        <label key={s.key} className="pb-field">
-          {s.label}
-          <select value={t[s.key as keyof EmailTracking]} onChange={(e) => update(email.id, { tracking: { ...t, [s.key]: e.target.value } })}>
-            <option value="">Not set</option>
-            {s.options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      ))}
-      <p className="pb-hint">
-        {list.length === 1 ? "1 button carries the tags." : `${list.length} buttons carry the tags.`}
-        {problems.length ? ` To log them in the UTM tool: ${problems.join("; ")}.` : ""}
-      </p>
+      <p className="pb-hint">Buttons that go to agenics.com carry UTM codes, built by the same rules as the Agenics UTM Builder. Each button&apos;s place and action come from where it sits and what it says.</p>
+      <PieceTracking
+        own={email.tracking}
+        off={email.untracked}
+        noun="email"
+        startLabel="Track this email&apos;s buttons"
+        stopLabel="Turn tracking off"
+        onChange={(patch, key) => update(email.id, patch, key)}
+      />
+      {sent.tracking ? (
+        <p className="pb-hint">
+          {list.length === 1 ? "1 button carries the tags." : `${list.length} buttons carry the tags.`}
+          {problems.length ? ` To log them in the UTM tool: ${problems.join("; ")}.` : ""}
+        </p>
+      ) : null}
       {list.length ? (
         <ul className="pb-email__links">
           {list.map((l, i) => (
@@ -378,13 +367,6 @@ function TrackingSettings({ email }: { email: EmailDoc }) {
           ))}
         </ul>
       ) : null}
-      <button
-        type="button"
-        className="pb-btn pb-btn--sm pb-btn--ghost"
-        onClick={() => update(email.id, { tracking: undefined })}
-      >
-        Turn tracking off
-      </button>
     </section>
   );
 }
@@ -436,7 +418,9 @@ function EmailDetails({ email }: { email: EmailDoc }) {
   const update = useBuilder((s) => s.updateEmail);
   const stored = useBuilder((s) => activePage(s)?.mergeTags);
   const merge = useMemo(() => mergeFor(stored), [stored]);
-  const issues = useMemo(() => checkEmail(email, 0, merge), [email, merge]);
+  const campaign = useBuilder((s) => activePage(s)?.campaign);
+  const pageTrack = useBuilder((s) => activePage(s)?.tracking);
+  const issues = useMemo(() => checkEmail(emailInCampaign({ campaign, tracking: pageTrack }, email), 0, merge), [email, merge, campaign, pageTrack]);
   return (
     <div className="pb-email__settings" aria-label="Email settings">
       <div className="pb-email__sethead">

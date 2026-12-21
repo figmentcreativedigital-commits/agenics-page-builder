@@ -21,6 +21,8 @@ import {
 } from "@/lib/tracking";
 import { cleanAddress, partnersFor, stepOf, type TaxStep } from "@/lib/utm-rules";
 import type { PageDoc, PageTracking, TrackedLink } from "@/lib/types";
+import { pageTracking } from "@/lib/campaign";
+import { useEmailUi } from "@/lib/email/ui";
 import { Icon } from "./ui";
 
 const CAMPAIGN = ["goal", "audience", "product", "initiative", "timeframe"] as const;
@@ -329,6 +331,7 @@ function SaveToLog({ page, t }: { page: PageDoc; t: PageTracking }) {
 export function TrackingSection() {
   const page = useBuilder((s) => activePage(s));
   const setTracking = useBuilder((s) => s.setTracking);
+  const setCampaign = useBuilder((s) => s.setCampaign);
   const showToast = useBuilder((s) => s.showToast);
   const tax = useRules((s) => s.taxonomy);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -337,7 +340,8 @@ export function TrackingSection() {
     void loadRules();
   }, []);
   if (!page) return null;
-  const t = page.tracking;
+  // The links are the page's; the five campaign values are the project's
+  const t = pageTracking(page);
 
   if (!t) {
     return (
@@ -380,16 +384,22 @@ export function TrackingSection() {
       </div>
       <RulesLabel />
       <h4 className="pb-trk__sub">Campaign</h4>
+      <p className="pb-trk__hint">
+        One campaign for the whole project: its emails and social links use it too.{" "}
+        <button type="button" className="pb-linkbtn" onClick={() => useEmailUi.getState().set({ workspace: "campaign", selected: null })}>
+          See every link
+        </button>
+      </p>
       {CAMPAIGN.map((k) => (
         <div key={k}>
           <StepSelect
             id={`trk-${k}`}
             step={stepOf(tax, k)}
             value={t[k]}
-            onChange={(v) => setTracking((cur) => (cur ? { ...cur, [k]: v } : cur))}
+            onChange={(v) => setCampaign({ [k]: v })}
           />
           {k === "product" && suggested && t.product !== suggested && (
-            <button type="button" className="pb-trk__suggest" onClick={() => setTracking((cur) => (cur ? { ...cur, product: suggested } : cur))}>
+            <button type="button" className="pb-trk__suggest" onClick={() => setCampaign({ product: suggested })}>
               Suggested from this page: {productStep?.options.find((o) => o.value === suggested)?.label ?? suggested}
             </button>
           )}

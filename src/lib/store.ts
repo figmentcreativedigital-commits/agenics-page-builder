@@ -9,7 +9,7 @@ import { EXAMPLES, ST108_NAME, exampleDentalWater, exampleST108, makeModule, pag
 import type { Zoom } from "./devices";
 import { emailFrom } from "./email/templates";
 import { remapColors } from "./ink";
-import type { ModuleInstance, ModuleStyle, ModuleType, PageDoc, PageTracking, ProductLine, ShareInfo, EmailBlock, EmailDoc, GraphicDoc, SheetDoc, TaskItem, TextColor, Viewport } from "./types";
+import type { Campaign, ModuleInstance, ModuleStyle, ModuleType, PageDoc, PageTracking, ProductLine, ShareInfo, EmailBlock, EmailDoc, GraphicDoc, SheetDoc, TaskItem, TextColor, Viewport } from "./types";
 import { upgradeModule, upgradePage } from "./upgrade";
 
 export interface SavedBlock {
@@ -25,16 +25,17 @@ const CLIPBOARD = "agenics-page-builder:clipboard";
 const SEED_VERSION = 3;
 
 /** An undo step: the page's blocks and its tracked links before a change. */
-type Snapshot = { pageId: string; modules: ModuleInstance[]; tracking?: PageTracking; emails?: EmailDoc[]; sheets?: SheetDoc[]; tasks?: TaskItem[]; graphics?: GraphicDoc[] };
+type Snapshot = { pageId: string; modules: ModuleInstance[]; tracking?: PageTracking; campaign?: Campaign; emails?: EmailDoc[]; sheets?: SheetDoc[]; tasks?: TaskItem[]; graphics?: GraphicDoc[] };
 
-const snapOf = (p: PageDoc): Snapshot => ({ pageId: p.id, modules: p.modules, tracking: p.tracking, emails: p.emails, sheets: p.sheets, tasks: p.tasks, graphics: p.graphics });
-const sameAs = (p: PageDoc, s: Snapshot) => s.modules === p.modules && s.tracking === p.tracking && s.emails === p.emails && s.sheets === p.sheets && s.tasks === p.tasks && s.graphics === p.graphics;
+const snapOf = (p: PageDoc): Snapshot => ({ pageId: p.id, modules: p.modules, tracking: p.tracking, campaign: p.campaign, emails: p.emails, sheets: p.sheets, tasks: p.tasks, graphics: p.graphics });
+const sameAs = (p: PageDoc, s: Snapshot) => s.modules === p.modules && s.tracking === p.tracking && s.campaign === p.campaign && s.emails === p.emails && s.sheets === p.sheets && s.tasks === p.tasks && s.graphics === p.graphics;
 const sameJson = (p: PageDoc, s: Snapshot) =>
-  JSON.stringify([p.modules, p.tracking ?? null, p.emails ?? null, p.sheets ?? null, p.tasks ?? null, p.graphics ?? null]) === JSON.stringify([s.modules, s.tracking ?? null, s.emails ?? null, s.sheets ?? null, s.tasks ?? null, s.graphics ?? null]);
+  JSON.stringify([p.modules, p.tracking ?? null, p.campaign ?? null, p.emails ?? null, p.sheets ?? null, p.tasks ?? null, p.graphics ?? null]) === JSON.stringify([s.modules, s.tracking ?? null, s.campaign ?? null, s.emails ?? null, s.sheets ?? null, s.tasks ?? null, s.graphics ?? null]);
 /** The page with a snapshot's blocks, tracked links and emails put back. */
 function restore(p: PageDoc, s: Snapshot): PageDoc {
-  const next: PageDoc = { ...p, modules: s.modules, tracking: s.tracking, emails: s.emails, sheets: s.sheets, tasks: s.tasks, graphics: s.graphics, updatedAt: Date.now() };
+  const next: PageDoc = { ...p, modules: s.modules, tracking: s.tracking, campaign: s.campaign, emails: s.emails, sheets: s.sheets, tasks: s.tasks, graphics: s.graphics, updatedAt: Date.now() };
   if (!s.tracking) delete next.tracking;
+  if (!s.campaign) delete next.campaign;
   if (!s.emails) delete next.emails;
   if (!s.sheets) delete next.sheets;
   if (!s.tasks) delete next.tasks;
@@ -143,6 +144,11 @@ interface BuilderState {
    * changes with the same `key` (typing in one field) without a pause join one step.
    */
   setTracking: (fn: (t: PageTracking | undefined) => PageTracking | undefined, key?: string) => void;
+  /**
+   * Change the project's campaign. The first change lifts a page's own values into it, so
+   * there is one place they live from then on. One undo step per change.
+   */
+  setCampaign: (patch: Partial<Campaign>) => void;
   selectAdjacent: (dir: -1 | 1) => void;
   tidyBackgrounds: () => number;
   restoreVersion: (doc: PageDoc, when: string) => void;
@@ -724,6 +730,29 @@ export const useBuilder = create<BuilderState>()(
             }),
             savedAt: now,
             ...(join ? {} : { past: [...s.past, snapOf(page)].slice(-HISTORY), future: [] }),
+          });
+        },
+
+        setCampaign: (patch) => {
+          const s = get();
+          const page = activePage(s);
+          if (!page) return;
+          const now = Date.now();
+          const base = page.campaign ?? { goal: page.tracking?.goal ?? "", audience: page.tracking?.audience ?? "", product: page.tracking?.product ?? "", initiative: page.tracking?.initiative ?? "", timeframe: page.tracking?.timeframe ?? "" };
+          const campaign = { ...base, ...patch };
+          if (page.campaign && JSON.stringify(campaign) === JSON.stringify(page.campaign)) return;
+          lastEdit = { key: "", t: 0 };
+          set({
+            pages: s.pages.map((p) => {
+              if (p.id !== page.id) return p;
+              const doc: PageDoc = { ...p, campaign, updatedAt: now };
+              // The page's links follow the campaign from here on
+              if (doc.tracking) doc.tracking = { ...doc.tracking, goal: "", audience: "", product: "", initiative: "", timeframe: "" };
+              return doc;
+            }),
+            savedAt: now,
+            past: [...s.past, snapOf(page)].slice(-HISTORY),
+            future: [],
           });
         },
 
