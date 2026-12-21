@@ -33,6 +33,7 @@ const C = {
   charcoal: "#4A4A4C",
   gray: "#646B70",
   light: "#F7F9FB",
+  tint: "#E0F7FD",
   line: "#E8EAED",
   onNavy: "#B6C8DC",
   navyLine: "#2B5F8E",
@@ -150,8 +151,22 @@ function inner(ctx: Ctx, b: EmailBlock, ink: Ink, bg: EmailBg): string {
       return (
         eyebrow(d.eyebrow, ink, 13, 14) +
         `<tr><td class="agx-h1" style="${HEAD} font-size: 28px; line-height: 36px; font-weight: bold; color: #FFFFFF; padding-bottom: 18px;">${txt(d.headline)}</td></tr>` +
-        (has(d.lead) ? `<tr><td style="${BODY} font-size: 16px; line-height: 26px; color: ${C.onNavy}; padding-bottom: 32px;">${txt(d.lead)}</td></tr>` : "") +
-        `<tr><td>${button(ctx, b, link, undefined, "navy")}</td></tr>`
+        (has(d.lead) ? `<tr><td style="${BODY} font-size: 16px; line-height: 26px; color: ${C.onNavy}; padding-bottom: ${link && has(link.label) ? 32 : 0}px;">${txt(d.lead)}</td></tr>` : "") +
+        // A note with no button ends on its lead
+        (link && has(link.label) ? `<tr><td>${button(ctx, b, link, undefined, "navy")}</td></tr>` : "")
+      );
+    case "logo":
+      return `<tr><td><a href="${AGENICS.siteUrl}" target="_blank"><img src="${LOGO_URL}" width="150" alt="Agenics Labs" style="display: block; width: 150px; height: auto; border: 0;"></a></td></tr>`;
+    case "say":
+      // Cyan 12% tint with navy words: cyan itself is never text on a light background
+      return `<tr><td style="background-color: ${C.tint}; border-left: 4px solid ${C.cyan}; padding: 16px 20px;">${
+        has(d.label) ? `<div style="${HEAD} font-size: 11px; line-height: 16px; font-weight: bold; color: ${C.navy}; letter-spacing: 2px; text-transform: uppercase; padding-bottom: 6px;">${txt(d.label)}</div>` : ""
+      }<div style="${BODY} font-size: 16px; line-height: 25px; color: ${C.navy};">${txt(d.text)}</div></td></tr>`;
+    case "signature":
+      return (
+        `<tr><td style="${HEAD} font-size: 15px; line-height: 22px; font-weight: bold; color: ${ink.head};">${txt(d.name)}</td></tr>` +
+        (has(d.title) ? `<tr><td style="${BODY} font-size: 14px; line-height: 21px; color: ${ink.soft};">${txt(d.title)}</td></tr>` : "") +
+        (has(d.contact) ? `<tr><td style="${BODY} font-size: 14px; line-height: 21px; color: ${ink.soft};">${txt(d.contact)}</td></tr>` : "")
       );
     case "heading":
       return eyebrow(d.eyebrow, ink) + `<tr><td class="agx-h2" style="${HEAD} font-size: 22px; line-height: 30px; font-weight: bold; color: ${ink.head};">${txt(d.headline)}</td></tr>`;
@@ -264,8 +279,8 @@ function rows(email: EmailDoc, ctx: Ctx): string {
       const starts = prev !== bg || b.type === "intro" || b.type === "closing" || b.type === "footer";
       const ends = next !== bg || b.type === "intro" || b.type === "closing" || (next && bs[i + 1].type === "closing");
       // Sections breathe at their edges; blocks inside one section sit closer together
-      const top = b.type === "footer" ? 36 : starts ? 44 : b.type === "heading" ? 20 : 0;
-      const bottom = b.type === "footer" ? 32 : ends ? 44 : 28;
+      const top = b.type === "footer" ? 36 : b.type === "logo" ? 22 : starts ? 44 : b.type === "heading" ? 20 : 0;
+      const bottom = b.type === "footer" ? 32 : b.type === "logo" ? 18 : ends ? 44 : 28;
       const side = b.type === "columns" ? 40 : 48;
       const fill = b.type === "footer" ? C.light : ink.bg;
       const border = b.type === "footer" ? ` border-top: 1px solid ${C.line};` : "";

@@ -27,13 +27,16 @@ export default async function studio(browser) {
   const [one, wa, two] = emails;
   check("Subject and preview text come across, and a version's own subject wins", one.subject === "Made-up subject one" && one.preview === "Made-up preview one." && wa.subject === "Made-up subject for Washington");
   check(
-    "An email reads top to bottom as written: headline, greeting, body, say-this line, button, order line, signature, footer",
-    one.blocks.map((b) => b.type).join(",") === "heading,text,text,text,bullets,quote,button,text,text,footer",
+    "An email comes in as a Rep note: logo, cyan line, navy headline, greeting, body, say-this card, button, order line, signature, footer",
+    one.template === "rep" && one.blocks.map((b) => b.type).join(",") === "logo,rule,intro,text,text,bullets,say,button,text,signature,footer",
     one.blocks.map((b) => b.type).join(","),
   );
   const texts = JSON.stringify(one.blocks);
   check("Merge tags stay exactly as typed", ["{{FirstName}}", "{{DealerName}}", "{{DealerItemNumber}}", "{{DealerProductLink}}"].every((t) => texts.includes(t)));
-  check("The right person signs each email", /Tester One\\nMade-up president/.test(texts) && /Tester Two\\nMade-up title\\ntwo@example.com/.test(JSON.stringify(two.blocks)));
+  const sigOf = (e) => e.blocks.find((x) => x.type === "signature")?.data ?? {};
+  check("The right person signs each email", sigOf(one).name === "Tester One" && sigOf(one).title === "Made-up president" && sigOf(two).name === "Tester Two" && sigOf(two).contact === "two@example.com");
+  const introOf = (e) => e.blocks.find((x) => x.type === "intro")?.data ?? {};
+  check("The headline graphic's words become the navy band, and steps read as one line", introOf(one).headline === "A made-up headline" && introOf(one).lead === "One line under it." && introOf(two).lead === "Collect · Pack · Ship");
   check("Numbered steps keep their numbers, and a paragraph switched off stays out", /1\. Ask this/.test(JSON.stringify(two.blocks)) && !/Off paragraph/.test(JSON.stringify(two.blocks)));
   check(
     "The team note holds what's still to do: missing links, the alternate subject, outline status and the segment",
@@ -46,7 +49,9 @@ export default async function studio(browser) {
   check("Words between two pairs of stars show bold, with no stars left", /<strong>bold words<\/strong>/.test(html) && /<strong>Bold start:<\/strong>/.test(html) && !html.includes("**"));
   const order = await frame(page).locator('a[href="{{DealerProductLink}}"]').first();
   check("The order line keeps the dealer's name as a link inside the sentence", (await order.innerText().catch(() => "")) === "{{DealerName}}" && /Order through <a /.test(html));
-  check("The headline and the say-this line show in the email", /A made-up headline/.test(html) && /Say this: “A line to say out loud.”/.test(html));
+  check("The logo, the headline and the say-this card show in the email", /alt="Agenics Labs"/.test(html) && /A made-up headline/.test(html) && />Say this<\/div>/.test(html) && /A line to say out loud\./.test(html));
+  const review0 = await page.locator('section[aria-labelledby="er-title"]').innerText();
+  check("A navy headline with no button is fine in Review", !/Navy intro: the button/.test(review0), review0.slice(0, 200));
 
   // The team note is editable and never sent
   await page.locator(".pb-email__right label.pb-field", { hasText: /^Team note/ }).locator("textarea").fill("Never send this note.");

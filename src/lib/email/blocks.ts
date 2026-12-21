@@ -40,6 +40,14 @@ const SECTION: EmailBg[] = ["white", "gray", "navy"];
 export const ICONS = BRAND_GRAPHICS.filter((g) => g.src.includes("/icon-") || g.src.includes("agenics-arrow.png")).map((g) => ({ src: g.src, label: g.label }));
 
 export const BLOCKS: Record<EmailBlockType, BlockSpec> = {
+  logo: {
+    name: "Logo header",
+    use: "The Agenics logo on white, for a note with no photo on top",
+    group: "Top",
+    once: true,
+    fields: [],
+    make: () => ({}),
+  },
   hero: {
     name: "Hero photo",
     use: "A photo across the top, linked to the article or page",
@@ -66,7 +74,7 @@ export const BLOCKS: Record<EmailBlockType, BlockSpec> = {
       { kind: "text", key: "eyebrow", label: "Label above the headline", max: 40, hint: "Short, like DENTAL WATERLINE TESTING." },
       { kind: "area", key: "headline", label: "Headline", max: 70 },
       { kind: "area", key: "lead", label: "Lead", max: 220 },
-      { kind: "link", key: "button", label: "Button" },
+      { kind: "link", key: "button", label: "Button", optional: true },
     ],
     make: () => ({
       eyebrow: "[Topic · Dental]",
@@ -181,6 +189,17 @@ export const BLOCKS: Record<EmailBlockType, BlockSpec> = {
     fields: [{ kind: "area", key: "text", label: "Quote", max: 280 }],
     make: () => ({ text: "[The one line you want readers to remember.]" }),
   },
+  say: {
+    name: "Say this",
+    use: "A line a rep can say out loud, in a tinted card",
+    group: "Content",
+    bgs: ["white", "gray"],
+    fields: [
+      { kind: "text", key: "label", label: "Label", max: 30 },
+      { kind: "area", key: "text", label: "What to say", max: 240 },
+    ],
+    make: () => ({ label: "Say this", text: "[One sentence the reader can say to a customer, word for word.]" }),
+  },
   story: {
     name: "Story",
     use: "A picture, title, short text and a link. Stack them for a newsletter",
@@ -259,6 +278,18 @@ export const BLOCKS: Record<EmailBlockType, BlockSpec> = {
     fields: [],
     make: () => ({}),
   },
+  signature: {
+    name: "Signature",
+    use: "Who the email is from: name, title and how to reach them",
+    group: "Close",
+    bgs: SECTION,
+    fields: [
+      { kind: "text", key: "name", label: "Name", max: 60 },
+      { kind: "text", key: "title", label: "Title", max: 80 },
+      { kind: "text", key: "contact", label: "Phone or email (optional)", max: 80 },
+    ],
+    make: () => ({ name: "[Name]", title: "[Title, Agenics Labs]", contact: "" }),
+  },
   closing: {
     name: "Navy closing",
     use: "Headline, text, optional points and the last button",
@@ -291,6 +322,7 @@ export const BLOCKS: Record<EmailBlockType, BlockSpec> = {
 };
 
 export const BLOCK_ORDER: EmailBlockType[] = [
+  "logo",
   "hero",
   "rule",
   "intro",
@@ -301,11 +333,13 @@ export const BLOCK_ORDER: EmailBlockType[] = [
   "features",
   "columns",
   "quote",
+  "say",
   "story",
   "details",
   "image",
   "button",
   "divider",
+  "signature",
   "closing",
 ];
 

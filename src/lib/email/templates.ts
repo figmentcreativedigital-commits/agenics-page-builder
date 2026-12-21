@@ -114,6 +114,22 @@ export const TEMPLATES: Template[] = [
       ["footer"],
     ],
   },
+  {
+    id: "rep",
+    name: "Rep note",
+    use: "A short note to dealer reps: logo, a navy headline, one idea, a line to say and a signature.",
+    parts: [
+      ["logo"],
+      ["rule"],
+      ["intro", { eyebrow: "[For dealer reps]", headline: "[The one idea, in a line]", lead: "[What it means for their next call.]", button: { label: "", url: "" } }],
+      ["text", { text: "Hi {{FirstName}},\n\n[Two or three short sentences on why this matters to their customers.]" }, "white"],
+      ["bullets", { lead: "", items: ["[A fact their customer hasn't heard]", "[A second one]", "[A third]"] }, "white"],
+      ["say", { label: "Say this", text: "[One sentence they can say to a customer, word for word.]" }, "white"],
+      ["button", { button: btn("[Get the resource]") }, "white"],
+      ["signature", { name: "[Name]", title: "[Title, Agenics Labs]", contact: "[Phone · email]" }, "white"],
+      ["footer"],
+    ],
+  },
 ];
 
 /** A new email from a starting layout. */
