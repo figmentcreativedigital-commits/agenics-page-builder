@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BLOCKS, BLOCK_ORDER, newBlock } from "@/lib/email/blocks";
 import { checkEmail } from "@/lib/email/checks";
+import { mergeFor } from "@/lib/email/merge";
 import { copyEmailHtml, downloadEmailHtml, downloadEmailZip, emailHtml } from "@/lib/email/export";
 import { emailFrom } from "@/lib/email/templates";
 import { useEmailUi } from "@/lib/email/ui";
@@ -110,7 +111,8 @@ function addBlock(email: EmailDoc, type: EmailBlockType) {
  */
 export function EmailWorkspace() {
   const page = useBuilder((s) => activePage(s));
-  const merge = page?.mergeTags;
+  const stored = page?.mergeTags;
+  const merge = useMemo(() => mergeFor(stored), [stored]);
   const addEmail = useBuilder((s) => s.addEmail);
   const removeEmail = useBuilder((s) => s.removeEmail);
   const duplicateEmail = useBuilder((s) => s.duplicateEmail);

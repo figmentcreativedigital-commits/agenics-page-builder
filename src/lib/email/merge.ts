@@ -21,6 +21,19 @@ export function tagsIn(emails: EmailDoc[]): string[] {
 
 export type MergeTags = Record<string, string>;
 
+/**
+ * What Agenics' Zoho Marketing Automation calls the two tags it has fields for, read from its
+ * Personalize menu on December 21, 2026. The dealer tags have no default: those fields don't
+ * exist in Zoho yet, and a custom field's tag comes from the name it is given there.
+ */
+export const DEFAULT_TAGS: MergeTags = {
+  FirstName: "$[UD:FIRST_NAME||]$",
+  State: "$[UD:STATE||]$",
+};
+
+/** The project's list over the defaults. A box someone emptied stays empty: that tag goes out as written. */
+export const mergeFor = (map: MergeTags | undefined): MergeTags => ({ ...DEFAULT_TAGS, ...(map ?? {}) });
+
 /** Text with each tag swapped for the email tool's spelling, where one is set. */
 export function applyMerge(text: string, map: MergeTags | undefined, escape: (s: string) => string = (s) => s): string {
   if (!map) return text;

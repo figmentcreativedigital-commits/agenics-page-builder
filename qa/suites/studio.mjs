@@ -65,9 +65,11 @@ export default async function studio(browser) {
   check("Review flags the button with no link, and accepts a merge tag as a link", /doesn't go anywhere yet/.test(review) && !/must start with https/.test(review), "");
 
   // Merge tags: typed once for the project, swapped in at download, and Review says which are left
-  check("Review lists the merge tags that still go out as written", /\{\{FirstName\}\}, \{\{DealerName\}\}.* go out as written/.test(review), review.match(/\{\{FirstName[^.]*\./)?.[0] ?? "");
+  check("Review lists the merge tags that still go out as written, and not the ones Zoho already has", /\{\{DealerName\}\}, \{\{DealerProductLink\}\}, \{\{DealerItemNumber\}\} go out as written/.test(review) && !/\{\{FirstName\}\},/.test(review), review.match(/\{\{Dealer[^.]*\./)?.[0] ?? "");
   const tagField = (tag) => page.locator(".pb-email__right label.pb-field", { hasText: `{{${tag}}} is sent as` }).locator("input");
   const tagCount = await page.locator(".pb-email__right label.pb-field", { hasText: "is sent as" }).count();
+  const prefilled = await tagField("FirstName").inputValue();
+  check("First name comes filled in with Zoho's tag", prefilled === "$[UD:FIRST_NAME||]$", prefilled);
   await tagField("FirstName").fill("$[UD:FIRSTNAME||]$");
   await tagField("DealerProductLink").fill("$[UD:DEALER_LINK||]$");
   await wait(page, 500);
