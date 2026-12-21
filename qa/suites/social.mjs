@@ -109,6 +109,38 @@ export default async function social(browser) {
   await field(page, "Photo").selectOption("");
   await wait(page);
 
+  // The link, tracked per channel
+  await field(page, "Where the post sends people").fill("agenics.com/dental-water");
+  await wait(page, 500);
+  check("A link that isn't a full https address is flagged", /The link: That isn't a full address/.test(await review(page)), await review(page));
+  await field(page, "Where the post sends people").fill("https://www.agenics.com/dental-water");
+  await wait(page, 500);
+  check("A link with no tracking gets a warning", /The link has no tracking/.test(await review(page)));
+  await page.getByRole("button", { name: "Track this link" }).click();
+  await wait(page);
+  await field(page, "Goal").selectOption("awareness");
+  await field(page, "Audience").selectOption("dental_prospect");
+  await field(page, "Product").selectOption("mycheck");
+  await field(page, "Initiative").selectOption("content");
+  await field(page, "Timeframe").selectOption("q1");
+  await wait(page, 600);
+  const shown = await page.locator(".pb-social__links code").allInnerTexts();
+  check(
+    "Each channel gets its own tagged link, built by the UTM rules",
+    shown.length === 2 && /utm_source=linkedin/.test(shown[0]) && /utm_source=instagram/.test(shown[1]) && shown.every((u) => /^https:\/\/www\.agenics\.com\/dental-water\?/.test(u) && /utm_campaign=awareness_dental_prospect_mycheck_content_q1/.test(u) && /utm_content=feed__learn_more/.test(u)),
+    shown.join(" | "),
+  );
+  check("A tracked link has nothing left to flag", !/The link|Link tracking/.test(await review(page)), await review(page));
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "Copy the LinkedIn post" }).click();
+  await wait(page);
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  check("Copy the LinkedIn post gives the caption, then the LinkedIn link", copied.startsWith("A made-up caption for the post.\n\nhttps://www.agenics.com/dental-water?") && /utm_source=linkedin/.test(copied), copied.slice(0, 120));
+  const [withLink] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /All sizes/ }).click()]);
+  const zip3 = await JSZip.loadAsync(readFileSync(await withLink.path()));
+  const linksTxt = (await zip3.file("links.txt")?.async("string")) ?? "";
+  check("The .zip lists both links and says where each one goes", /^LinkedIn: https:.*utm_source=linkedin/m.test(linksTxt) && /^Instagram: https:.*utm_source=instagram/m.test(linksTxt) && /bio link or a story link/.test(linksTxt));
+
   // Steps layout, a new graphic, and the list
   await page.locator(".pb-email__pick", { hasText: "Rep 02" }).click();
   await wait(page);

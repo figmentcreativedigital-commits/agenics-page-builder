@@ -54,6 +54,7 @@ One-pagers, ads and distributor banners from `studio-plan.md` follow phase 2, on
 | December 21 | Phase 1 done: Start from a brief, in the email workspace. The Email Brief Builder can be retired |
 | December 21 | Social graphics, first part: four layouts at three sizes for Instagram and LinkedIn, PNG and .zip download |
 | December 21 | Social graphics, second part: photos beside or behind the words, and a picture description in the download |
+| December 21 | Social graphics, third part: a link per graphic, tracked separately for LinkedIn and Instagram |
 
 ## On par with onDiem Studio, and past it
 
@@ -63,10 +64,10 @@ The handoff "onDiem Studio: handoff for the Agenics web page builder" sets the b
 | --- | --- | --- | --- |
 | Projects and Home | Done | Categories on Home | 2 |
 | Server versions, a clash keeps both copies | Done | | |
-| Link tracking | Done for links to a page and for email buttons | Captions, PDFs, QR codes | 3 |
+| Link tracking | Done for links to a page, email buttons and social posts | PDFs, QR codes | 3 |
 | Email builder | Done: 20 blocks, 6 layouts, start from a brief | Checklist block, a share link for an email | 1 |
 | Email hand-off | Download package | Zoho package checked in Zoho; a draft straight into Zoho when access exists | 1 |
-| Social graphics in every size | Four layouts at three sizes, with photos, PNG download | Stories and Facebook sizes, carousels, tracked links in captions | 2 |
+| Social graphics in every size | Four layouts at three sizes, with photos, PNG download | Stories and Facebook sizes, carousels | 2 |
 | One-off graphics | None | Small once the canvas exists | 2 |
 | Google Ads | None | Download only: image ad sets, search ads, Google's rules | After 2 |
 | Team editing: merge by block, presence | None | The largest single piece | 5 |
