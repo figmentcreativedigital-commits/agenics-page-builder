@@ -7,6 +7,8 @@ import { download } from "@/lib/exporters";
 import { saveImage, useImageUrl } from "@/lib/images";
 import { uid } from "@/lib/path";
 import { AGENICS_PHOTOS } from "@/lib/photos";
+import { emptySocialTracking, linkIssues, postText, socialLinks } from "@/lib/social/links";
+import { loadRules, useRules } from "@/lib/tracking";
 import { LAYOUTS, SIZES, THEMES, checkGraphic, drawGraphic, graphicFile, sizeOf, type Logos, type SizeId } from "@/lib/social/draw";
 import { activePage, useBuilder } from "@/lib/store";
 import type { GraphicDoc } from "@/lib/types";
@@ -50,6 +52,10 @@ export function SocialWorkspace() {
   const [size, setSize] = useState<SizeId>("square");
   const [brand, setBrand] = useState<Logos>({});
   const canvas = useRef<HTMLCanvasElement>(null);
+  const tax = useRules((s) => s.taxonomy);
+  useEffect(() => {
+    void loadRules();
+  }, []);
 
   const [photoImg, setPhotoImg] = useState<{ key: string; img?: HTMLImageElement }>({ key: "" });
   const upload = useImageUrl(g?.photo?.id && !g.photo.src ? g.photo.id : null);
@@ -118,8 +124,10 @@ export function SocialWorkspace() {
     );
   }
   const patch = (p: Partial<GraphicDoc>, key: string) => edit((list) => list.map((x) => (x.id === g.id ? { ...x, ...p, updatedAt: Date.now() } : x)), `${g.id}:${key}`);
+  const links = socialLinks(tax, g);
   const issues = [
     ...checkGraphic(g),
+    ...linkIssues(tax, g),
     ...SIZES.filter((s) => fits[s.id] === false).map((s) => ({ level: "error" as const, message: `The words don't fit the ${s.label.toLowerCase()} size. Shorten them.` })),
   ];
   const s = sizeOf(size);
@@ -130,6 +138,7 @@ export function SocialWorkspace() {
     if (g.caption.trim()) zip.file("caption.txt", g.caption.trim());
     const alt = [g.photoPlace && g.photo?.alt.trim() ? `${g.photo.alt.trim()}.` : "", `Text on the graphic: ${[g.eyebrow, g.big, g.line.replace(/\s*\|\s*/g, ", ")].map((t) => t.trim()).filter(Boolean).join(". ")}`].filter(Boolean).join(" ");
     zip.file("alt-text.txt", alt);
+    if (links.length) zip.file("links.txt", links.map((l) => `${l.label}: ${l.url}\n${l.where}`).join("\n\n"));
     download(await zip.generateAsync({ type: "blob" }), graphicFile(g, "square").replace(/-square\.png$/, ".zip"));
   };
   const run = (fn: () => Promise<void>) => () => fn().catch(() => showToast("That didn't work. Try again."));
@@ -296,6 +305,64 @@ export function SocialWorkspace() {
             <textarea rows={5} value={g.caption} onChange={(e) => patch({ caption: e.target.value }, "caption")} />
             <small className="pb-hint">The post&apos;s text. It isn&apos;t drawn on the graphic, and goes in the .zip as caption.txt.</small>
           </label>
+          <section className="pb-email__section" aria-labelledby="so-link">
+            <h3 id="so-link">Link</h3>
+            <label className="pb-field">
+              <span className="pb-field__label">Where the post sends people</span>
+              <input value={g.link ?? ""} placeholder="https://www.agenics.com/…" spellCheck={false} onChange={(e) => patch({ link: e.target.value }, "link")} />
+            </label>
+            {!g.tracking ? (
+              <button type="button" className="pb-btn pb-btn--sm" onClick={() => patch({ tracking: emptySocialTracking() }, "tracking")}>
+                Track this link
+              </button>
+            ) : (
+              <>
+                <p className="pb-hint">Each channel gets its own tagged link, built by the same rules as the Agenics UTM Builder.</p>
+                {(["goal", "audience", "product", "initiative", "timeframe"] as const).map((k) => {
+                  const step = tax.steps.find((s) => s.key === k);
+                  return step ? (
+                    <label key={k} className="pb-field">
+                      <span className="pb-field__label">{step.label}</span>
+                      <select value={g.tracking?.[k] ?? ""} onChange={(e) => g.tracking && patch({ tracking: { ...g.tracking, [k]: e.target.value } }, `track:${k}`)}>
+                        <option value="">Not set</option>
+                        {step.options.map((o) => (
+                          <option key={o.value} value={o.value}>
+                            {o.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null;
+                })}
+                <button type="button" className="pb-btn pb-btn--sm pb-btn--ghost" onClick={() => patch({ tracking: undefined }, "tracking")}>
+                  Stop tracking this link
+                </button>
+              </>
+            )}
+            {links.length ? (
+              <ul className="pb-email__links pb-social__links">
+                {links.map((l) => (
+                  <li key={l.channel}>
+                    <b>{l.label}</b>
+                    <code>{l.url}</code>
+                    <small className="pb-hint">{l.where}</small>
+                    <button
+                      type="button"
+                      className="pb-btn pb-btn--sm"
+                      onClick={() =>
+                        navigator.clipboard
+                          .writeText(postText(g, l.channel === "linkedin" ? l : undefined) || l.url)
+                          .then(() => showToast(l.channel === "linkedin" ? "Copied the caption and the LinkedIn link." : "Copied the caption. The Instagram link is in the box above."))
+                          .catch(() => showToast("Couldn't copy. Select the text and copy it yourself."))
+                      }
+                    >
+                      Copy the {l.label} post
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
           <section className="pb-email__section" aria-labelledby="so-rev">
             <h3 id="so-rev">Review</h3>
             {issues.length ? (

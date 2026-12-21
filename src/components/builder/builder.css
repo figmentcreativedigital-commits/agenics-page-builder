@@ -4026,3 +4026,13 @@ a.pb-topbtn {
 .pb-social__size {
   color: #4a4a4c;
 }
+.pb-social__links li {
+  display: grid;
+  gap: 6px;
+}
+.pb-social__links code {
+  overflow-wrap: anywhere;
+}
+.pb-social__links .pb-btn {
+  justify-self: start;
+}

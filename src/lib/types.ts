@@ -151,6 +151,9 @@ export interface GraphicDoc {
   /** A photo, and where it goes: behind the words under a navy wash, or beside them. */
   photo?: EmailImage;
   photoPlace?: "behind" | "beside";
+  /** Where the post sends people, and the campaign its tracked links belong to (lib/social/links). */
+  link?: string;
+  tracking?: EmailTracking;
   createdAt: number;
   updatedAt: number;
 }
