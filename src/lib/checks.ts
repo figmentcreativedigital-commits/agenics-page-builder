@@ -1,3 +1,4 @@
+import { pageTracking } from "./campaign";
 import { KEEP_ENOUGH, fitOf, frameCrop } from "./crop";
 import { IMAGE_KINDS, MODULES, bgOf, isShown, moduleFields } from "./modules";
 import { inlineLinks, plainText } from "./richtext";
@@ -92,11 +93,11 @@ export function checkPage(page: PageDoc): Issue[] {
     out.push({ level: "warn", message: `Google description is ${page.metaDescription.length} characters; aim for 140–160.` });
 
   // Tracked links (Page settings › Tracking). Only for pages that have tracking turned on.
-  const t = page.tracking;
+  const t = pageTracking(page);
   if (t) {
     const tax = useRules.getState().taxonomy;
     if (!t.goal || !t.audience)
-      out.push({ level: "warn", message: "Tracking: choose the campaign's goal and audience in Page settings › Tracking." });
+      out.push({ level: "warn", message: "Tracking: choose the campaign's goal and audience, in Campaign or in Page settings › Tracking." });
     if (!page.slug && t.links.some((l) => !("url" in l.destination)))
       out.push({ level: "warn", message: "Tracking: give the page a web address, so its tracked links have somewhere to go." });
     t.links.forEach((l) => {

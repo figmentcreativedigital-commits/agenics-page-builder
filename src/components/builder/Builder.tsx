@@ -17,6 +17,7 @@ import { Inspector, SettingsStrip } from "./Inspector";
 import { LeftPanel, NewPageDialog, type Tab } from "./LeftPanel";
 import { ImageLibrary } from "./ImageLibrary";
 import { Home, type OpenAt } from "./Home";
+import { CampaignWorkspace } from "./campaign/CampaignWorkspace";
 import { EmailWorkspace } from "./email/EmailWorkspace";
 import { SheetWorkspace } from "./onepager/SheetWorkspace";
 import { Tracker } from "./onepager/Tracker";
@@ -267,6 +268,17 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
       ) : null}
       {page ? (
         <div className="pb-seg pb-seg--dark pb-worksw" role="group" aria-label="Work on">
+          <button
+            type="button"
+            aria-pressed={workspace === "campaign"}
+            title="The campaign, and every link that leaves this project"
+            onClick={() => {
+              setPreview(false);
+              setUi({ workspace: "campaign", selected: null });
+            }}
+          >
+            <Icon name="link" size={15} /> Campaign
+          </button>
           <button type="button" aria-pressed={workspace === "page"} onClick={() => setUi({ workspace: "page", selected: null })}>
             <Icon name="desktop" size={15} /> Page
           </button>
@@ -672,6 +684,8 @@ export function Builder() {
         <SheetWorkspace />
       ) : workspace === "social" ? (
         <SocialWorkspace />
+      ) : workspace === "campaign" ? (
+        <CampaignWorkspace />
       ) : workspace === "tracker" ? (
         <Tracker />
       ) : (

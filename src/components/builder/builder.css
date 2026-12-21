@@ -4096,3 +4096,546 @@ button.pb-chip--go:hover {
 .pb-home__items small {
   color: var(--ag-gray, #646b70);
 }
+
+/* Motion tokens ---------------------------------------------------------- */
+/* Micro feedback, a part changing, a whole view changing. Movement only ever uses transform
+   and opacity. Reduced motion keeps the fades and drops the movement (end of this file). */
+.pb {
+  --motion-micro: 120ms;
+  --motion-part: 240ms;
+  --motion-view: 360ms;
+  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+}
+
+.pb-linkbtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ag-navy);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.pb-linkbtn:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Campaign --------------------------------------------------------------- */
+.pb-camp {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  min-height: 0;
+  overflow: auto;
+  background: #fff;
+}
+.pb-camp__in {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-8) 96px;
+  animation: pb-camp-in var(--motion-view) var(--ease-enter) both;
+}
+@keyframes pb-camp-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.pb-camp__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ag-gray, #646b70);
+}
+.pb-camp__head h2 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--ag-navy);
+}
+/* The record reads as a sentence; the blanks are the only controls */
+.pb-camp__sentence {
+  margin: var(--space-6) 0 0;
+  max-width: 30em;
+  font-family: var(--font-head);
+  font-size: clamp(22px, 2.6vw, 34px);
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--ag-charcoal);
+  text-wrap: pretty;
+}
+.pb-camp__slot {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 2px;
+  vertical-align: baseline;
+}
+.pb-camp__size {
+  display: inline-block;
+  padding: 0 30px 0 10px;
+  font-weight: 800;
+  line-height: 1.3;
+  visibility: hidden;
+  white-space: nowrap;
+}
+.pb-camp__slot.is-empty .pb-camp__size {
+  font-weight: 300;
+}
+.pb-camp__slot select {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0 28px 0 10px;
+  border: 0;
+  border-bottom: 3px solid var(--ag-cyan);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--ag-cyan-12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23004278' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 9px center;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--ag-navy);
+  cursor: pointer;
+  text-overflow: ellipsis;
+  transition: background-color var(--motion-micro) var(--ease-enter);
+}
+.pb-camp__slot select:hover {
+  background-color: #cdeffb;
+}
+.pb-camp__slot.is-empty select {
+  border-bottom: 3px dashed var(--ag-navy);
+  background-color: var(--ag-silver-18);
+  font-weight: 300;
+  color: var(--ag-charcoal);
+}
+.pb-camp__slot select option {
+  font-family: system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: #1a1a1a;
+}
+.pb-camp__hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  font-size: 14px;
+  color: var(--ag-charcoal);
+}
+.pb-camp__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: 1px dashed var(--ag-navy);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ag-navy);
+  cursor: pointer;
+  transition: background-color var(--motion-micro) var(--ease-enter);
+}
+.pb-camp__hint:hover {
+  background: var(--ag-cyan-12);
+}
+.pb-camp__sample {
+  margin-top: var(--space-6);
+  padding: var(--space-4) 0 0;
+  border-top: 1px solid var(--ag-silver-40);
+  max-width: 62em;
+}
+.pb-camp__sample p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ag-charcoal);
+}
+.pb-camp__sample b {
+  color: var(--ag-navy);
+}
+.pb-camp__sample code {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ag-charcoal);
+  overflow-wrap: anywhere;
+}
+.pb-camp__sample code span {
+  animation: pb-camp-tag var(--motion-view) var(--ease-enter) both;
+}
+@keyframes pb-camp-tag {
+  from {
+    opacity: 0.15;
+  }
+}
+
+.pb-camp__links {
+  margin-top: var(--space-12);
+}
+.pb-camp__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.pb-camp__bar h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 20px;
+  color: var(--ag-navy);
+}
+.pb-camp__count {
+  margin: var(--space-1) 0 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ag-charcoal);
+}
+.pb-camp__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+.pb-camp__meter {
+  position: relative;
+  height: 8px;
+  margin-top: var(--space-4);
+  border-radius: 999px;
+  background: var(--ag-silver-18);
+  overflow: hidden;
+}
+.pb-camp__meter i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transition: transform var(--motion-part) var(--ease-enter);
+}
+.pb-camp__meter .is-attention {
+  background: #e0a100;
+}
+.pb-camp__meter .is-tracked {
+  background: var(--ag-navy);
+}
+.pb-camp__filter {
+  margin-top: var(--space-4);
+  max-width: 100%;
+  overflow-x: auto;
+}
+.pb-camp__filter button {
+  white-space: nowrap;
+}
+.pb-camp__filter button span {
+  margin-left: var(--space-1);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.pb-camp__empty {
+  margin-top: var(--space-6);
+  padding: var(--space-6);
+  border-left: 4px solid var(--ag-cyan);
+  background: var(--ag-silver-18);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ag-charcoal);
+}
+.pb-camp__empty p {
+  margin: 0;
+}
+.pb-camp__empty ul {
+  margin: var(--space-3) 0 0;
+  padding-left: 1.2em;
+}
+.pb-camp__scroll {
+  margin-top: var(--space-4);
+  overflow-x: auto;
+}
+.pb-camp__table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 14px;
+  color: var(--ag-charcoal);
+}
+.pb-camp__table thead th {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 2px solid var(--ag-navy);
+  text-align: left;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ag-navy);
+}
+.pb-camp__table td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--ag-silver-40);
+  vertical-align: top;
+}
+.pb-camp__table td:nth-child(1) {
+  width: 24%;
+}
+.pb-camp__table td:nth-child(2) {
+  width: 22%;
+}
+.pb-camp__table td small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--ag-gray, #646b70);
+  overflow-wrap: anywhere;
+}
+.pb-camp__table td code {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.pb-camp__group th {
+  padding: var(--space-6) 0 var(--space-1);
+  border-bottom: 1px solid var(--ag-silver-40);
+  text-align: left;
+}
+.pb-camp__group button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ag-navy);
+  text-align: left;
+  cursor: pointer;
+}
+.pb-camp__group button > span:first-child {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ag-gray, #646b70);
+}
+.pb-camp__go {
+  display: inline-flex;
+  transform: rotate(-90deg);
+  opacity: 0;
+  transition:
+    opacity var(--motion-micro) var(--ease-enter),
+    transform var(--motion-micro) var(--ease-enter);
+}
+.pb-camp__group button:hover .pb-camp__go,
+.pb-camp__group button:focus-visible .pb-camp__go {
+  opacity: 1;
+  transform: rotate(-90deg) translateY(3px);
+}
+.pb-camp__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pb-camp__status i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ag-silver, #b6b7ba);
+}
+.pb-camp__status.is-tracked i {
+  background: var(--ag-navy);
+}
+.pb-camp__status.is-incomplete i,
+.pb-camp__status.is-untracked i {
+  background: #e0a100;
+  border-radius: 2px;
+}
+.pb-camp__status.is-untracked i {
+  background: #fff;
+  border: 2px solid #b97a00;
+}
+.pb-camp__status small {
+  display: inline !important;
+  margin: 0 0 0 4px !important;
+  padding: 1px 6px;
+  border: 1px solid var(--ag-silver-40);
+  border-radius: 999px;
+  font-weight: 700;
+}
+.pb-camp__why {
+  color: #8a5300 !important;
+}
+.pb-camp__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--ag-silver-40);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ag-navy);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-micro) var(--ease-enter),
+    transform var(--motion-micro) var(--ease-enter);
+}
+.pb-camp__copy:hover {
+  background: var(--ag-cyan-12);
+}
+.pb-camp__copy:active {
+  transform: scale(0.96);
+}
+
+/* A piece's tracking, in the Email and Social panels */
+.pb-camp__follows {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: var(--space-3);
+  border-left: 4px solid var(--ag-navy);
+  background: var(--ag-cyan-12);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ag-charcoal);
+}
+.pb-camp__follows b,
+.pb-camp__follows span span {
+  display: block;
+}
+.pb-camp__follows b {
+  color: var(--ag-navy);
+}
+.pb-camp__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--ag-navy);
+}
+.pb-camp__own {
+  margin: var(--space-2) 0;
+}
+.pb-camp__own summary {
+  min-height: 28px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ag-navy);
+  cursor: pointer;
+}
+.pb-camp__own[open] summary {
+  margin-bottom: var(--space-2);
+}
+.pb-camp__start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 900px) {
+  /* The switch scrolls on its own, so the page never scrolls sideways */
+  .pb-worksw {
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pb-worksw button {
+    flex: none;
+  }
+}
+@media (max-width: 700px) {
+  .pb-camp__in {
+    padding: var(--space-6) var(--space-4) 72px;
+  }
+  /* The ledger stacks: what the link is and its status, then the link to use */
+  .pb-camp__table {
+    min-width: 0;
+  }
+  .pb-camp__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .pb-camp__table,
+  .pb-camp__table tbody,
+  .pb-camp__group,
+  .pb-camp__group th {
+    display: block;
+  }
+  .pb-camp__table tbody tr:not(.pb-camp__group) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--ag-silver-40);
+  }
+  .pb-camp__table td {
+    display: block;
+    width: auto !important;
+    padding: 0;
+    border: 0;
+  }
+  .pb-camp__table td:nth-child(3) {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+  }
+  .pb-camp__table td:nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .pb-camp__group button {
+    align-items: start;
+    flex-wrap: wrap;
+  }
+  .pb-camp__sentence {
+    line-height: 1.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-camp__in {
+    animation-name: pb-camp-fade;
+  }
+  .pb-camp__meter i,
+  .pb-camp__go,
+  .pb-camp__copy {
+    transition: none;
+  }
+  .pb-camp__copy:active {
+    transform: none;
+  }
+}
+@keyframes pb-camp-fade {
+  from {
+    opacity: 0;
+  }
+}

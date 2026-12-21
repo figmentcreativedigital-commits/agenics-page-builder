@@ -4,7 +4,7 @@ import { create } from "zustand";
   Where the editor is looking: the page or one of the project's emails, which block is
   selected, and Desktop or Phone. Not saved: a reload opens the page, as before emails.
 */
-export type Workspace = "page" | "email" | "sheets" | "social" | "tracker";
+export type Workspace = "page" | "email" | "sheets" | "social" | "tracker" | "campaign";
 
 interface EmailUi {
   workspace: Workspace;

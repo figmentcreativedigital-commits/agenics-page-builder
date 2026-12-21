@@ -56,6 +56,7 @@ One-pagers, ads and distributor banners from `studio-plan.md` follow phase 2, on
 | December 21 | Social graphics, second part: photos beside or behind the words, and a picture description in the download |
 | December 21 | Social graphics, third part: a link per graphic, tracked separately for LinkedIn and Instagram |
 | December 21 | Home lists the pieces: Emails, One-pagers and Social graphics show each piece from every project; a card's counts open that part; the same Content Studio file opened twice adds nothing |
+| December 21 | Campaign record, first part: the five values set once per project as a sentence; emails, social links and the page's links follow it; a ledger of every outbound link with status, copy and .csv |
 
 ## On par with onDiem Studio, and past it
 
@@ -104,4 +105,5 @@ Each phase has its own branch and pull request, a Vercel preview, every QA suite
 2. Whose browser holds the current Content Studio work. Needed for the phase 0 export.
 3. The Content Studio's blues differ from the Corporate standards. A rep program theme, or a fix.
 4. Which Zoho product sends Agenics email.
-5. A database (Postgres on Vercel) before phase 3.
+5. A database (Postgres on Vercel). Not needed for the campaign record's first part: it is saved with the project. Needed once campaigns span projects or feed Results (phase 4).
+6. Still to do in phase 3: save the ledger to the UTM log, tracked links and QR codes on one-pagers, a campaign's dates, and a view across projects.

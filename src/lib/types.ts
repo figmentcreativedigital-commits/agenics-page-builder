@@ -92,6 +92,8 @@ export interface PageDoc {
   keep?: string[];
   /** Tracked links that point at this page (email, social, ads, QR). No field = tracking is off. */
   tracking?: PageTracking;
+  /** The project's campaign: set once, used by every tracked link in it (lib/campaign). */
+  campaign?: Campaign;
   /** The product line the project is for (see lib/projects). Unset: worked out from the page. */
   productLine?: ProductLine;
   /**
@@ -154,6 +156,8 @@ export interface GraphicDoc {
   /** Where the post sends people, and the campaign its tracked links belong to (lib/social/links). */
   link?: string;
   tracking?: EmailTracking;
+  /** Left out of the campaign's tracking on purpose. */
+  untracked?: boolean;
   createdAt: number;
   updatedAt: number;
 }
@@ -221,6 +225,9 @@ export interface EmailBlock {
 }
 
 /** Link tracking for every button in one email. Off when the field is missing. */
+/** A project's campaign. Values are keys from the Agenics UTM Builder's lists. */
+export type Campaign = EmailTracking;
+
 export interface EmailTracking {
   goal: string;
   audience: string;
@@ -238,6 +245,8 @@ export interface EmailDoc {
   template: string;
   blocks: EmailBlock[];
   tracking?: EmailTracking;
+  /** Left out of the campaign's tracking on purpose. */
+  untracked?: boolean;
   /** A note for the team: what's still to do, or which segment it goes to. Never sent. */
   note?: string;
   createdAt: number;

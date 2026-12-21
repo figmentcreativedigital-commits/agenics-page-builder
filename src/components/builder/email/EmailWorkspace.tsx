@@ -5,6 +5,7 @@ import { BLOCKS, BLOCK_ORDER, newBlock } from "@/lib/email/blocks";
 import { PREVIEW_MAX, SUBJECT_MAX, checkEmail } from "@/lib/email/checks";
 import { EMPTY_BRIEF, briefProblems, briefReady, emailFromBrief, type Brief } from "@/lib/email/brief";
 import { mergeFor } from "@/lib/email/merge";
+import { emailInCampaign } from "@/lib/campaign";
 import { copyEmailHtml, downloadEmailHtml, downloadEmailZip, emailHtml } from "@/lib/email/export";
 import { emailFrom } from "@/lib/email/templates";
 import { useEmailUi } from "@/lib/email/ui";
@@ -205,7 +206,11 @@ export function EmailWorkspace() {
   const [creating, setCreating] = useState(false);
   const emails = useMemo(() => page?.emails ?? [], [page?.emails]);
   const email = emails.find((e) => e.id === emailId) ?? emails[0] ?? null;
-  const issues = useMemo(() => (email ? checkEmail(email, emailHtml(email, merge).doc.length, merge) : []), [email, merge]);
+  // As it is sent: tracked by the project's campaign unless the email says otherwise
+  const campaign = page?.campaign;
+  const pageTrack = page?.tracking;
+  const sent = useMemo(() => (email ? emailInCampaign({ campaign, tracking: pageTrack }, email) : null), [email, campaign, pageTrack]);
+  const issues = useMemo(() => (sent ? checkEmail(sent, emailHtml(sent, merge).doc.length, merge) : []), [sent, merge]);
   const errors = issues.filter((i) => i.level === "error").length;
 
   // The email shown is always one that exists
@@ -337,11 +342,11 @@ export function EmailWorkspace() {
           <button type="button" className={`pb-btn pb-email__review ${errors ? "is-err" : issues.length ? "is-warn" : "is-ok"}`} onClick={() => set({ selected: null })} title="Review is under Email settings">
             <Icon name="review" size={15} /> {errors ? `${errors} to fix` : issues.length ? `${issues.length} to check` : "Ready"}
           </button>
-          <DownloadMenu email={email} merge={merge} />
+          <DownloadMenu email={sent ?? email} merge={merge} />
         </div>
         <div className="pb-email__canvas" tabIndex={0} role="region" aria-label="Email preview" onMouseDown={(e) => e.target === e.currentTarget && set({ selected: null })}>
           {view === "phone" ? <p className="pb-hint pb-email__phonenote">How a phone shows it, 390 pixels wide. Switch to Desktop to edit.</p> : null}
-          <EmailFrame email={email} selected={selected} phone={view === "phone"} onSelect={(uid) => set({ selected: uid })} />
+          <EmailFrame email={sent ?? email} selected={selected} phone={view === "phone"} onSelect={(uid) => set({ selected: uid })} />
         </div>
       </section>
       <EmailSettings email={email} />
