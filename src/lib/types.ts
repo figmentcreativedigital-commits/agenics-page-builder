@@ -126,6 +126,7 @@ export interface EmailLink {
 export type EmailBg = "white" | "gray" | "navy";
 
 export type EmailBlockType =
+  | "logo"
   | "hero"
   | "rule"
   | "intro"
@@ -136,11 +137,13 @@ export type EmailBlockType =
   | "features"
   | "columns"
   | "quote"
+  | "say"
   | "story"
   | "details"
   | "button"
   | "image"
   | "divider"
+  | "signature"
   | "closing"
   | "footer";
 

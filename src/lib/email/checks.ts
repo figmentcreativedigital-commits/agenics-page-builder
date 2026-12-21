@@ -48,7 +48,8 @@ function images(b: EmailBlock): { img: EmailImage; required: boolean }[] {
 export function links(b: EmailBlock): { link: EmailLink; optional: boolean; what: string }[] {
   const d = b.data as Record<string, unknown>;
   const out: { link: EmailLink; optional: boolean; what: string }[] = [];
-  if (d.button) out.push({ link: d.button as EmailLink, optional: false, what: "button" });
+  // A navy intro can go without a button (a note to reps); every other button must lead somewhere
+  if (d.button) out.push({ link: d.button as EmailLink, optional: b.type === "intro", what: "button" });
   if (d.second && (d.second as EmailLink).label?.trim()) out.push({ link: d.second as EmailLink, optional: true, what: "second button" });
   if (b.type === "story" && d.link) out.push({ link: d.link as EmailLink, optional: false, what: "link" });
   return out;

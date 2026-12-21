@@ -2,7 +2,6 @@ import { uid } from "../path";
 import { pageFromRecipe } from "../recipes";
 import type { EmailBlock, EmailDoc, PageDoc } from "../types";
 import { newBlock } from "./blocks";
-import { TEMPLATES } from "./templates";
 
 /*
   Bring a Content Studio project file (agenics-studio-project.json) into the builder.
@@ -12,7 +11,7 @@ import { TEMPLATES } from "./templates";
   whole team can open and edit them.
 
   What comes across: each email's subject, preview text, headline graphic words, body, button,
-  "say this" line, order line and signature. An email written in several state versions becomes
+  "say this" card, order line and signature, in the Rep note layout. An email written in several state versions becomes
   one email per version. Merge tags ({{FirstName}}, {{DealerName}}, …) stay exactly as typed.
   Notes for the team, and buttons still waiting for a link, go in the email's team note, which
   is never sent.
@@ -33,12 +32,7 @@ export function isStudioFile(parsed: unknown): boolean {
   return Array.isArray(p.emails) && p.emails.length > 0 && typeof first.n === "number" && Array.isArray(first.blocks) && !("format" in p);
 }
 
-const block = (type: EmailBlock["type"], data: Record<string, unknown>): EmailBlock => ({ ...newBlock(type, type === "footer" ? undefined : "white"), data });
-
-function signature(settings: Raw, signer: string): string {
-  const s = obj(signer === "pres" ? settings.sigPres : settings.sigEric);
-  return [str(s.name), str(s.title), str(s.contact)].filter(Boolean).join("\n");
-}
+const block = (type: EmailBlock["type"], data: Record<string, unknown>): EmailBlock => ({ ...newBlock(type, "white"), data });
 
 /** One Content Studio email body as builder blocks, plus what belongs in the team note. */
 function bodyOf(blocks: unknown[], notes: string[]): EmailBlock[] {
@@ -69,7 +63,8 @@ function bodyOf(blocks: unknown[], notes: string[]): EmailBlock[] {
       case "say":
       case "quote":
         flush();
-        if (x) out.push(block("quote", { text: b.t === "say" ? `${str(b.label) || "Say this"}: “${x}”` : `“${x}”${str(b.by) ? `\n${str(b.by)}` : ""}` }));
+        if (x && b.t === "say") out.push(block("say", { label: str(b.label) || "Say this", text: x }));
+        else if (x) out.push(block("quote", { text: `“${x}”${str(b.by) ? `\n${str(b.by)}` : ""}` }));
         break;
       case "btn": {
         flush();
@@ -105,22 +100,24 @@ function emailOf(e: Raw, settings: Raw, variant: { key: string; v: Raw } | null,
   if (variant) notes.push(`Version: ${str(variant.v.label) || variant.key}. Send it to that segment only.`);
   if (str(e.product)) notes.push(`Product: ${str(e.product)}.`);
 
-  const top: EmailBlock[] = [];
-  if (str(g.big)) top.push(block("heading", { eyebrow: str(g.eyebrow), headline: str(g.big) }));
+  // The headline graphic becomes a navy band of live text: it reads in every inbox, with pictures off too
+  const top: EmailBlock[] = [block("logo", {}), block("rule", {})];
   const line = str(g.line);
-  if (line.includes("|")) top.push(block("bullets", { lead: "", items: line.split("|").map((s) => s.trim()).filter(Boolean) }));
-  else if (line) top.push(block("text", { text: line }));
+  if (str(g.big)) {
+    top.push(block("intro", { eyebrow: str(g.eyebrow), headline: str(g.big), lead: line.split("|").map((s) => s.trim()).filter(Boolean).join(" · "), button: { label: "", url: "" } }));
+  }
 
   const body = bodyOf(list(variant?.v.blocks ?? e.blocks), notes);
-  const sig = signature(settings, str(e.signer));
+  const s = obj(str(e.signer) === "pres" ? settings.sigPres : settings.sigEric);
+  const sig = str(s.name) ? [block("signature", { name: str(s.name), title: str(s.title), contact: str(s.contact) })] : [];
   const footer = newBlock("footer");
   return {
     id: uid(),
     name: `Rep ${n}${variant ? ` (${str(variant.v.label) || variant.key})` : ""}${e.status === "outline" ? " (outline)" : ""}: ${str(e.subject)}`,
     subject,
     preview: str(e.preview),
-    template: TEMPLATES[0].id,
-    blocks: [...top, block("text", { text: "Hi {{FirstName}}," }), ...body, ...(sig ? [block("text", { text: sig })] : []), footer],
+    template: "rep",
+    blocks: [...top, block("text", { text: "Hi {{FirstName}}," }), ...body, ...sig, footer],
     note: notes.join("\n"),
     createdAt: at,
     updatedAt: at,

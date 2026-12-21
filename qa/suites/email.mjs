@@ -25,7 +25,7 @@ export default async function email(browser) {
   await page.getByRole("group", { name: "Work on" }).getByRole("button", { name: /^Email/ }).click();
   await wait(page);
   const layouts = await page.locator(".pb-email__templates .pb-gcard b").allInnerTexts();
-  check("The Email tab offers the five starting layouts", layouts.join("|") === "Article teaser|Product announcement|Newsletter|Event or webinar invite|Distributor promo", layouts.join(" | "));
+  check("The Email tab offers the six starting layouts", layouts.join("|") === "Article teaser|Product announcement|Newsletter|Event or webinar invite|Distributor promo|Rep note", layouts.join(" | "));
   await page.locator(".pb-email__start input").fill("June waterline email");
   await page.locator(".pb-gcard", { hasText: "Article teaser" }).click();
   await wait(page, 800);
@@ -193,14 +193,14 @@ export default async function email(browser) {
   // Each starting layout renders, and a second email
   await page.getByRole("group", { name: "Work on" }).getByRole("button", { name: /^Email/ }).click();
   await wait(page, 500);
-  for (const name of ["Product announcement", "Newsletter", "Event or webinar invite", "Distributor promo"]) {
+  for (const name of ["Product announcement", "Newsletter", "Event or webinar invite", "Distributor promo", "Rep note"]) {
     await page.getByRole("button", { name: "New email" }).click();
     await page.locator(".pb-gcard", { hasText: name }).click();
     await wait(page, 500);
   }
   const all = (await activeDoc(page)).emails;
   const bands = await frame(page).locator("[data-uid]").count();
-  check("Every starting layout makes an email, listed in the project", all.length === 5 && all.every((m) => m.blocks.at(-1).type === "footer") && bands > 5, all.map((m) => m.name).join(" | "));
+  check("Every starting layout makes an email, listed in the project", all.length === 6 && all.every((m) => m.blocks.at(-1).type === "footer") && bands > 5, all.map((m) => m.name).join(" | "));
 
   // Duplicate and delete an email, with undo
   await page.locator(".pb-email__list li").last().getByRole("button", { name: /Delete/ }).click();
@@ -209,7 +209,7 @@ export default async function email(browser) {
   await page.keyboard.press(`${mod}+z`);
   await wait(page);
   const restored = (await activeDoc(page)).emails.length;
-  check("Deleting an email can be undone", afterDelete === 4 && restored === 5, `${afterDelete} → ${restored}`);
+  check("Deleting an email can be undone", afterDelete === 5 && restored === 6, `${afterDelete} → ${restored}`);
 
   // Accessibility of the email screen (the email itself is in its own frame)
   await page.addScriptTag({ path: AXE });
@@ -227,7 +227,7 @@ export default async function email(browser) {
   await page.getByRole("group", { name: "What are you making?" }).getByRole("button", { name: "Email" }).click();
   const offered = await page.locator(".pb-dialog .pb-email__tcard b").allInnerTexts();
   const pictures = await page.locator(".pb-dialog .pb-email__tcard iframe").count();
-  check("New project on Home offers Email, with the five email templates and a picture of each", offered.length === 5 && pictures === 5, offered.join(" | "));
+  check("New project on Home offers Email, with the six email templates and a picture of each", offered.length === 6 && pictures === 6, offered.join(" | "));
   await page.locator(".pb-dialog label.pb-field", { hasText: "Email name" }).locator("input").fill("July distributor offer");
   await page.locator(".pb-dialog .pb-email__tcard", { hasText: "Distributor promo" }).click();
   await wait(page, 600);
