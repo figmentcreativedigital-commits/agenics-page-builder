@@ -160,7 +160,7 @@ export default async function email(browser) {
       !/data-uid|agx-eb|outline/.test(doc),
     html.name,
   );
-  check("The footer carries the logo, phone, agenics.com and the Palmer Lake address", /agenics_logo_2019_hor\.png/.test(doc) && /\(719\) 466-5592/.test(doc) && /agenics\.com/.test(doc) && /862 Highway 105, Palmer Lake, CO 80133/.test(doc));
+  check("The footer carries the logo, phone, agenics.com and the Palmer Lake address", /agenics_logo_2019_hor\.png/.test(doc) && /\(719\) 466-5592/.test(doc) && /agenics\.com/.test(doc) && /835 Highway 105, Palmer Lake, CO 80133/.test(doc));
   check("Every link in the file is a real address", [...doc.matchAll(/href="([^"]*)"/g)].every(([, h]) => /^(https:\/\/|mailto:|tel:)/.test(h)));
 
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
