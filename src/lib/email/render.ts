@@ -22,7 +22,7 @@ export const AGENICS = {
   tel: "tel:+17194665592",
   site: "agenics.com",
   siteUrl: "https://www.agenics.com/",
-  address: "862 Highway 105, Palmer Lake, CO 80133",
+  address: "835 Highway 105, Palmer Lake, CO 80133",
 };
 
 const HEAD = "font-family: Tahoma, Geneva, sans-serif;";

@@ -49,7 +49,7 @@ export function GlobalFooter() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/agenics-logo-reversed.svg" alt="Agenics Labs" />
           <p>The trusted provider of water testing and analytics for the healthcare industry.</p>
-          <p>862 Highway 105, Palmer Lake, CO 80133</p>
+          <p>835 Highway 105, Palmer Lake, CO 80133</p>
         </div>
         <div>
           <p className="agx-footer__h">Shop</p>
