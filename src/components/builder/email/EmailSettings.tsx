@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BLOCKS, ICONS, bgOf, type Field } from "@/lib/email/blocks";
 import { PREVIEW_MAX, SUBJECT_MAX, checkEmail, emptyEmailTracking, trackedList, type EmailIssue } from "@/lib/email/checks";
-import { tagsIn } from "@/lib/email/merge";
+import { mergeFor, tagsIn } from "@/lib/email/merge";
 import { useEmailUi } from "@/lib/email/ui";
 import { saveImage } from "@/lib/images";
 import { uid } from "@/lib/path";
@@ -415,12 +415,12 @@ function MergeSettings() {
   const updatePage = useBuilder((s) => s.updatePage);
   const tags = useMemo(() => tagsIn(page?.emails ?? []), [page?.emails]);
   if (!tags.length) return null;
-  const map = page?.mergeTags ?? {};
+  const map = mergeFor(page?.mergeTags);
   return (
     <section className="pb-email__section" aria-labelledby="em-title">
       <h3 id="em-title">Merge tags</h3>
       <p className="pb-hint">
-        Type each tag the way your email tool writes it. In Zoho, copy it from the Merge Tags menu. Downloads swap them in for every email in this project. Leave one empty and it goes out as written.
+        Type each tag the way your email tool writes it. In Zoho, copy it from the Personalize menu. First name and state are filled in for Agenics' Zoho account. Downloads swap them in for every email in this project. Leave one empty and it goes out as written.
       </p>
       {tags.map((tag) => (
         <label className="pb-field" key={tag}>
@@ -434,7 +434,8 @@ function MergeSettings() {
 
 function EmailDetails({ email }: { email: EmailDoc }) {
   const update = useBuilder((s) => s.updateEmail);
-  const merge = useBuilder((s) => activePage(s)?.mergeTags);
+  const stored = useBuilder((s) => activePage(s)?.mergeTags);
+  const merge = useMemo(() => mergeFor(stored), [stored]);
   const issues = useMemo(() => checkEmail(email, 0, merge), [email, merge]);
   return (
     <div className="pb-email__settings" aria-label="Email settings">
