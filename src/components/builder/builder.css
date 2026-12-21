@@ -3953,3 +3953,56 @@ a.pb-topbtn {
   color: #646b70;
   cursor: pointer;
 }
+
+/* Start from a brief */
+.pb-brief__offer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--pb-line, #d9dbdd);
+  border-left: 4px solid var(--ag-cyan, #00bbf2);
+  border-radius: 8px;
+  background: #f2f2f3;
+  color: #4a4a4c;
+}
+.pb-brief__offer .pb-btn {
+  flex: none;
+}
+.pb-brief__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 28px;
+}
+.pb-brief__grid fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.pb-brief__grid legend {
+  padding: 0;
+  margin-bottom: 4px;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ag-navy, #004278);
+}
+.pb-brief__go {
+  display: flex;
+  gap: 10px;
+}
+@media (max-width: 820px) {
+  .pb-brief__grid {
+    grid-template-columns: 1fr;
+  }
+  .pb-brief__offer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
