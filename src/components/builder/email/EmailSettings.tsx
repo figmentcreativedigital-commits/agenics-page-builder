@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BLOCKS, ICONS, bgOf, type Field } from "@/lib/email/blocks";
 import { PREVIEW_MAX, SUBJECT_MAX, checkEmail, emptyEmailTracking, trackedList, type EmailIssue } from "@/lib/email/checks";
+import { tagsIn } from "@/lib/email/merge";
 import { useEmailUi } from "@/lib/email/ui";
 import { saveImage } from "@/lib/images";
 import { uid } from "@/lib/path";
 import { AGENICS_PHOTOS, BRAND_GRAPHICS } from "@/lib/photos";
-import { useBuilder } from "@/lib/store";
+import { activePage, useBuilder } from "@/lib/store";
 import { loadRules, useRules } from "@/lib/tracking";
 import type { EmailBg, EmailBlock, EmailDoc, EmailImage, EmailLink, EmailTracking } from "@/lib/types";
 import { Icon } from "../ui";
@@ -408,9 +409,33 @@ export function ReviewList({ issues }: { issues: EmailIssue[] }) {
   );
 }
 
+/** The project's merge tags: what each {{Tag}} is sent as. One list for every email in the project. */
+function MergeSettings() {
+  const page = useBuilder((s) => activePage(s));
+  const updatePage = useBuilder((s) => s.updatePage);
+  const tags = useMemo(() => tagsIn(page?.emails ?? []), [page?.emails]);
+  if (!tags.length) return null;
+  const map = page?.mergeTags ?? {};
+  return (
+    <section className="pb-email__section" aria-labelledby="em-title">
+      <h3 id="em-title">Merge tags</h3>
+      <p className="pb-hint">
+        Type each tag the way your email tool writes it. In Zoho, copy it from the Merge Tags menu. Downloads swap them in for every email in this project. Leave one empty and it goes out as written.
+      </p>
+      {tags.map((tag) => (
+        <label className="pb-field" key={tag}>
+          <span className="pb-field__label">{`{{${tag}}}`} is sent as</span>
+          <input value={map[tag] ?? ""} spellCheck={false} autoComplete="off" onChange={(e) => updatePage({ mergeTags: { ...map, [tag]: e.target.value } })} />
+        </label>
+      ))}
+    </section>
+  );
+}
+
 function EmailDetails({ email }: { email: EmailDoc }) {
   const update = useBuilder((s) => s.updateEmail);
-  const issues = useMemo(() => checkEmail(email), [email]);
+  const merge = useBuilder((s) => activePage(s)?.mergeTags);
+  const issues = useMemo(() => checkEmail(email, 0, merge), [email, merge]);
   return (
     <div className="pb-email__settings" aria-label="Email settings">
       <div className="pb-email__sethead">
@@ -442,6 +467,7 @@ function EmailDetails({ email }: { email: EmailDoc }) {
         <small className="pb-hint">Inboxes show it next to the subject. It doesn&apos;t show in the email itself.</small>
       </label>
       <TrackingSettings email={email} />
+      <MergeSettings />
       <section className="pb-email__section" aria-labelledby="er-title">
         <h3 id="er-title">Review</h3>
         <ReviewList issues={issues} />

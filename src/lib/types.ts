@@ -102,6 +102,8 @@ export interface PageDoc {
   cloud?: { v: number; at: number };
   /** The project's emails (lib/email). No field = none yet. */
   emails?: EmailDoc[];
+  /** What each merge tag in this project's emails is sent as, e.g. DealerName → the email tool's own tag (lib/email/merge). */
+  mergeTags?: Record<string, string>;
 }
 
 /* ------------------------------------------------------------------ */
