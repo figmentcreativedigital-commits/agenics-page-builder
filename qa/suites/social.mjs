@@ -76,10 +76,38 @@ export default async function social(browser) {
   const names = Object.keys(zip.files).sort();
   const land = dims(Buffer.from(await zip.file(names.find((n) => n.includes("landscape"))).async("uint8array")));
   check(
-    "All sizes downloads a .zip with the three PNGs and the caption",
-    names.length === 4 && names.filter((n) => n.endsWith(".png")).length === 3 && (await zip.file("caption.txt").async("string")) === "A made-up caption for the post." && land.w === 1200 && land.h === 627,
+    "All sizes downloads a .zip with the three PNGs, the caption and a description of the graphic",
+    names.length === 5 && names.filter((n) => n.endsWith(".png")).length === 3 && /^Text on the graphic: For testers\. A shorter made-up line\. One line under it\.$/.test(await zip.file("alt-text.txt").async("string")) && (await zip.file("caption.txt").async("string")) === "A made-up caption for the post." && land.w === 1200 && land.h === 627,
     names.join(", "),
   );
+
+  // A photo: beside the words, or behind them under a navy wash
+  await field(page, "Photo").selectOption("beside");
+  await wait(page);
+  check("Choosing a place for a photo asks for the photo", /Pick a photo/.test(await review(page)));
+  await field(page, "Which photo").selectOption({ label: "Loading a sterilizer" });
+  await wait(page, 1200);
+  await size(page, "Landscape").click();
+  await wait(page, 500);
+  const rightSide = await pixel(page, 0.85, 0.5);
+  const leftSide = await pixel(page, 0.03, 0.5);
+  check("Beside the words, the photo fills the right of a wide graphic and the words keep their background", rightSide !== "255,255,255" && rightSide !== "0,66,120" && leftSide === "255,255,255", `right ${rightSide}, left ${leftSide}`);
+  await size(page, "Square").click();
+  await wait(page, 500);
+  const topBand = await pixel(page, 0.5, 0.2);
+  check("On a square graphic the photo sits across the top", topBand !== "255,255,255" && (await pixel(page, 0.03, 0.7)) === "255,255,255", `top ${topBand}`);
+  doc = await activeDoc(page);
+  check("A library photo brings its description", doc.graphics[0].photo?.alt === "Gloved hand loading instrument trays into a sterilizer" && !/Describe the photo/.test(await review(page)));
+  await field(page, "Photo").selectOption("behind");
+  await wait(page, 600);
+  const washed = await pixel(page, 0.97, 0.5).then((p) => p.split(",").map(Number));
+  check("Behind the words, the photo is under a navy wash dark enough for white words", washed[2] > washed[0] && washed[0] < 90 && washed[1] < 120, washed.join(","));
+  check("Every size still fits with a photo", /Every size fits|^$/.test((await review(page)).replace(/[\s\S]*Review\s*/, "")) || !/don't fit/.test(await review(page)));
+  const [withPhoto] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /All sizes/ }).click()]);
+  const zip2 = await JSZip.loadAsync(readFileSync(await withPhoto.path()));
+  check("With a photo, the description starts with what the photo shows", /^Gloved hand loading instrument trays into a sterilizer\. Text on the graphic:/.test(await zip2.file("alt-text.txt").async("string")));
+  await field(page, "Photo").selectOption("");
+  await wait(page);
 
   // Steps layout, a new graphic, and the list
   await page.locator(".pb-email__pick", { hasText: "Rep 02" }).click();

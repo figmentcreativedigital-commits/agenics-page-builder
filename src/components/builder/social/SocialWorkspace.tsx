@@ -4,7 +4,9 @@ import JSZip from "jszip";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useEmailUi } from "@/lib/email/ui";
 import { download } from "@/lib/exporters";
+import { saveImage, useImageUrl } from "@/lib/images";
 import { uid } from "@/lib/path";
+import { AGENICS_PHOTOS } from "@/lib/photos";
 import { LAYOUTS, SIZES, THEMES, checkGraphic, drawGraphic, graphicFile, sizeOf, type Logos, type SizeId } from "@/lib/social/draw";
 import { activePage, useBuilder } from "@/lib/store";
 import type { GraphicDoc } from "@/lib/types";
@@ -46,12 +48,30 @@ export function SocialWorkspace() {
   const graphics = useMemo(() => page?.graphics ?? [], [page?.graphics]);
   const g = graphics.find((x) => x.id === graphicId) ?? graphics[0];
   const [size, setSize] = useState<SizeId>("square");
-  const [logos, setLogos] = useState<Logos>({});
+  const [brand, setBrand] = useState<Logos>({});
   const canvas = useRef<HTMLCanvasElement>(null);
 
+  const [photoImg, setPhotoImg] = useState<{ key: string; img?: HTMLImageElement }>({ key: "" });
+  const upload = useImageUrl(g?.photo?.id && !g.photo.src ? g.photo.id : null);
+  const photoSrc = g?.photoPlace ? g.photo?.src || upload || "" : "";
+
   useEffect(() => {
-    void loadLogos().then(setLogos);
+    let on = true;
+    void loadLogos().then((l) => on && setBrand(l));
+    return () => {
+      on = false;
+    };
   }, []);
+  // The photo, loaded once per address
+  useEffect(() => {
+    if (!photoSrc) return;
+    let on = true;
+    void load(photoSrc).then((img) => on && setPhotoImg({ key: photoSrc, img }));
+    return () => {
+      on = false;
+    };
+  }, [photoSrc]);
+  const logos = useMemo<Logos>(() => ({ ...brand, photo: photoSrc && photoImg.key === photoSrc ? photoImg.img : undefined }), [brand, photoSrc, photoImg]);
 
   // Does every size hold the words? Measured on spare canvases, so Review covers every file
   const fits = useMemo(() => {
@@ -108,6 +128,8 @@ export function SocialWorkspace() {
     const zip = new JSZip();
     for (const z of SIZES) zip.file(graphicFile(g, z.id), await pngOf(g, z.id, logos));
     if (g.caption.trim()) zip.file("caption.txt", g.caption.trim());
+    const alt = [g.photoPlace && g.photo?.alt.trim() ? `${g.photo.alt.trim()}.` : "", `Text on the graphic: ${[g.eyebrow, g.big, g.line.replace(/\s*\|\s*/g, ", ")].map((t) => t.trim()).filter(Boolean).join(". ")}`].filter(Boolean).join(" ");
+    zip.file("alt-text.txt", alt);
     download(await zip.generateAsync({ type: "blob" }), graphicFile(g, "square").replace(/-square\.png$/, ".zip"));
   };
   const run = (fn: () => Promise<void>) => () => fn().catch(() => showToast("That didn't work. Try again."));
@@ -161,7 +183,7 @@ export function SocialWorkspace() {
           </button>
         </div>
         <div className="pb-email__canvas pb-social__canvas">
-          <canvas ref={canvas} className="pb-social__art" role="img" aria-label={`${g.name}: ${[g.eyebrow, g.big, g.line].filter(Boolean).join(". ")}`} style={{ aspectRatio: `${s.w} / ${s.h}`, maxWidth: s.w >= s.h ? 720 : 520 }} />
+          <canvas ref={canvas} className="pb-social__art" role="img" aria-label={`${g.name}: ${[g.eyebrow, g.big, g.line, g.photoPlace && g.photo?.alt ? `Photo: ${g.photo.alt}` : ""].filter(Boolean).join(". ")}`} style={{ aspectRatio: `${s.w} / ${s.h}`, maxWidth: s.w >= s.h ? 720 : 520 }} />
           <p className="pb-hint pb-social__size">
             {s.use} · {s.w} × {s.h} pixels
           </p>
@@ -198,6 +220,61 @@ export function SocialWorkspace() {
               ))}
             </select>
           </label>
+          <label className="pb-field">
+            <span className="pb-field__label">Photo</span>
+            <select value={g.photoPlace ?? ""} onChange={(e) => patch({ photoPlace: (e.target.value || undefined) as GraphicDoc["photoPlace"] }, "place")}>
+              <option value="">No photo</option>
+              <option value="beside">Beside the words</option>
+              <option value="behind">Behind the words, under a navy wash</option>
+            </select>
+          </label>
+          {g.photoPlace ? (
+            <>
+              <label className="pb-field">
+                <span className="pb-field__label">Which photo</span>
+                <select
+                  value={g.photo?.src ?? (g.photo?.id ? "upload" : "")}
+                  onChange={(e) => {
+                    const p = AGENICS_PHOTOS.find((x) => x.src === e.target.value);
+                    if (p) patch({ photo: { src: p.src, alt: p.alt, name: p.name } }, "photo");
+                  }}
+                >
+                  <option value="" disabled>
+                    Choose from the Agenics library
+                  </option>
+                  {g.photo?.id && !g.photo.src ? <option value="upload">{g.photo.name || "Your upload"}</option> : null}
+                  {AGENICS_PHOTOS.map((p) => (
+                    <option key={p.src} value={p.src}>
+                      {p.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="pb-field">
+                <span className="pb-field__label">Or upload one</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!file) return;
+                    try {
+                      const saved = await saveImage(file, file.name);
+                      patch({ photo: { id: saved.id, alt: "", name: file.name } }, "photo");
+                    } catch {
+                      showToast("That picture couldn't be added. Try a JPEG or PNG.");
+                    }
+                  }}
+                />
+              </label>
+              <label className="pb-field">
+                <span className="pb-field__label">What the photo shows</span>
+                <input value={g.photo?.alt ?? ""} disabled={!g.photo} onChange={(e) => g.photo && patch({ photo: { ...g.photo, alt: e.target.value } }, "alt")} />
+                <small className="pb-hint">Paste it as the picture&apos;s description when you post. It goes in the .zip too.</small>
+              </label>
+            </>
+          ) : null}
           <label className="pb-field">
             <span className="pb-field__label">Label</span>
             <input value={g.eyebrow} onChange={(e) => patch({ eyebrow: e.target.value }, "eyebrow")} />
