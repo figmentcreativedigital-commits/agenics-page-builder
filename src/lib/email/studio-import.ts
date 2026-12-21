@@ -1,6 +1,6 @@
 import { uid } from "../path";
 import { pageFromRecipe } from "../recipes";
-import type { EmailBlock, EmailDoc, PageDoc, SheetDoc, SheetSection, TaskItem } from "../types";
+import type { EmailBlock, EmailDoc, GraphicDoc, PageDoc, SheetDoc, SheetSection, TaskItem } from "../types";
 import { newBlock } from "./blocks";
 import { REP_REASON } from "./templates";
 
@@ -129,6 +129,28 @@ export interface StudioImport {
   emails: number;
   sheets: number;
   tasks: number;
+  graphics: number;
+}
+
+const LAYOUT: Record<string, GraphicDoc["layout"]> = { headline: "headline", stat: "stat", quote: "quote", steps: "steps", product: "headline" };
+
+/** An email's headline graphic as a social graphic, with the email's subject as a starting caption. */
+function graphicOf(raw: unknown, at: number): GraphicDoc | null {
+  const e = obj(raw);
+  const g = obj(e.graphic);
+  if (!str(g.big)) return null;
+  return {
+    id: uid(),
+    name: `Rep ${String(e.n ?? "").padStart(2, "0")}: ${str(e.subject)}`,
+    layout: LAYOUT[str(g.layout)] ?? "headline",
+    theme: "navy",
+    eyebrow: str(g.eyebrow),
+    big: str(g.big),
+    line: str(g.line),
+    caption: "",
+    createdAt: at,
+    updatedAt: at,
+  };
 }
 
 const SHEET_TYPES = new Set<string>(["hero", "stats", "steps", "text", "list", "table", "quote", "say", "zones", "cards", "sources", "note"]);
@@ -175,6 +197,10 @@ export function projectFromStudio(parsed: unknown): StudioImport {
   if (emails.length > 40) throw new Error(`That file has ${emails.length} emails, counting state versions. A project holds 40.`);
   const sheets = list(p.docs).slice(0, 40).map((d, i) => sheetOf(d, now + i));
   const tasks = list(p.tracker).slice(0, 200).map(taskOf);
-  const page: PageDoc = { ...pageFromRecipe("blank", "Dealer rep emails"), modules: [], emails, ...(sheets.length ? { sheets } : {}), ...(tasks.length ? { tasks } : {}) };
-  return { page, emails: emails.length, sheets: sheets.length, tasks: tasks.length };
+  const graphics = list(p.emails)
+    .map((e, i) => graphicOf(e, now + i))
+    .filter((g): g is GraphicDoc => !!g)
+    .slice(0, 80);
+  const page: PageDoc = { ...pageFromRecipe("blank", "Dealer rep emails"), modules: [], emails, ...(sheets.length ? { sheets } : {}), ...(graphics.length ? { graphics } : {}), ...(tasks.length ? { tasks } : {}) };
+  return { page, emails: emails.length, sheets: sheets.length, tasks: tasks.length, graphics: graphics.length };
 }

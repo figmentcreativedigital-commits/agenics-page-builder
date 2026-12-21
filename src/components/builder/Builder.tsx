@@ -20,6 +20,7 @@ import { Home } from "./Home";
 import { EmailWorkspace } from "./email/EmailWorkspace";
 import { SheetWorkspace } from "./onepager/SheetWorkspace";
 import { Tracker } from "./onepager/Tracker";
+import { SocialWorkspace } from "./social/SocialWorkspace";
 import { useEmailUi } from "@/lib/email/ui";
 import { ShareDialog } from "./ShareDialog";
 import { Tour } from "./Tour";
@@ -290,6 +291,18 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome }: { onReview: 
               }}
             >
               <Icon name="copy" size={15} /> One-pagers{page.sheets?.length ? ` (${page.sheets.length})` : ""}
+            </button>
+          ) : null}
+          {page.graphics?.length || workspace === "social" || emailCount || page.sheets?.length ? (
+            <button
+              type="button"
+              aria-pressed={workspace === "social"}
+              onClick={() => {
+                setPreview(false);
+                setUi({ workspace: "social", selected: null });
+              }}
+            >
+              <Icon name="image" size={15} /> Social{page.graphics?.length ? ` (${page.graphics.length})` : ""}
             </button>
           ) : null}
           {page.tasks?.length || workspace === "tracker" ? (
@@ -650,6 +663,8 @@ export function Builder() {
         <EmailWorkspace />
       ) : workspace === "sheets" ? (
         <SheetWorkspace />
+      ) : workspace === "social" ? (
+        <SocialWorkspace />
       ) : workspace === "tracker" ? (
         <Tracker />
       ) : (

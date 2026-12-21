@@ -29,17 +29,18 @@ export function productLineOf(p: PageDoc): ProductLine | undefined {
 }
 
 /** The kinds of work a project can hold. More arrive with each phase. */
-export type Kind = "page" | "email" | "onepager";
+export type Kind = "page" | "email" | "onepager" | "social";
 export const KINDS: { id: Kind; label: string; plural: string }[] = [
   { id: "page", label: "Web page", plural: "Web pages" },
   { id: "email", label: "Email", plural: "Emails" },
   { id: "onepager", label: "One-pager", plural: "One-pagers" },
+  { id: "social", label: "Social graphic", plural: "Social graphics" },
 ];
 
 const isExample = (p: PageDoc) => p.name.startsWith("Example —") || p.name.startsWith("Example:");
 
 /** Made from a template and never changed. */
-export const notStarted = (p: PageDoc) => p.updatedAt === p.createdAt && !isExample(p) && !p.emails?.length && !p.sheets?.length;
+export const notStarted = (p: PageDoc) => p.updatedAt === p.createdAt && !isExample(p) && !p.emails?.length && !p.sheets?.length && !p.graphics?.length;
 
 /** What the project holds, from its data. */
 export function contentsOf(p: PageDoc): Kind[] {
@@ -47,6 +48,7 @@ export function contentsOf(p: PageDoc): Kind[] {
   if (p.modules.length && !notStarted(p)) out.push("page");
   if (p.emails?.length) out.push("email");
   if (p.sheets?.length) out.push("onepager");
+  if (p.graphics?.length) out.push("social");
   return out;
 }
 

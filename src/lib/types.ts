@@ -106,6 +106,8 @@ export interface PageDoc {
   mergeTags?: Record<string, string>;
   /** One-pagers: printable US Letter sheets (lib/onepager). */
   sheets?: SheetDoc[];
+  /** Social graphics: one design, drawn at every size (lib/social). */
+  graphics?: GraphicDoc[];
   /** The project's tracker: what still has to be made, by whom (lib/onepager/tasks). */
   tasks?: TaskItem[];
 }
@@ -129,6 +131,23 @@ export interface SheetDoc {
   /** Who it is for, e.g. "Customer-facing leave-behind". Only the team sees it. */
   audience: string;
   sections: SheetSection[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface GraphicDoc {
+  id: string;
+  name: string;
+  layout: "headline" | "stat" | "quote" | "steps";
+  theme: "navy" | "white" | "light";
+  /** The small label above the main words. */
+  eyebrow: string;
+  /** The main words, or the number on a Big number graphic. */
+  big: string;
+  /** The line under them. On a Steps graphic: the steps, with | between them. */
+  line: string;
+  /** The post's text. Not drawn on the graphic. */
+  caption: string;
   createdAt: number;
   updatedAt: number;
 }
