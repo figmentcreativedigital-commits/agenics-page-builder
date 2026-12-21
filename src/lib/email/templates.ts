@@ -16,6 +16,9 @@ const B = (type: EmailBlockType, data: Record<string, unknown> = {}, bg?: EmailB
   return { ...b, data: { ...b.data, ...data } };
 };
 
+/** Why a dealer rep gets these emails. The true reason, in one line. */
+export const REP_REASON = "You're receiving this because you sell Agenics Labs water tests through {{DealerName}}.";
+
 const btn = (label: string, url = "https://www.agenics.com/") => ({ label, url });
 
 export interface Template {
@@ -127,7 +130,8 @@ export const TEMPLATES: Template[] = [
       ["say", { label: "Say this", text: "[One sentence they can say to a customer, word for word.]" }, "white"],
       ["button", { button: btn("[Get the resource]") }, "white"],
       ["signature", { name: "[Name]", title: "[Title, Agenics Labs]", contact: "[Phone · email]" }, "white"],
-      ["footer"],
+      // Reps are on the list because they sell the tests, not because they subscribed
+      ["footer", { reason: REP_REASON }],
     ],
   },
 ];
