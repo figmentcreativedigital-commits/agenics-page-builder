@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PageRenderer } from "@/components/page/PageRenderer";
 import { useCloud } from "@/lib/cloud";
 import { isStudioFile, projectFromStudio } from "@/lib/email/studio-import";
+import type { Workspace } from "@/lib/email/ui";
 import { importPageJson } from "@/lib/exporters";
 import { HOME_DEFAULT, KINDS, PRODUCT_LINES, contentsOf, homeList, notStarted, productLineLabel, productLineOf, type HomeFilter } from "@/lib/projects";
 import { useBuilder } from "@/lib/store";
@@ -121,7 +122,39 @@ function CardMenu({ page, onClose }: { page: PageDoc; onClose: () => void }) {
   );
 }
 
-function Card({ page, onOpen }: { page: PageDoc; onOpen: (id: string) => void }) {
+/** Where in a project to land: a workspace, and the email, one-pager or graphic to show there. */
+export interface OpenAt {
+  workspace?: Workspace;
+  emailId?: string;
+  sheetId?: string;
+  graphicId?: string;
+}
+type Open = (id: string, at?: OpenAt) => void;
+
+/** One email, one-pager or graphic, wherever it lives. */
+interface Item {
+  key: string;
+  title: string;
+  sub: string;
+  page: PageDoc;
+  at: OpenAt;
+}
+
+/** Every email, one-pager or graphic in these projects, so the work itself shows on Home and not only the project that holds it. */
+function itemsOf(pages: PageDoc[], kind: HomeFilter["kind"], query: string): Item[] {
+  const out: Item[] = [];
+  for (const page of pages) {
+    if (kind === "email") for (const e of page.emails ?? []) out.push({ key: e.id, title: e.name || "Untitled email", sub: e.subject, page, at: { workspace: "email", emailId: e.id }});
+    if (kind === "onepager") for (const s of page.sheets ?? []) out.push({ key: s.id, title: s.name || "Untitled one-pager", sub: s.audience, page, at: { workspace: "sheets", sheetId: s.id }});
+    if (kind === "social") for (const g of page.graphics ?? []) out.push({ key: g.id, title: g.name || "Untitled graphic", sub: g.big, page, at: { workspace: "social", graphicId: g.id }});
+  }
+  const q = query.trim().toLowerCase();
+  // Kept in each project's own order (a sequence stays a sequence); projects go newest or oldest first
+  const order = new Map(pages.map((p, i) => [p.id, i]));
+  return out.filter((i) => !q || `${i.title} ${i.sub} ${i.page.name}`.toLowerCase().includes(q)).sort((a, b) => (order.get(a.page.id) ?? 0) - (order.get(b.page.id) ?? 0));
+}
+
+function Card({ page, onOpen }: { page: PageDoc; onOpen: Open }) {
   const [menu, setMenu] = useState(false);
   const line = productLineOf(page);
   const kinds = contentsOf(page);
@@ -142,8 +175,13 @@ function Card({ page, onOpen }: { page: PageDoc; onOpen: (id: string) => void })
         </small>
         <span className="pb-home__chips">
           {line ? <span className="pb-chip pb-chip--line">{productLineLabel(line)}</span> : null}
-          {kinds.map((k) => (
-            <span key={k} className="pb-chip">
+          {kinds.map((k) =>
+            k === "page" ? (
+              <span key={k} className="pb-chip">
+                {KINDS.find((x) => x.id === k)?.label}
+              </span>
+            ) : (
+            <button key={k} type="button" className="pb-chip pb-chip--go" title="Open these" onClick={() => onOpen(page.id, { workspace: k === "email" ? "email" : k === "onepager" ? "sheets" : "social" })}>
               {k === "email"
                 ? `${page.emails?.length} ${page.emails?.length === 1 ? "email" : "emails"}`
                 : k === "onepager"
@@ -151,8 +189,14 @@ function Card({ page, onOpen }: { page: PageDoc; onOpen: (id: string) => void })
                   : k === "social"
                     ? `${page.graphics?.length} ${page.graphics?.length === 1 ? "graphic" : "graphics"}`
                   : KINDS.find((x) => x.id === k)?.label}
-            </span>
-          ))}
+            </button>
+            ),
+          )}
+          {page.tasks?.length ? (
+            <button type="button" className="pb-chip pb-chip--go" title="Open the tracker" onClick={() => onOpen(page.id, { workspace: "tracker" })}>
+              {page.tasks.length} to track
+            </button>
+          ) : null}
           {notStarted(page) ? <span className="pb-chip pb-chip--muted">Not started</span> : null}
           {tracked ? <span className="pb-chip">{tracked === 1 ? "1 tracked link" : `${tracked} tracked links`}</span> : null}
           {page.share ? <span className="pb-chip">Shared</span> : null}
@@ -173,7 +217,7 @@ function Card({ page, onOpen }: { page: PageDoc; onOpen: (id: string) => void })
  * remembers zoom and panels, Home never remembers a filter (a remembered filter makes work
  * look missing).
  */
-export function Home({ onOpen, onNew }: { onOpen: (id: string) => void; onNew: () => void }) {
+export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
   const pages = useBuilder((s) => s.pages);
   const addPage = useBuilder((s) => s.addPage);
   const showToast = useBuilder((s) => s.showToast);
@@ -181,6 +225,10 @@ export function Home({ onOpen, onNew }: { onOpen: (id: string) => void; onNew: (
   const [f, setF] = useState<HomeFilter>(HOME_DEFAULT);
   const file = useRef<HTMLInputElement>(null);
   const list = useMemo(() => homeList(pages, f), [pages, f]);
+  // Emails, One-pagers and Social graphics show the pieces themselves, from every project
+  const byItem = f.kind === "email" || f.kind === "onepager" || f.kind === "social";
+  const items = useMemo(() => (byItem ? itemsOf(homeList(pages, { ...f, query: "" }), f.kind, f.query) : []), [pages, f, byItem]);
+  const itemWord = KINDS.find((k) => k.id === f.kind)?.plural.toLowerCase() ?? "items";
   const lines = PRODUCT_LINES.filter((l) => pages.some((p) => productLineOf(p) === l.id));
   const filtered = f.kind !== "all" || f.line !== "all" || f.query.trim() !== "";
 
@@ -217,6 +265,14 @@ export function Home({ onOpen, onNew }: { onOpen: (id: string) => void; onNew: (
               const parsed = await picked.text().then(JSON.parse).catch(() => null);
               if (isStudioFile(parsed)) {
                 const got = projectFromStudio(parsed);
+                // The same file opened twice would make a second copy of everything, so open the one that is here
+                const names = new Set(got.page.emails?.map((e) => e.name));
+                const have = pages.find((p) => p.name === got.page.name && (p.emails?.length ?? 0) > 0 && (p.emails ?? []).filter((e) => names.has(e.name)).length >= names.size / 2);
+                if (have) {
+                  onOpen(have.id, { workspace: "email" });
+                  showToast(`“${have.name}” is already here, so it was opened and nothing was added. To bring the file in fresh, delete or rename that project first.`);
+                  return;
+                }
                 onOpen(addPage(got.page));
                 const more = [got.sheets ? `${got.sheets} one-pagers` : "", got.graphics ? `${got.graphics} social graphics` : "", got.tasks ? `${got.tasks} tracker items` : ""].filter(Boolean);
                 showToast(`Brought in ${[`${got.emails} emails`, ...more].join(", ").replace(/, ([^,]*)$/, " and $1")} from the Content Studio.`);
@@ -272,7 +328,24 @@ export function Home({ onOpen, onNew }: { onOpen: (id: string) => void; onNew: (
             </select>
           </label>
         </div>
-        {list.length ? (
+        {byItem && items.length ? (
+          <>
+            <p className="pb-home__count" role="status">
+              {items.length} {items.length === 1 ? itemWord.replace(/s$/, "") : itemWord} in {new Set(items.map((i) => i.page.id)).size === 1 ? "1 project" : `${new Set(items.map((i) => i.page.id)).size} projects`}
+            </p>
+            <ul className="pb-home__items" aria-label={KINDS.find((k) => k.id === f.kind)?.plural}>
+              {items.map((i) => (
+                <li key={i.key}>
+                  <button type="button" onClick={() => onOpen(i.page.id, i.at)}>
+                    <b>{i.title}</b>
+                    {i.sub && !i.title.toLowerCase().includes(i.sub.toLowerCase()) ? <span>{i.sub}</span> : null}
+                    <small>In {i.page.name || "Untitled"}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : !byItem && list.length ? (
           <ul className="pb-home__grid" aria-label="Projects">
             {list.map((p) => (
               <Card key={p.id} page={p} onOpen={onOpen} />

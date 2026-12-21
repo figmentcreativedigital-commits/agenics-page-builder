@@ -185,9 +185,9 @@ export default async function email(browser) {
   await wait(page);
   const chip = await page.locator(".pb-home__card", { hasText: (await activeDoc(page)).name }).locator(".pb-chip", { hasText: "email" }).innerText().catch(() => "");
   await page.getByRole("group", { name: "Show" }).getByRole("button", { name: "Emails" }).click();
-  const onlyEmail = await page.locator(".pb-home__name").allInnerTexts();
-  check("Home counts the project's emails, and the Emails filter finds it", chip === "1 email" && onlyEmail.length === 1, `${chip}; ${onlyEmail.join(" | ")}`);
-  await page.locator(".pb-home__name").first().click();
+  const onlyEmail = await page.locator(".pb-home__items b").allInnerTexts();
+  check("Home counts the project's emails, and the Emails filter lists the email itself", chip === "1 email" && onlyEmail.length === 1, `${chip}; ${onlyEmail.join(" | ")}`);
+  await page.locator(".pb-home__items button").first().click();
   await wait(page, 500);
 
   // Each starting layout renders, and a second email
