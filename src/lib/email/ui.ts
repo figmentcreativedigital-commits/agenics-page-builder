@@ -4,11 +4,12 @@ import { create } from "zustand";
   Where the editor is looking: the page or one of the project's emails, which block is
   selected, and Desktop or Phone. Not saved: a reload opens the page, as before emails.
 */
-export type Workspace = "page" | "email";
+export type Workspace = "page" | "email" | "sheets" | "tracker";
 
 interface EmailUi {
   workspace: Workspace;
   emailId: string | null;
+  sheetId: string | null;
   selected: string | null;
   view: "desktop" | "phone";
   set: (patch: Partial<Omit<EmailUi, "set">>) => void;
@@ -17,6 +18,7 @@ interface EmailUi {
 export const useEmailUi = create<EmailUi>((set) => ({
   workspace: "page",
   emailId: null,
+  sheetId: null,
   selected: null,
   view: "desktop",
   set: (patch) => set(patch),

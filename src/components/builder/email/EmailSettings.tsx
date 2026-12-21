@@ -420,7 +420,7 @@ function MergeSettings() {
     <section className="pb-email__section" aria-labelledby="em-title">
       <h3 id="em-title">Merge tags</h3>
       <p className="pb-hint">
-        Type each tag the way your email tool writes it. In Zoho, copy it from the Personalize menu. First name and state are filled in for Agenics' Zoho account. Downloads swap them in for every email in this project. Leave one empty and it goes out as written.
+        Type each tag the way your email tool writes it. In Zoho, copy it from the Personalize menu. First name and state are filled in for Agenics&apos; Zoho account. Downloads swap them in for every email in this project. Leave one empty and it goes out as written.
       </p>
       {tags.map((tag) => (
         <label className="pb-field" key={tag}>
