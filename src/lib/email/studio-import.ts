@@ -79,10 +79,9 @@ function bodyOf(blocks: unknown[], notes: string[]): EmailBlock[] {
         break;
       }
       case "order": {
-        flush();
         const item = b.item ? " (item #{{DealerItemNumber}})" : "";
-        out.push(block("text", { text: `${x} ${str(b.link) || "{{DealerName}}"}${item}.` }));
-        out.push(block("button", { button: { label: "Order here", url: "{{DealerProductLink}}" }, second: { label: "", url: "" } }));
+        // The dealer's name is the link, as in the Content Studio
+        paras.push(`${x} [${str(b.link) || "Order here"}]({{DealerProductLink}})${item}`);
         break;
       }
       case "note":

@@ -52,9 +52,17 @@ export const esc = (s: unknown) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-/** Text as typed: line breaks kept, and **words** between two pairs of stars set bold. */
+/** Where a link in body text goes. Set per block while an email renders, so tracked links get their tags. */
+let hrefNow: (url: string) => string = (url) => url;
+const unesc = (s: string) => s.replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&");
+/**
+ * Text as typed: line breaks kept, **words** between two pairs of stars set bold, and
+ * [words](address) made a link. The link takes the color of the text around it and is
+ * underlined, so it reads on white, gray and navy alike.
+ */
 const txt = (s: unknown) =>
   esc(String(s ?? "").trim())
+    .replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (_, label: string, url: string) => `<a href="${esc(hrefNow(unesc(url)))}" target="_blank" style="color: inherit; text-decoration: underline; font-weight: bold;">${label}</a>`)
     .replace(/\*\*(\S(?:[^*\n]*\S)?)\*\*/g, "<strong>$1</strong>")
     .replace(/\r?\n/g, "<br>");
 const has = (s: unknown) => typeof s === "string" && s.trim() !== "";
@@ -240,6 +248,7 @@ function rows(email: EmailDoc, ctx: Ctx): string {
   const bs = email.blocks;
   return bs
     .map((b, i) => {
+      hrefNow = (url) => ctx.href(url, b, "primary");
       const bg = bgOf(b);
       const attrs = ctx.editor ? ` data-uid="${b.uid}" class="agx-eb${ctx.selected === b.uid ? " is-sel" : ""}"` : "";
       if (bg === "photo") {

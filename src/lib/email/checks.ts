@@ -1,4 +1,5 @@
 import { finalUrlFor, saveProblems, EMPTY_INPUT, type LinkInput, type Taxonomy } from "../utm-rules";
+import { type MergeTags, unmapped } from "./merge";
 import type { EmailBlock, EmailDoc, EmailImage, EmailLink, EmailTracking } from "../types";
 import { BLOCKS } from "./blocks";
 
@@ -19,7 +20,9 @@ export const PREVIEW_MAX = 110;
 /** Gmail cuts off an email's HTML past about 102 KB and shows "View entire message". */
 export const GMAIL_CLIP = 102_000;
 
-const PLACEHOLDER = /\[[^\]]*\]/;
+// Words in [brackets] are a placeholder, unless an address follows: [words](address) is a link
+const PLACEHOLDER = /\[[^\]]*\](?!\()/;
+const INLINE = /\[([^\]\n]+)\]\(([^)\s]*)\)/g;
 // A merge tag alone is a link too: the email platform swaps in the address when it sends
 const LINKABLE = /^(https:\/\/|http:\/\/|mailto:|tel:|\{\{[A-Za-z]+\}\}$)/i;
 
@@ -51,8 +54,15 @@ export function links(b: EmailBlock): { link: EmailLink; optional: boolean; what
   return out;
 }
 
-export function checkEmail(email: EmailDoc, htmlSize = 0): EmailIssue[] {
+export function checkEmail(email: EmailDoc, htmlSize = 0, merge?: MergeTags): EmailIssue[] {
   const out: EmailIssue[] = [];
+  const loose = unmapped(email, merge);
+  if (loose.length) {
+    out.push({
+      level: "warn",
+      message: `${loose.map((t) => `{{${t}}}`).join(", ")} ${loose.length === 1 ? "goes" : "go"} out as written. Under Merge tags, type what your email tool calls ${loose.length === 1 ? "it" : "them"}.`,
+    });
+  }
   if (!email.subject.trim()) out.push({ level: "error", message: "Add a subject line." });
   else if (email.subject.length > SUBJECT_MAX) out.push({ level: "warn", message: `The subject is ${email.subject.length} characters. Phones show about ${SUBJECT_MAX}.` });
   if (!email.preview.trim()) out.push({ level: "warn", message: "Add preview text. Inboxes show it next to the subject." });
@@ -62,6 +72,11 @@ export function checkEmail(email: EmailDoc, htmlSize = 0): EmailIssue[] {
   for (const b of email.blocks) {
     const name = BLOCKS[b.type].name;
     if (texts(b.data).some((t) => PLACEHOLDER.test(t))) out.push({ level: "error", uid: b.uid, message: `${name}: replace the words in [brackets].` });
+    for (const t of texts(b.data)) {
+      for (const m of t.matchAll(INLINE)) {
+        if (!LINKABLE.test(m[2])) out.push({ level: "error", uid: b.uid, message: `${name}: the link on “${m[1]}” must start with https://, mailto: or tel:.` });
+      }
+    }
     for (const { img, required } of images(b)) {
       const has = !!(img?.src?.trim() || img?.id);
       if (!has) {

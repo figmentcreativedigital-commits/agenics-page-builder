@@ -34,7 +34,7 @@ function NewEmail({ onDone, onCancel }: { onDone: (e: EmailDoc) => void; onCance
   );
 }
 
-function DownloadMenu({ email }: { email: EmailDoc }) {
+function DownloadMenu({ email, merge }: { email: EmailDoc; merge?: Record<string, string> }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const showToast = useBuilder((s) => s.showToast);
@@ -65,15 +65,15 @@ function DownloadMenu({ email }: { email: EmailDoc }) {
       </button>
       {open ? (
         <div className="pb-menu__list" role="menu">
-          <button type="button" role="menuitem" onClick={run(() => copyEmailHtml(email), "Email HTML copied. Paste it into your email tool's HTML or code block.")}>
+          <button type="button" role="menuitem" onClick={run(() => copyEmailHtml(email, merge), "Email HTML copied. Paste it into your email tool's HTML or code block.")}>
             Copy HTML for pasting
             <small>For an email tool&apos;s HTML or code block</small>
           </button>
-          <button type="button" role="menuitem" onClick={run(() => downloadEmailHtml(email))}>
+          <button type="button" role="menuitem" onClick={run(() => downloadEmailHtml(email, merge))}>
             Email file (.html)
             <small>The whole email, to import or send to someone</small>
           </button>
-          <button type="button" role="menuitem" onClick={run(() => downloadEmailZip(email))}>
+          <button type="button" role="menuitem" onClick={run(() => downloadEmailZip(email, merge))}>
             Email with pictures (.zip)
             <small>The email, uploaded pictures and a note with the subject and links</small>
           </button>
@@ -110,6 +110,7 @@ function addBlock(email: EmailDoc, type: EmailBlockType) {
  */
 export function EmailWorkspace() {
   const page = useBuilder((s) => activePage(s));
+  const merge = page?.mergeTags;
   const addEmail = useBuilder((s) => s.addEmail);
   const removeEmail = useBuilder((s) => s.removeEmail);
   const duplicateEmail = useBuilder((s) => s.duplicateEmail);
@@ -117,7 +118,7 @@ export function EmailWorkspace() {
   const [creating, setCreating] = useState(false);
   const emails = useMemo(() => page?.emails ?? [], [page?.emails]);
   const email = emails.find((e) => e.id === emailId) ?? emails[0] ?? null;
-  const issues = useMemo(() => (email ? checkEmail(email, emailHtml(email).doc.length) : []), [email]);
+  const issues = useMemo(() => (email ? checkEmail(email, emailHtml(email, merge).doc.length, merge) : []), [email, merge]);
   const errors = issues.filter((i) => i.level === "error").length;
 
   // The email shown is always one that exists
@@ -249,7 +250,7 @@ export function EmailWorkspace() {
           <button type="button" className={`pb-btn pb-email__review ${errors ? "is-err" : issues.length ? "is-warn" : "is-ok"}`} onClick={() => set({ selected: null })} title="Review is under Email settings">
             <Icon name="review" size={15} /> {errors ? `${errors} to fix` : issues.length ? `${issues.length} to check` : "Ready"}
           </button>
-          <DownloadMenu email={email} />
+          <DownloadMenu email={email} merge={merge} />
         </div>
         <div className="pb-email__canvas" tabIndex={0} role="region" aria-label="Email preview" onMouseDown={(e) => e.target === e.currentTarget && set({ selected: null })}>
           {view === "phone" ? <p className="pb-hint pb-email__phonenote">How a phone shows it, 390 pixels wide. Switch to Desktop to edit.</p> : null}

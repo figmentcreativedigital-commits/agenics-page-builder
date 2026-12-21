@@ -91,7 +91,7 @@ export const BLOCKS: Record<EmailBlockType, BlockSpec> = {
     use: "Body text. A blank line starts a new paragraph",
     group: "Content",
     bgs: SECTION,
-    fields: [{ kind: "area", key: "text", label: "Text", hint: "Leave a blank line between paragraphs." }],
+    fields: [{ kind: "area", key: "text", label: "Text", hint: "Leave a blank line between paragraphs. **Two stars** each side set words bold. [Words](https://…) make a link." }],
     make: () => ({ text: "[A short paragraph. Keep emails scannable: two or three sentences at most.]" }),
   },
   bullets: {

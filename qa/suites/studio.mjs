@@ -1,5 +1,6 @@
 // Content Studio file: the rep emails kept in one browser open as a project the whole team can
 // edit. Runs on a made-up project file (qa/fixtures/studio-project.json).
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { FIXTURES, activeDoc, check, openBuilder, startSuite } from "../lib.mjs";
 
@@ -26,8 +27,8 @@ export default async function studio(browser) {
   const [one, wa, two] = emails;
   check("Subject and preview text come across, and a version's own subject wins", one.subject === "Made-up subject one" && one.preview === "Made-up preview one." && wa.subject === "Made-up subject for Washington");
   check(
-    "An email reads top to bottom as written: headline, greeting, body, say-this line, buttons, signature, footer",
-    one.blocks.map((b) => b.type).join(",") === "heading,text,text,text,bullets,quote,button,text,button,text,footer",
+    "An email reads top to bottom as written: headline, greeting, body, say-this line, button, order line, signature, footer",
+    one.blocks.map((b) => b.type).join(",") === "heading,text,text,text,bullets,quote,button,text,text,footer",
     one.blocks.map((b) => b.type).join(","),
   );
   const texts = JSON.stringify(one.blocks);
@@ -43,6 +44,8 @@ export default async function studio(browser) {
   // As it goes out
   const html = await frame(page).locator("body").innerHTML();
   check("Words between two pairs of stars show bold, with no stars left", /<strong>bold words<\/strong>/.test(html) && /<strong>Bold start:<\/strong>/.test(html) && !html.includes("**"));
+  const order = await frame(page).locator('a[href="{{DealerProductLink}}"]').first();
+  check("The order line keeps the dealer's name as a link inside the sentence", (await order.innerText().catch(() => "")) === "{{DealerName}}" && /Order through <a /.test(html));
   check("The headline and the say-this line show in the email", /A made-up headline/.test(html) && /Say this: “A line to say out loud.”/.test(html));
 
   // The team note is editable and never sent
@@ -54,6 +57,43 @@ export default async function studio(browser) {
   // Review: a button with no link is an error; a merge-tag link is fine
   const review = await page.evaluate(() => document.body.innerText);
   check("Review flags the button with no link, and accepts a merge tag as a link", /doesn't go anywhere yet/.test(review) && !/must start with https/.test(review), "");
+
+  // Merge tags: typed once for the project, swapped in at download, and Review says which are left
+  check("Review lists the merge tags that still go out as written", /\{\{FirstName\}\}, \{\{DealerName\}\}.* go out as written/.test(review), review.match(/\{\{FirstName[^.]*\./)?.[0] ?? "");
+  const tagField = (tag) => page.locator(".pb-email__right label.pb-field", { hasText: `{{${tag}}} is sent as` }).locator("input");
+  const tagCount = await page.locator(".pb-email__right label.pb-field", { hasText: "is sent as" }).count();
+  await tagField("FirstName").fill("$[UD:FIRSTNAME||]$");
+  await tagField("DealerProductLink").fill("$[UD:DEALER_LINK||]$");
+  await wait(page, 500);
+  check("The project lists every merge tag its emails use, once", tagCount === 4 && (await activeDoc(page)).mergeTags.FirstName === "$[UD:FIRSTNAME||]$", `${tagCount} tags`);
+  const after1 = await page.locator('section[aria-labelledby="er-title"]').innerText();
+  check("A tag with a spelling typed drops out of Review; the rest stay", /\{\{DealerName\}\}, \{\{DealerItemNumber\}\} go out as written/.test(after1) && !/\{\{FirstName\}\}[^.]*go out as written/.test(after1));
+  const shown = await frame(page).locator("body").innerHTML();
+  check("The editor still shows the tags as written", shown.includes("Hi {{FirstName}},"));
+  const [dl] = await Promise.all([
+    page.waitForEvent("download"),
+    (async () => {
+      await page.getByRole("button", { name: /^Download/ }).click();
+      await page.getByRole("menuitem", { name: /HTML file|\.html/i }).first().click();
+    })(),
+  ]);
+  const out = readFileSync(await dl.path(), "utf8");
+  check(
+    "The download swaps in the typed spellings, in text and in links, and leaves the others alone",
+    out.includes("Hi $[UD:FIRSTNAME||]$,") && out.includes('href="$[UD:DEALER_LINK||]$"') && out.includes(">{{DealerName}}</a>") && !out.includes("{{FirstName}}"),
+  );
+
+  // Links typed into body text
+  await frame(page).getByText("First made-up paragraph.").click();
+  await wait(page, 500);
+  await page.locator(".pb-email__right label.pb-field", { hasText: /^Text/ }).locator("textarea").first().fill("Read [the state rules](https://www.agenics.com/stateregulation) and [a bad one](www.example.com). Words in [brackets] still count.");
+  await wait(page, 600);
+  await page.locator(".pb-email__review").click();
+  await wait(page, 400);
+  const linked = await frame(page).locator('a[href="https://www.agenics.com/stateregulation"]').innerText().catch(() => "");
+  const rev2 = JSON.stringify((await activeDoc(page)).emails[0].blocks.map((b) => b.data)) && (await page.evaluate(() => document.body.innerText));
+  check("Words typed as [words](address) become a link in the sentence", linked === "the state rules");
+  check("Review flags a link that doesn't start with https, and still catches words left in [brackets]", /the link on “a bad one” must start with https/.test(rev2) && /replace the words in \[brackets\]/.test(rev2), rev2.slice(0, 200));
 
   // Stays after a reload, and Home counts it
   await page.reload();

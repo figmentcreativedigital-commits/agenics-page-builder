@@ -5,6 +5,8 @@ import { slugify } from "../path";
 import { useRules } from "../tracking";
 import type { EmailBlock, EmailDoc, EmailImage } from "../types";
 import { checkEmail, trackedHref, trackedList } from "./checks";
+import { type MergeTags, applyMerge } from "./merge";
+import { esc } from "./render";
 import { renderEmail, resolveSrc } from "./render";
 
 /*
@@ -25,31 +27,32 @@ export function hrefs(email: EmailDoc) {
   };
 }
 
-/** The email's HTML as it goes out (uploads left out). */
-export function emailHtml(email: EmailDoc) {
-  return renderEmail(email, { origin: origin(), href: hrefs(email) });
+/** The email's HTML as it goes out (uploads left out), with merge tags in the email tool's spelling. */
+export function emailHtml(email: EmailDoc, merge?: MergeTags) {
+  const out = renderEmail(email, { origin: origin(), href: hrefs(email) });
+  return { body: applyMerge(out.body, merge, esc), doc: applyMerge(out.doc, merge, esc) };
 }
 
 export const emailFileName = (email: EmailDoc) => `agenics-email-${slugify(email.name) || "email"}`;
 
-export function downloadEmailHtml(email: EmailDoc) {
-  download(new Blob([emailHtml(email).doc], { type: "text/html" }), `${emailFileName(email)}.html`);
+export function downloadEmailHtml(email: EmailDoc, merge?: MergeTags) {
+  download(new Blob([emailHtml(email, merge).doc], { type: "text/html" }), `${emailFileName(email)}.html`);
 }
 
 /** The part to paste into an email tool's HTML or code block. */
-export async function copyEmailHtml(email: EmailDoc) {
-  await navigator.clipboard.writeText(emailHtml(email).body);
+export async function copyEmailHtml(email: EmailDoc, merge?: MergeTags) {
+  await navigator.clipboard.writeText(emailHtml(email, merge).body);
 }
 
-function brief(email: EmailDoc): string {
+function brief(email: EmailDoc, merge?: MergeTags): string {
   const tax = useRules.getState().taxonomy;
-  const issues = checkEmail(email);
+  const issues = checkEmail(email, 0, merge);
   const tracked = trackedList(tax, email);
   return [
     `Email: ${email.name}`,
     "",
-    `Subject: ${email.subject || "(none yet)"}`,
-    `Preview text: ${email.preview || "(none yet)"}`,
+    `Subject: ${applyMerge(email.subject, merge) || "(none yet)"}`,
+    `Preview text: ${applyMerge(email.preview, merge) || "(none yet)"}`,
     "",
     "Files",
     "  email.html  The whole email. Import or paste it into your email tool.",
@@ -64,7 +67,7 @@ function brief(email: EmailDoc): string {
 }
 
 /** The .zip: email.html, the uploaded pictures and a short note. */
-export async function downloadEmailZip(email: EmailDoc) {
+export async function downloadEmailZip(email: EmailDoc, merge?: MergeTags) {
   const zip = new JSZip();
   const files = new Map<string, string>();
   const used = new Set<string>();
@@ -85,7 +88,7 @@ export async function downloadEmailZip(email: EmailDoc) {
     href: hrefs(email),
     src: (img) => (img.id && !img.src ? files.get(img.id) ?? "" : resolveSrc(img, origin())),
   }).doc;
-  zip.file("email.html", html);
-  zip.file("README.txt", brief(email));
+  zip.file("email.html", applyMerge(html, merge, esc));
+  zip.file("README.txt", brief(email, merge));
   download(await zip.generateAsync({ type: "blob" }), `${emailFileName(email)}.zip`);
 }
