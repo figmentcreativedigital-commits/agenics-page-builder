@@ -16,7 +16,7 @@ import { SaveStatus } from "./CloudSave";
 import { Inspector, SettingsStrip } from "./Inspector";
 import { LeftPanel, NewPageDialog, type Tab } from "./LeftPanel";
 import { ImageLibrary } from "./ImageLibrary";
-import { Home } from "./Home";
+import { Home, type OpenAt } from "./Home";
 import { EmailWorkspace } from "./email/EmailWorkspace";
 import { SheetWorkspace } from "./onepager/SheetWorkspace";
 import { Tracker } from "./onepager/Tracker";
@@ -603,13 +603,20 @@ export function Builder() {
     setTour(true);
   };
 
-  const openProject = (id?: string, emailId?: string) => {
+  const openProject = (id?: string, emailId?: string, at?: OpenAt) => {
     const s = useBuilder.getState();
     if (id) s.setActive(id);
     // A project that is only emails (or was just started as one) opens in the Email tab
     const page = activePage(useBuilder.getState());
     const emailOnly = !!page?.emails?.length && !page.modules.length;
-    useEmailUi.getState().set({ workspace: emailId || emailOnly ? "email" : "page", emailId: emailId ?? null, selected: null, view: "desktop" });
+    useEmailUi.getState().set({
+      workspace: at?.workspace ?? (emailId || emailOnly ? "email" : "page"),
+      emailId: emailId ?? null,
+      sheetId: at?.sheetId ?? null,
+      graphicId: at?.graphicId ?? null,
+      selected: null,
+      view: "desktop",
+    });
     rememberInProject(true);
     setHome(false);
     // Opened from Home: the project starts at the top
@@ -630,7 +637,7 @@ export function Builder() {
   if (home)
     return (
       <div className="pb pb--home">
-        <Home onOpen={openProject} onNew={() => setNewPage(true)} />
+        <Home onOpen={(id, at) => openProject(id, at?.emailId, at)} onNew={() => setNewPage(true)} />
         <Toast />
         {newPage ? <NewPageDialog project onClose={() => setNewPage(false)} onCreated={(_, emailId) => openProject(undefined, emailId)} /> : null}
       </div>

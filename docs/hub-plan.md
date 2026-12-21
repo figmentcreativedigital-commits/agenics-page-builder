@@ -55,6 +55,7 @@ One-pagers, ads and distributor banners from `studio-plan.md` follow phase 2, on
 | December 21 | Social graphics, first part: four layouts at three sizes for Instagram and LinkedIn, PNG and .zip download |
 | December 21 | Social graphics, second part: photos beside or behind the words, and a picture description in the download |
 | December 21 | Social graphics, third part: a link per graphic, tracked separately for LinkedIn and Instagram |
+| December 21 | Home lists the pieces: Emails, One-pagers and Social graphics show each piece from every project; a card's counts open that part; the same Content Studio file opened twice adds nothing | Branch `home-items`; studio suite 32 checks |
 
 ## On par with onDiem Studio, and past it
 

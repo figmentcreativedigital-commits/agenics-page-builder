@@ -109,6 +109,51 @@ export default async function studio(browser) {
   await wait(page, 600);
   const after = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).state.pages.find((p) => p.name === "Dealer rep emails")?.emails.length, "agenics-page-builder:v1");
   check("The emails are still there after a reload", after === 3, `${after} emails`);
+  // Home: the pieces themselves show, not only the project that holds them
+  const ui = () => page.evaluate(() => ({ titles: [...document.querySelectorAll(".pb-home__items b")].map((x) => x.textContent), count: document.querySelector(".pb-home__count")?.textContent ?? "", cards: document.querySelectorAll(".pb-home__card").length }));
+  const show = (name) => page.getByRole("group", { name: "Show" }).getByRole("button", { name }).click();
+  const pressed = () => page.getByRole("group", { name: "Work on" }).locator('[aria-pressed="true"]').innerText();
+  await page.locator("button.pb-brand").click();
+  await wait(page);
+  await show("Emails");
+  const em = await ui();
+  check("Emails on Home lists every email, in the project's order, with a count", em.titles.length === 3 && em.titles[0] === "Rep 01: Made-up subject one" && /^3 emails in 1 project$/.test(em.count) && em.cards === 0, `${em.count}; ${em.titles.join(" | ")}`);
+  await show("One-pagers");
+  const sh = await ui();
+  await show("Social graphics");
+  const gr = await ui();
+  check("One-pagers and Social graphics list their own pieces, not the project card", sh.titles.length === 1 && /^1 one-pager in 1 project$/.test(sh.count) && gr.titles.length === 2 && /^2 social graphics in 1 project$/.test(gr.count), `${sh.count}; ${gr.count}`);
+  await page.locator(".pb-home__search input").fill(gr.titles[1].slice(0, 12));
+  await wait(page, 200);
+  const found = await ui();
+  check("Find a project also finds a piece by its name", found.titles.length >= 1 && found.titles.includes(gr.titles[1]), found.titles.join(" | "));
+  await page.locator(".pb-home__items button", { hasText: gr.titles[1] }).first().click();
+  await wait(page, 600);
+  const at = await page.evaluate(() => document.querySelector('[aria-current="true"]')?.textContent ?? "");
+  check("Picking a graphic opens it in Social", /^Social/.test(await pressed()) && at.includes(gr.titles[1]), `${await pressed()}; ${at.slice(0, 60)}`);
+  await page.locator("button.pb-brand").click();
+  await wait(page);
+  await show("One-pagers");
+  await page.locator(".pb-home__items button").first().click();
+  await wait(page, 600);
+  check("Picking a one-pager opens it in One-pagers", /^One-pagers/.test(await pressed()), await pressed());
+  await page.locator("button.pb-brand").click();
+  await wait(page);
+  const card = page.locator(".pb-home__card", { hasText: "Dealer rep emails" });
+  const chips = await card.locator("button.pb-chip--go").allInnerTexts();
+  await card.locator("button.pb-chip--go", { hasText: "to track" }).click();
+  await wait(page, 500);
+  check("A project card's counts are buttons that open that part", chips.join(" | ") === "3 emails | 1 one-pager | 2 graphics | 2 to track" && /^Tracker/.test(await pressed()), `${chips.join(" | ")}; ${await pressed()}`);
+
+  // The same file a second time opens what is here and adds nothing
+  await page.locator("button.pb-brand").click();
+  await wait(page);
+  await page.locator(".pb-home__top input[type=file]").setInputFiles(path.join(FIXTURES, "studio-project.json"));
+  await wait(page, 1200);
+  const again = await page.locator(".pb-toast, [role=status]").allInnerTexts().then((x) => x.join(" "));
+  const copies = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).state.pages.filter((p) => p.name === "Dealer rep emails").length, "agenics-page-builder:v1");
+  check("Opening the same Content Studio file again adds no second copy", copies === 1 && /already here/.test(again) && /^Email/.test(await pressed()), `${copies} copies; ${again.slice(0, 120)}`);
+
   // A picture host that a test machine can't reach is not the builder's error
   const real = errors.filter((e) => !/ERR_TUNNEL_CONNECTION_FAILED/.test(e));
   check("No errors while opening the file", real.length === 0, real.join("; "));
