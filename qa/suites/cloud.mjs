@@ -70,6 +70,11 @@ export default async function cloud(browser) {
   check("It opens there with its text and pictures", /Today$/.test(h1.trim()) && imgs >= 4 && !b.errors.length, `“${h1.trim()}”, ${imgs} pictures`);
   check("Each browser keeps its own untouched examples, with no second set", seen.length === before.length + 1, `${before.length} → ${seen.length} pages`);
 
+  // Brianna lets go of the block she was in, so it is free for Walter (a held block can't be opened)
+  await a.page.evaluate(() => document.querySelector(".pb-canvas")?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })));
+  await a.page.keyboard.press("Escape");
+  await wait(a.page, 400);
+  await wait(b.page, 3500);
   // Walter changes it; Brianna gets the change
   const sub = b.page.locator(".pb-frame").nth(0).locator(".agx-ed").nth(1);
   await sub.click();

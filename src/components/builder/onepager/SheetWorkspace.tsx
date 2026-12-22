@@ -9,7 +9,7 @@ import { uid } from "@/lib/path";
 import { activePage, useBuilder } from "@/lib/store";
 import type { SheetDoc, SheetSection } from "@/lib/types";
 import { Icon } from "../ui";
-import { AlsoHere, PieceFaces } from "../Presence";
+import { AlsoHere, PieceFaces, useHeld } from "../Presence";
 
 /** US Letter at 96 pixels an inch. */
 const W = 816;
@@ -54,8 +54,9 @@ export function SheetWorkspace() {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.7);
   const [tall, setTall] = useState(H);
+  const held = useHeld("sheets", sheet?.id ?? null);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
-  const html = useMemo(() => (sheet ? renderSheet(sheet, { origin, editor: true, selected }) : ""), [sheet, origin, selected]);
+  const html = useMemo(() => (sheet ? renderSheet(sheet, { origin, editor: true, selected, held }) : ""), [sheet, origin, selected, held]);
   const issues = useMemo(() => (sheet ? checkSheet(sheet) : []), [sheet]);
 
   useEffect(() => {

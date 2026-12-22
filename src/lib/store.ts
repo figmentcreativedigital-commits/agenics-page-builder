@@ -195,6 +195,12 @@ function dropColumn(data: ModuleInstance["data"], index: number): ModuleInstance
 export const activePage = (s: Pick<BuilderState, "pages" | "activeId">) =>
   s.pages.find((p) => p.id === s.activeId) ?? null;
 
+let selectGuard: ((uid: string) => boolean) | null = null;
+/** Lets "who else is here" refuse a block a teammate holds, without the store knowing about it. */
+export const setSelectGuard = (fn: (uid: string) => boolean) => {
+  selectGuard = fn;
+};
+
 export const useBuilder = create<BuilderState>()(
   persist(
     (set, get) => {
@@ -513,7 +519,11 @@ export const useBuilder = create<BuilderState>()(
             savedAt: Date.now(),
           })),
 
-        select: (u) => set({ selectedUid: u }),
+        select: (u) => {
+          // A block a teammate holds is not selected (lib/presence)
+          if (u && selectGuard && !selectGuard(u)) return;
+          set({ selectedUid: u });
+        },
 
         addModule: (type, index) => insert(makeModule(type), index),
 

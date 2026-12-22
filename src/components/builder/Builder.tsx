@@ -6,7 +6,7 @@ import { startCloud } from "@/lib/cloud";
 import { ZOOM_STEPS, stepZoom } from "@/lib/devices";
 import { downloadBrief, downloadHandoffZip, downloadPageJson, importPageJson } from "@/lib/exporters";
 import { saveVersion } from "@/lib/history";
-import { activePage, useBuilder } from "@/lib/store";
+import { setSelectGuard, activePage, useBuilder } from "@/lib/store";
 import type { Viewport } from "@/lib/types";
 import "../page/page.css";
 import "./builder.css";
@@ -20,7 +20,8 @@ import { Home, type OpenAt } from "./Home";
 import { CampaignWorkspace } from "./campaign/CampaignWorkspace";
 import { Palette } from "./Palette";
 import { AlsoHere, PartMark, PeopleHere } from "./Presence";
-import { here, startPresence } from "@/lib/presence";
+import { here, maySelect, onYield, startPresence } from "@/lib/presence";
+import { setUiSelectGuard } from "@/lib/email/ui";
 import { HubWorkspace } from "./hub/HubWorkspace";
 import { EmailWorkspace } from "./email/EmailWorkspace";
 import { SheetWorkspace } from "./onepager/SheetWorkspace";
@@ -547,14 +548,18 @@ export function Builder() {
   const sheetId = useEmailUi((s) => s.sheetId);
   const graphicId = useEmailUi((s) => s.graphicId);
   const pid = useBuilder((s) => s.activeId);
+  const pageBlock = useBuilder((s) => s.selectedUid);
+  const uiBlock = useEmailUi((s) => s.selected);
   const firstEmail = useBuilder((s) => activePage(s)?.emails?.[0]?.id);
   const firstSheet = useBuilder((s) => activePage(s)?.sheets?.[0]?.id);
   const firstGraphic = useBuilder((s) => activePage(s)?.graphics?.[0]?.id);
   useEffect(() => {
     if (!ready) return;
     const piece = workspace === "email" ? (emailId ?? firstEmail) : workspace === "sheets" ? (sheetId ?? firstSheet) : workspace === "social" ? (graphicId ?? firstGraphic) : null;
-    here(home || !pid ? { pid: null, part: "home", piece: null } : { pid, part: workspace, piece: piece ?? null });
-  }, [ready, home, pid, workspace, emailId, sheetId, graphicId, firstEmail, firstSheet, firstGraphic]);
+    // The block in hand is held: teammates see the name on it and cannot edit it until this tab moves on
+    const block = workspace === "page" ? pageBlock : workspace === "email" || workspace === "sheets" ? uiBlock : null;
+    here(home || !pid ? { pid: null, part: "home", piece: null, block: null } : { pid, part: workspace, piece: piece ?? null, block: block ?? null });
+  }, [ready, home, pid, workspace, emailId, sheetId, graphicId, firstEmail, firstSheet, firstGraphic, pageBlock, uiBlock]);
   const preview = useBuilder((s) => s.preview);
   const panels = useBuilder((s) => s.panels);
   const focusMode = useBuilder((s) => s.focusMode);
@@ -568,6 +573,13 @@ export function Builder() {
       setReady(true);
       // With cloud save on, bring in the team's pages and keep this browser's changes going up
       void startCloud();
+      // A block a teammate holds can't be selected here; if two take one at once, the later lets go
+      setSelectGuard(maySelect);
+      setUiSelectGuard(maySelect);
+      onYield(() => {
+        useBuilder.getState().select(null);
+        useEmailUi.getState().set({ selected: null });
+      });
       startPresence();
       // First visit in this browser: offer the tour (once a project is open, see openProject)
       if (!onHome && !tourSeen()) setTour(true);

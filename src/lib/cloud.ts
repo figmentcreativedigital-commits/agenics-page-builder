@@ -18,6 +18,8 @@
     fetches the bytes the first time it opens the page.
 */
 
+import { mergePage } from "./merge";
+import { uid } from "./path";
 import { create } from "zustand";
 import { getImageBlob, putImage } from "./images";
 import { uploadImage } from "./share";
@@ -111,7 +113,7 @@ function uploadIds(page: PageDoc): string[] {
 const droppedRemotely = new Set<string>();
 const pushed = new Map<string, number>();
 
-async function push(local: PageDoc) {
+async function push(local: PageDoc, retry = false) {
   // The save carries this browser's name; the local copy gets it too, without counting as an edit
   const by = cloudName();
   const page: PageDoc = by ? { ...local, editedBy: by } : { ...local };
@@ -130,9 +132,15 @@ async function push(local: PageDoc) {
       body: JSON.stringify({ page, uploads, base: local.cloud?.v ?? 0 }),
     });
     pushed.set(page.id, local.updatedAt);
+    bases.set(page.id, bare(page));
     useBuilder.getState().stampCloud(local.id, { v, at: local.updatedAt }, by || undefined);
   } catch (e) {
-    if (e instanceof CloudError && e.code === "conflict") await clash(local.id);
+    if (e instanceof CloudError && e.code === "conflict") {
+      await clash(local.id);
+      // The merged project is this browser's to save; once, so two tabs can't trade saves forever
+      const merged = useBuilder.getState().pages.find((p) => p.id === local.id);
+      if (merged && changedHere(merged) && !retry) await push(merged, true);
+    }
     else if (e instanceof CloudError && e.code === "deleted") {
       // Deleted elsewhere while this copy had changes: keep the changes as a project of their own
       keep(local.id, "was deleted on another computer");
@@ -141,10 +149,36 @@ async function push(local: PageDoc) {
   }
 }
 
-/** A teammate saved first: keep this browser's work as a copy, then take theirs. */
+/** The version of each project this browser and the cloud last agreed on: what a merge starts from. */
+const bases = new Map<string, PageDoc>();
+const bare = (p: PageDoc): PageDoc => {
+  const out = { ...p };
+  delete out.cloud;
+  return out;
+};
+
+/**
+ * A teammate saved first. Merge the two versions against the one both started from, so each
+ * person's work stays where it was. Without that starting point (a tab reloaded mid-change),
+ * fall back to keeping this browser's project as a copy and taking theirs.
+ */
 async function clash(id: string) {
-  keep(id, "was saved by someone else while you were editing");
-  await pull(id);
+  const local = useBuilder.getState().pages.find((p) => p.id === id);
+  const base = bases.get(id);
+  if (!local || !base) {
+    keep(id, "was saved by someone else while you were editing");
+    await pull(id);
+    return;
+  }
+  const got = await fetchPage(id);
+  // Typed while the fetch was in the air: merge what is here now
+  const now = useBuilder.getState().pages.find((p) => p.id === id) ?? local;
+  const { page, changed, notes } = mergePage(base, now, got.page, uid);
+  bases.set(id, bare(got.page));
+  pushed.set(id, got.page.updatedAt);
+  // Theirs is the saved version; with this browser's changes folded in, the result is newer and goes up next
+  useBuilder.getState().upsertPage({ ...page, updatedAt: changed ? Math.max(Date.now(), got.page.updatedAt + 1) : got.page.updatedAt, cloud: { v: got.v ?? got.page.updatedAt, at: got.page.updatedAt } });
+  if (notes.length) useBuilder.getState().showToast(notes.slice(0, 2).join(" ") + (notes.length > 2 ? ` And ${notes.length - 2} more.` : ""));
 }
 
 function keep(id: string, why: string) {
@@ -154,8 +188,26 @@ function keep(id: string, why: string) {
   if (src && copy) s.showToast(`“${src.name}” ${why}. Your changes are safe in “${copy.name}”.`);
 }
 
+/** The team's saved version of a project, with any pictures this browser has not seen. */
+async function fetchPage(id: string) {
+  const got = await api<{ page: PageDoc; uploads: Record<string, string>; v?: number }>(`/api/pages/${encodeURIComponent(id)}`);
+  await Promise.all(
+    Object.entries(got.uploads ?? {}).map(async ([imgId, url]) => {
+      if (await getImageBlob(imgId)) return;
+      try {
+        const res = await fetch(url);
+        if (res.ok) await putImage(imgId, await res.blob());
+      } catch {
+        /* the image shows as missing until the next sync */
+      }
+    }),
+  );
+  return got;
+}
+
 async function pull(id: string) {
   const { page, uploads, v } = await api<{ page: PageDoc; uploads: Record<string, string>; v?: number }>(`/api/pages/${encodeURIComponent(id)}`);
+  bases.set(page.id, bare(page));
   // Fetch image bytes this browser has never seen; the page shows them as they arrive
   await Promise.all(
     Object.entries(uploads ?? {}).map(async ([imgId, url]) => {
@@ -232,6 +284,8 @@ export async function syncNow(): Promise<void> {
         else await pull(r.id);
       } else {
         pushed.set(r.id, l.cloud.at);
+        // In step with the cloud: this is what a later merge starts from
+        if (!changedHere(l) && !bases.has(l.id)) bases.set(l.id, bare(l));
       }
     }
     const byId = new Map(remote.map((r) => [r.id, r]));

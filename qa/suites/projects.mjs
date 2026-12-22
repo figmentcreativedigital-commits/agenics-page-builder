@@ -109,7 +109,7 @@ export default async function projects(browser) {
   );
   await fetch(`${BASE}/api/pages/${id}`, { method: "DELETE", headers: { cookie } });
 
-  // A clash: Brianna edits offline while Walter saves the same project. Both copies are kept.
+  // Brianna edits offline while Walter saves the same project. The two versions merge.
   await openPanel(a.page, "Pages");
   await a.page.locator(".pb-pagecard.is-active").getByRole("button", { name: "Duplicate" }).click();
   await wait(a.page, 300);
@@ -132,25 +132,22 @@ export default async function projects(browser) {
   const walter = await fetch(`${BASE}/api/pages/${mine.id}`, {
     method: "PUT",
     headers: { cookie, "content-type": "application/json" },
-    body: JSON.stringify({ page: { ...theirs.page, name: "Clash test", editedBy: "Walter", updatedAt: Date.now() }, uploads: {}, base: theirs.v }),
+    body: JSON.stringify({ page: { ...theirs.page, name: "Clash test, renamed by Walter", editedBy: "Walter", updatedAt: Date.now() }, uploads: {}, base: theirs.v }),
   }).then((r) => r.json());
 
   await a.page.unroute("**/api/pages**");
   await a.page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await wait(a.page, 3000);
   const after = await storeState(a.page);
-  const kept = after.pages.find((p) => p.name === "Clash test (your version)");
+  const copies = after.pages.filter((p) => /your version/.test(p.name));
   const orig = after.pages.find((p) => p.id === mine.id);
-  const keptText = JSON.stringify(kept?.modules ?? []);
-  const toast = await a.page.locator(".pb-toast").innerText().catch(() => "");
   check(
-    "When a teammate saved first, your changes are kept as “(your version)” and theirs comes in",
-    walter.ok && kept && keptText.includes("(Brianna)") && orig && !JSON.stringify(orig.modules).includes("(Brianna)") && orig.editedBy === "Walter",
-    `kept: ${!!kept}; original from ${orig?.editedBy}`,
+    "When a teammate saved first, the two versions merge: their change and yours are both in the one project",
+    walter.ok && orig && JSON.stringify(orig.modules).includes("(Brianna)") && orig.name === "Clash test, renamed by Walter" && copies.length === 0,
+    `name: ${orig?.name}; yours kept: ${JSON.stringify(orig?.modules ?? []).includes("(Brianna)")}; copies: ${copies.length}`,
   );
-  check("It says what happened, in plain words", /Your changes are safe in “Clash test \(your version\)”/.test(toast), toast.replace(/\s+/g, " "));
-  await wait(a.page, 3000);
-  const list = await fetch(`${BASE}/api/pages`, { headers: { cookie } }).then((r) => r.json());
-  check("Both copies are saved for the team", list.pages.some((p) => p.id === kept?.id) && list.pages.some((p) => p.id === mine.id), `${list.pages.length} in the cloud`);
+  await wait(a.page, 3500);
+  const up = await fetch(`${BASE}/api/pages/${mine.id}`, { headers: { cookie } }).then((r) => r.json());
+  check("The merged project is saved for the team", JSON.stringify(up.page.modules).includes("(Brianna)") && up.page.name === "Clash test, renamed by Walter", `v ${up.v}`);
   await a.ctx.close();
 }
