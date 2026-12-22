@@ -80,6 +80,8 @@ body { font-family: "Trebuchet MS", "Lucida Grande", Tahoma, Arial, sans-serif; 
 .sec.is-hero { padding: 0; margin: 0; }
 .sec[data-uid] { cursor: pointer; }
 .sec.is-sel { outline: 2px solid ${C.cyan}; outline-offset: 4px; }
+.sec.is-held { position: relative; outline: 2px dashed ${C.cyan}; outline-offset: 4px; cursor: not-allowed; }
+.sec.is-held::after { content: var(--held); position: absolute; top: 0; right: 0; padding: 3px 9px; background: #fff; color: ${C.navy}; border: 2px solid ${C.navy}; font: 700 9pt/1.3 Arial, sans-serif; border-radius: 6px; }
 .hero { background: ${C.navy}; color: #fff; padding: 0.32in 0.6in 0.38in; }
 .kicker { margin: 0 0 0.08in; font-size: 9pt; font-weight: bold; letter-spacing: 0.14em; text-transform: uppercase; color: ${C.cyan}; }
 h1 { margin: 0; font-size: 24pt; line-height: 1.15; font-family: Tahoma, Geneva, sans-serif; }
@@ -128,6 +130,8 @@ export interface SheetRender {
   /** The editor: every section is clickable. */
   editor?: boolean;
   selected?: string | null;
+  /** Sections a teammate holds: section id to their name. */
+  held?: Record<string, string>;
   /** The page's title. A browser offers it as the PDF's file name. */
   title?: string;
 }
@@ -138,8 +142,9 @@ export function renderSheet(sheet: SheetDoc, opts: SheetRender = {}): string {
     .map((s) => {
       const inner = section(s);
       if (!inner) return "";
-      const attrs = opts.editor ? ` data-uid="${s.uid}"` : "";
-      return `<div class="sec${s.type === "hero" ? " is-hero" : ""}${opts.editor && opts.selected === s.uid ? " is-sel" : ""}"${attrs}>${inner}</div>`;
+      const holder = opts.editor ? opts.held?.[s.uid] : undefined;
+      const attrs = opts.editor ? ` data-uid="${s.uid}"${holder ? ` style="--held: '${holder.replace(/[^\p{L}\p{N} .,_-]/gu, "").slice(0, 40)} is editing'"` : ""}` : "";
+      return `<div class="sec${s.type === "hero" ? " is-hero" : ""}${opts.editor && opts.selected === s.uid ? " is-sel" : ""}${holder ? " is-held" : ""}"${attrs}>${inner}</div>`;
     })
     .join("\n");
   return `<!doctype html>

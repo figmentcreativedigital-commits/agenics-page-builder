@@ -74,6 +74,8 @@ export interface RenderOptions {
   /** The editor: every block is clickable and an empty picture shows where it goes. */
   editor?: boolean;
   selected?: string | null;
+  /** Blocks a teammate holds: block id to their name. Shown on the block in the editor. */
+  held?: Record<string, string>;
   /** Where a picture is: its web address, an upload's address in this browser, or "" if none. */
   src?: (img: EmailImage) => string;
   /** The address a link goes to, once tracking is added (button links only). */
@@ -258,6 +260,9 @@ function inner(ctx: Ctx, b: EmailBlock, ink: Ink, bg: EmailBg): string {
   }
 }
 
+/** A name, safe inside a CSS string in a style attribute. */
+const cssText = (s: string) => s.replace(/[^\p{L}\p{N} .,_-]/gu, "").slice(0, 40);
+
 /** The bands of the email: one table row per block. */
 function rows(email: EmailDoc, ctx: Ctx): string {
   const bs = email.blocks;
@@ -265,7 +270,8 @@ function rows(email: EmailDoc, ctx: Ctx): string {
     .map((b, i) => {
       hrefNow = (url) => ctx.href(url, b, "primary");
       const bg = bgOf(b);
-      const attrs = ctx.editor ? ` data-uid="${b.uid}" class="agx-eb${ctx.selected === b.uid ? " is-sel" : ""}"` : "";
+      const holder = ctx.editor ? ctx.held?.[b.uid] : undefined;
+      const attrs = ctx.editor ? ` data-uid="${b.uid}" class="agx-eb${ctx.selected === b.uid ? " is-sel" : ""}${holder ? " is-held" : ""}"${holder ? ` style="--held: '${cssText(holder)} is editing'"` : ""}` : "";
       if (bg === "photo") {
         const pic = picture(ctx, (b.data as { image?: EmailImage }).image, EMAIL_WIDTH, (b.data as { link?: string }).link, b, "photo");
         if (!pic) return "";
@@ -302,7 +308,10 @@ const PHONE_CSS = `@media only screen and (max-width: 620px) {
 const EDITOR_CSS = `
 .agx-eb { cursor: pointer; }
 .agx-eb:hover > td { outline: 2px solid ${C.cyan}; outline-offset: -2px; }
-.agx-eb.is-sel > td { outline: 3px solid ${C.navy}; outline-offset: -3px; }`;
+.agx-eb.is-sel > td { outline: 3px solid ${C.navy}; outline-offset: -3px; }
+.agx-eb.is-held { cursor: not-allowed; }
+.agx-eb.is-held > td { position: relative; outline: 3px dashed ${C.cyan}; outline-offset: -3px; }
+.agx-eb.is-held > td::after { content: var(--held); position: absolute; top: 3px; right: 3px; padding: 4px 10px; background: #fff; color: ${C.navy}; border: 2px solid ${C.navy}; font: 700 12px/1.3 Arial, sans-serif; border-radius: 6px; }`;
 
 /** Preview text: shown by inboxes next to the subject, hidden in the email itself. */
 function preheader(text: string) {

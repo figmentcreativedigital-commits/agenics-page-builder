@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useEmailUi, type Workspace } from "@/lib/email/ui";
 import { byPerson, initials, partWord, toneFor, usePresence, type Person } from "@/lib/presence";
 import { activePage, useBuilder } from "@/lib/store";
@@ -15,12 +16,12 @@ function pieceName(page: PageDoc | undefined, p: Person): string {
 /** "Harmony is editing in Email: Rep 03…" */
 export function whereLine(page: PageDoc | undefined, p: Person): string {
   const piece = pieceName(page, p);
-  return `${p.name} is ${p.act ? "editing " : ""}${partWord(p.part)}${piece ? `: ${piece}` : ""}`;
+  return `${p.name}${p.role === "client" ? " (client)" : ""} is ${p.act ? "editing " : p.role === "client" ? "reviewing " : ""}${partWord(p.part)}${piece ? `: ${piece}` : ""}`;
 }
 
 function Face({ p, small }: { p: Person; small?: boolean }) {
   return (
-    <span className={`pb-face ${small ? "pb-face--sm" : ""} ${p.act ? "is-act" : ""}`} style={{ background: toneFor(p.name) }} aria-hidden="true">
+    <span className={`pb-face ${small ? "pb-face--sm" : ""} ${p.act ? "is-act" : ""} ${p.role === "client" ? "is-client" : ""}`} style={{ background: toneFor(p.who) }} aria-hidden="true">
       {initials(p.name)}
     </span>
   );
@@ -119,4 +120,17 @@ export function CardFaces({ pid }: { pid: string }) {
       <span>{here.length === 1 ? `${names} is in it now` : `${here.length} people in it now`}</span>
     </span>
   );
+}
+
+/** The blocks teammates hold in this piece: block id to the holder's name. Stable while nothing changes. */
+export function useHeld(part: Workspace, piece: string | null): Record<string, string> {
+  const pid = useBuilder((s) => s.activeId);
+  const key = usePresence((s) =>
+    s.people
+      .filter((p) => p.role === "team" && p.block && p.pid === pid && p.part === part && (p.piece ?? null) === piece)
+      .map((p) => `${p.block}\u0000${p.name}`)
+      .sort()
+      .join("\u0001"),
+  );
+  return useMemo(() => Object.fromEntries(key ? key.split("\u0001").map((x) => x.split("\u0000") as [string, string]) : []), [key]);
 }

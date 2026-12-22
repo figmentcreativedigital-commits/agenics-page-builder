@@ -5727,3 +5727,34 @@ button.pb-chip--go:hover {
     transform: none;
   }
 }
+
+/* A block a teammate holds: their name on it, and nothing in it can be clicked or typed in */
+.pb-frame.is-held {
+  position: relative;
+  outline: 3px dashed var(--ag-cyan);
+  outline-offset: -3px;
+  cursor: not-allowed;
+}
+/* White with a navy edge, so it reads on a white block and on a navy one */
+.pb-frame.is-held::after {
+  content: attr(data-held);
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 6;
+  padding: 4px 10px;
+  border: 2px solid var(--ag-navy);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ag-navy);
+  animation: pb-camp-fade var(--motion-part) var(--ease-enter) both;
+}
+/* A client, in to review: a ring in the brand's cyan marks them apart from the team */
+.pb-face.is-client {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--ag-cyan);
+}

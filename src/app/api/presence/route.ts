@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { listKeys, loadJson, remove, saveJson, storageMode } from "@/lib/share-store";
+import { canView } from "@/lib/results-server";
 import { isTeam, validPageId } from "@/lib/team-server";
 
 /*
@@ -19,7 +20,15 @@ const PARTS = new Set(["home", "page", "email", "sheets", "social", "tracker", "
 
 interface Note {
   sid: string;
+  /** The person, whatever name they typed: one id per browser. */
+  who: string;
   name: string;
+  /** "team", or "client" for someone in with the view-only passcode. Decided here, never by the sender. */
+  role: "team" | "client";
+  /** The block they hold: selected, and touched in the last two minutes. */
+  block: string | null;
+  /** When they took it, to settle two people taking the same block at once. */
+  since: number;
   pid: string;
   part: string;
   piece: string | null;
@@ -36,7 +45,8 @@ const id = (v: unknown) => {
 
 export async function POST(req: NextRequest) {
   if (storageMode() === "off") return NextResponse.json({ error: "Cloud save isn't set up.", code: "not-configured" }, { status: 503 });
-  if (!isTeam(req)) return NextResponse.json({ error: "Enter the team passcode to use cloud save.", code: "locked" }, { status: 401 });
+  const team = isTeam(req);
+  if (!team && !canView(req)) return NextResponse.json({ error: "Enter the team passcode to use cloud save.", code: "locked" }, { status: 401 });
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const sid = str(b?.sid, 40);
   if (!sid || !/^[A-Za-z0-9]{8,40}$/.test(sid)) return NextResponse.json({ error: "Bad session.", code: "invalid" }, { status: 400 });
@@ -52,7 +62,10 @@ export async function POST(req: NextRequest) {
   const part = PARTS.has(String(b?.part)) ? String(b?.part) : "page";
   const v = typeof b?.v === "number" && Number.isFinite(b.v) && b.v > 0 ? b.v : 0;
   // On Home a person is around but in no project: pid is empty
-  const note: Note = { sid, name, pid: pid ?? "", part: pid ? part : "home", piece: pid ? id(b?.piece) : null, act: !!b?.act, v, at: now };
+  const who = id(b?.who) ?? sid;
+  const since = typeof b?.since === "number" && Number.isFinite(b.since) && b.since > 0 ? b.since : now;
+  // Someone with the view-only passcode is seen, and can hold nothing: they cannot edit
+  const note: Note = { sid, who, name, role: team ? "team" : "client", pid: pid ?? "", part: pid ? part : "home", piece: pid ? id(b?.piece) : null, block: pid && team ? id(b?.block) : null, since, act: team && !!b?.act, v: team ? v : 0, at: now };
   await saveJson(key, note);
 
   const keys = (await listKeys("presence/")).filter((k) => k !== key && /^presence\/[A-Za-z0-9]{8,40}\.json$/.test(k)).slice(0, 60);
@@ -61,6 +74,6 @@ export async function POST(req: NextRequest) {
   if (stale.length) void remove(stale);
   const people = notes
     .filter((x) => now - x.n.at < FRESH)
-    .map(({ n }) => ({ sid: n.sid, name: n.name, pid: n.pid, part: n.part, piece: n.piece ?? null, act: !!n.act, v: n.v || 0, at: n.at }));
+    .map(({ n }) => ({ sid: n.sid, who: n.who ?? n.sid, name: n.name, role: n.role === "client" ? "client" : "team", pid: n.pid, part: n.part, piece: n.piece ?? null, block: n.block ?? null, since: n.since || n.at, act: !!n.act, v: n.v || 0, at: n.at }));
   return NextResponse.json({ people, now }, { headers: { "Cache-Control": "no-store" } });
 }
