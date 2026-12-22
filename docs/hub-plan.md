@@ -63,6 +63,7 @@ One-pagers, ads and distributor banners from `studio-plan.md` follow phase 2, on
 | December 22 | Brand library: 34 illustrations, 34 icons and badges, logos, 7 email banners and 4 backgrounds on Home, searchable, click to copy, and in the Page and Email pickers |
 | December 22 | Who else is here: faces in the bar, on tabs, on pieces and on Home's cards; a teammate's save arrives in seconds. A project brought in from the Content Studio now goes up to the cloud without needing an edit first |
 | December 22 | One person in a block at a time; two people's saves merge instead of one being set aside as a copy; people told apart by an id, not a typed name; clients recognized by the presence notes |
+| December 22 | Comments for the team: pinned to a block, piece or part; replies, resolve, reopen; counts in the bar, on pieces, on blocks and on Home; the server already takes comments from the view-only passcode |
 
 ## On par with onDiem Studio, and past it
 
@@ -113,6 +114,6 @@ Each phase has its own branch and pull request, a Vercel preview, every QA suite
 4. Which Zoho product sends Agenics email.
 5. A database (Postgres on Vercel). Not needed for the campaign record's first part: it is saved with the project. Needed once campaigns span projects or feed Results (phase 4).
 7. From the Content Studio, not in the Studio yet: illustrations on one-pagers, social graphics and hub cards (the library has them; those tools can't place them yet), replaceable logos and product wordmarks, the dealer links table, the script signature, and Canva export.
-8. Next: comments, open to the client's view-only passcode as well as the team. Clients are already recognized by the presence notes; they need the review view to be in a project at all. onDiem Studio keeps presence and comments as small files in the same storage this project already uses, so neither needs a new service.
+8. Next: the review view, so someone with the view-only passcode can open a project the team has put up for review, read it and comment. The comments and presence servers already accept that passcode. Clients are already recognized by the presence notes; they need the review view to be in a project at all. onDiem Studio keeps presence and comments as small files in the same storage this project already uses, so neither needs a new service.
 9. The rep hub is downloaded and placed by hand. A hub the Studio hosts itself, with real PDF files, needs PDFs made on the server.
 6. Still to do in phase 3: save the ledger to the UTM log, tracked links and QR codes on one-pagers, a campaign's dates, and a view across projects.

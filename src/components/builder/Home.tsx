@@ -8,6 +8,7 @@ import { hubTopUp, isStudioFile, projectFromStudio } from "@/lib/email/studio-im
 import { useEmailUi, type Workspace } from "@/lib/email/ui";
 import { BrandLibrary } from "./BrandLibrary";
 import { CardFaces } from "./Presence";
+import { CardNotes, useHomeCounts } from "./Comments";
 import { importPageJson } from "@/lib/exporters";
 import { HOME_DEFAULT, KINDS, PRODUCT_LINES, contentsOf, homeList, notStarted, productLineLabel, productLineOf, type HomeFilter } from "@/lib/projects";
 import { useBuilder } from "@/lib/store";
@@ -176,6 +177,7 @@ function Card({ page, onOpen }: { page: PageDoc; onOpen: Open }) {
           {page.editedBy ? ` by ${page.editedBy}` : ""}
         </small>
         <CardFaces pid={page.id} />
+        <CardNotes pid={page.id} />
         <span className="pb-home__chips">
           {line ? <span className="pb-chip pb-chip--line">{productLineLabel(line)}</span> : null}
           {kinds.map((k) =>
@@ -232,6 +234,7 @@ export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
   const byItem = f.kind === "email" || f.kind === "onepager" || f.kind === "social";
   const items = useMemo(() => (byItem ? itemsOf(homeList(pages, { ...f, query: "" }), f.kind, f.query) : []), [pages, f, byItem]);
   const itemWord = KINDS.find((k) => k.id === f.kind)?.plural.toLowerCase() ?? "items";
+  useHomeCounts();
   const homeView = useEmailUi((s) => s.homeView);
   const setHomeView = (homeView: "projects" | "brand") => useEmailUi.getState().set({ homeView });
   const lines = PRODUCT_LINES.filter((l) => pages.some((p) => productLineOf(p) === l.id));

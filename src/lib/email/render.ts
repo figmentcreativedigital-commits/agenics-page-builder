@@ -76,6 +76,8 @@ export interface RenderOptions {
   selected?: string | null;
   /** Blocks a teammate holds: block id to their name. Shown on the block in the editor. */
   held?: Record<string, string>;
+  /** Open comments per block: shown as a small count on the block in the editor. */
+  noted?: Record<string, number>;
   /** Where a picture is: its web address, an upload's address in this browser, or "" if none. */
   src?: (img: EmailImage) => string;
   /** The address a link goes to, once tracking is added (button links only). */
@@ -271,7 +273,8 @@ function rows(email: EmailDoc, ctx: Ctx): string {
       hrefNow = (url) => ctx.href(url, b, "primary");
       const bg = bgOf(b);
       const holder = ctx.editor ? ctx.held?.[b.uid] : undefined;
-      const attrs = ctx.editor ? ` data-uid="${b.uid}" class="agx-eb${ctx.selected === b.uid ? " is-sel" : ""}${holder ? " is-held" : ""}"${holder ? ` style="--held: '${cssText(holder)} is editing'"` : ""}` : "";
+      const notes = ctx.editor ? ctx.noted?.[b.uid] ?? 0 : 0;
+      const attrs = ctx.editor ? ` data-uid="${b.uid}" class="agx-eb${ctx.selected === b.uid ? " is-sel" : ""}${holder ? " is-held" : ""}${notes ? " has-note" : ""}"${holder || notes ? ` style="${holder ? `--held: '${cssText(holder)} is editing';` : ""}${notes ? `--notes: '${notes} ${notes === 1 ? "comment" : "comments"}';` : ""}"` : ""}` : "";
       if (bg === "photo") {
         const pic = picture(ctx, (b.data as { image?: EmailImage }).image, EMAIL_WIDTH, (b.data as { link?: string }).link, b, "photo");
         if (!pic) return "";
@@ -309,6 +312,8 @@ const EDITOR_CSS = `
 .agx-eb { cursor: pointer; }
 .agx-eb:hover > td { outline: 2px solid ${C.cyan}; outline-offset: -2px; }
 .agx-eb.is-sel > td { outline: 3px solid ${C.navy}; outline-offset: -3px; }
+.agx-eb.has-note > td { position: relative; }
+.agx-eb.has-note > td::before { content: var(--notes); position: absolute; top: 3px; left: 3px; z-index: 2; padding: 3px 9px; background: #FFF3CD; color: #5C4300; border: 1px solid #E0B94A; font: 700 11px/1.3 Arial, sans-serif; border-radius: 999px; }
 .agx-eb.is-held { cursor: not-allowed; }
 .agx-eb.is-held > td { position: relative; outline: 3px dashed ${C.cyan}; outline-offset: -3px; }
 .agx-eb.is-held > td::after { content: var(--held); position: absolute; top: 3px; right: 3px; padding: 4px 10px; background: #fff; color: ${C.navy}; border: 2px solid ${C.navy}; font: 700 12px/1.3 Arial, sans-serif; border-radius: 6px; }`;

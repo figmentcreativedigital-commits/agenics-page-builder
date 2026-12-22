@@ -9,6 +9,7 @@ import { uid } from "@/lib/path";
 import { activePage, useBuilder } from "@/lib/store";
 import type { SheetDoc, SheetSection } from "@/lib/types";
 import { Icon } from "../ui";
+import { PieceNotes, useNoted } from "../Comments";
 import { AlsoHere, PieceFaces, useHeld } from "../Presence";
 
 /** US Letter at 96 pixels an inch. */
@@ -55,8 +56,9 @@ export function SheetWorkspace() {
   const [scale, setScale] = useState(0.7);
   const [tall, setTall] = useState(H);
   const held = useHeld("sheets", sheet?.id ?? null);
+  const noted = useNoted("sheets", sheet?.id ?? null);
   const origin = typeof window === "undefined" ? "" : window.location.origin;
-  const html = useMemo(() => (sheet ? renderSheet(sheet, { origin, editor: true, selected, held }) : ""), [sheet, origin, selected, held]);
+  const html = useMemo(() => (sheet ? renderSheet(sheet, { origin, editor: true, selected, held, noted }) : ""), [sheet, origin, selected, held, noted]);
   const issues = useMemo(() => (sheet ? checkSheet(sheet) : []), [sheet]);
 
   useEffect(() => {
@@ -148,7 +150,8 @@ export function SheetWorkspace() {
               <button type="button" className="pb-email__pick" aria-current={s.id === sheet.id} onClick={() => set({ sheetId: s.id, selected: null })}>
                 <b>{s.name}</b>
                 <small>{s.audience || `${s.sections.length} sections`}</small>
-                <PieceFaces part="sheets" piece={s.id} />
+                <PieceNotes part="sheets" piece={s.id} />
+              <PieceFaces part="sheets" piece={s.id} />
               </button>
               <span className="pb-email__itemtools">
                 <button

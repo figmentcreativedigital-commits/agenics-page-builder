@@ -29,6 +29,8 @@ interface Note {
   block: string | null;
   /** When they took it, to settle two people taking the same block at once. */
   since: number;
+  /** When they last commented, so other tabs fetch comments when it moves. */
+  cmt: number;
   pid: string;
   part: string;
   piece: string | null;
@@ -65,7 +67,7 @@ export async function POST(req: NextRequest) {
   const who = id(b?.who) ?? sid;
   const since = typeof b?.since === "number" && Number.isFinite(b.since) && b.since > 0 ? b.since : now;
   // Someone with the view-only passcode is seen, and can hold nothing: they cannot edit
-  const note: Note = { sid, who, name, role: team ? "team" : "client", pid: pid ?? "", part: pid ? part : "home", piece: pid ? id(b?.piece) : null, block: pid && team ? id(b?.block) : null, since, act: team && !!b?.act, v: team ? v : 0, at: now };
+  const note: Note = { sid, who, name, role: team ? "team" : "client", pid: pid ?? "", part: pid ? part : "home", piece: pid ? id(b?.piece) : null, block: pid && team ? id(b?.block) : null, since, cmt: typeof b?.cmt === "number" && Number.isFinite(b.cmt) && b.cmt > 0 ? b.cmt : 0, act: team && !!b?.act, v: team ? v : 0, at: now };
   await saveJson(key, note);
 
   const keys = (await listKeys("presence/")).filter((k) => k !== key && /^presence\/[A-Za-z0-9]{8,40}\.json$/.test(k)).slice(0, 60);
@@ -74,6 +76,6 @@ export async function POST(req: NextRequest) {
   if (stale.length) void remove(stale);
   const people = notes
     .filter((x) => now - x.n.at < FRESH)
-    .map(({ n }) => ({ sid: n.sid, who: n.who ?? n.sid, name: n.name, role: n.role === "client" ? "client" : "team", pid: n.pid, part: n.part, piece: n.piece ?? null, block: n.block ?? null, since: n.since || n.at, act: !!n.act, v: n.v || 0, at: n.at }));
+    .map(({ n }) => ({ sid: n.sid, who: n.who ?? n.sid, name: n.name, role: n.role === "client" ? "client" : "team", pid: n.pid, part: n.part, piece: n.piece ?? null, block: n.block ?? null, since: n.since || n.at, cmt: n.cmt || 0, act: !!n.act, v: n.v || 0, at: n.at }));
   return NextResponse.json({ people, now }, { headers: { "Cache-Control": "no-store" } });
 }

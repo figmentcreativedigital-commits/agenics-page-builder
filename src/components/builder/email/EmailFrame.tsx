@@ -1,6 +1,7 @@
 "use client";
 
 import { useHeld } from "../Presence";
+import { useNoted } from "../Comments";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getImageBlob } from "@/lib/images";
@@ -65,18 +66,20 @@ export function EmailFrame({
   // Links show with their UTM tags, as they go out (a change to the rules redraws them)
   const tax = useRules((s) => s.taxonomy);
   const held = useHeld("email", email.id);
+  const noted = useNoted("email", email.id);
   const html = useMemo(
     () =>
       renderEmail(email, {
         editor: !phone,
         selected: phone ? null : selected,
         held,
+        noted,
         origin,
         href: hrefs(email),
         src: (img) => (img.id && !img.src ? uploads[img.id] ?? "" : resolveSrc(img, origin)),
       }).doc.replace("<body style=\"margin: 0; padding: 0; background-color: #F4F5F7;\">", '<body style="margin: 0; padding: 0; background-color: transparent;">'),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- tax: hrefs reads the current rules
-    [email, selected, phone, uploads, origin, tax, held],
+    [email, selected, phone, uploads, origin, tax, held, noted],
   );
 
   useEffect(() => {

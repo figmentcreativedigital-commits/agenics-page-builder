@@ -1,6 +1,7 @@
 "use client";
 
 import { useHeld } from "./Presence";
+import { useNoted } from "./Comments";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { measure } from "@/lib/checks";
@@ -500,6 +501,7 @@ export function Canvas() {
   const preview = useBuilder((s) => s.preview);
   const selected = useBuilder((s) => s.selectedUid);
   const held = useHeld("page", null);
+  const noted = useNoted("page", null);
   const select = useBuilder((s) => s.select);
   const zoom = useBuilder((s) => s.zoom);
   const focusMode = useBuilder((s) => s.focusMode);
@@ -675,6 +677,7 @@ export function Canvas() {
                     id={`mod-${mod.uid}`}
                     className={`pb-frame ${selected === mod.uid ? "is-selected" : ""} ${held[mod.uid] ? "is-held" : ""}`}
                     data-held={held[mod.uid] ? `${held[mod.uid]} is editing` : undefined}
+                    data-notes={noted[mod.uid] ? `${noted[mod.uid]} ${noted[mod.uid] === 1 ? "comment" : "comments"}` : undefined}
                     // A block a teammate holds can be read, not entered
                     inert={held[mod.uid] ? true : undefined}
                     onClickCapture={() => selected !== mod.uid && select(mod.uid)}
