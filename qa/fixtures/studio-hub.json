@@ -1,0 +1,258 @@
+{
+ "v": 2,
+ "emails": [
+  {
+   "n": 1,
+   "phase": 1,
+   "status": "final",
+   "template": "field",
+   "product": "",
+   "subject": "Made-up subject one",
+   "alt": "Made-up alternate",
+   "preview": "Made-up preview one.",
+   "signer": "pres",
+   "graphic": {
+    "layout": "headline",
+    "eyebrow": "For testers",
+    "big": "A made-up headline",
+    "line": "One line under it."
+   },
+   "blocks": [
+    {
+     "t": "p",
+     "x": "First made-up paragraph."
+    },
+    {
+     "t": "p",
+     "x": "Second paragraph with **bold words** in it."
+    },
+    {
+     "t": "ul",
+     "items": [
+      "Point one",
+      "**Bold start:** point two"
+     ]
+    },
+    {
+     "t": "say",
+     "x": "A line to say out loud."
+    },
+    {
+     "t": "btn",
+     "x": "Get the made-up guide",
+     "href": "",
+     "note": "made-up guide"
+    },
+    {
+     "t": "order",
+     "x": "Order through",
+     "link": "{{DealerName}}",
+     "item": true
+    }
+   ],
+   "variants": {
+    "WA": {
+     "label": "State = WA",
+     "subject": "Made-up subject for Washington",
+     "blocks": [
+      {
+       "t": "p",
+       "x": "Only Washington sees this."
+      },
+      {
+       "t": "btn",
+       "x": "Check the rule",
+       "href": "https://agenics.com/stateregulation"
+      }
+     ]
+    }
+   },
+   "track": {
+    "stage": "copy"
+   }
+  },
+  {
+   "n": 2,
+   "phase": 1,
+   "status": "outline",
+   "template": "field",
+   "product": "MyCheck",
+   "subject": "Made-up subject two",
+   "alt": "",
+   "preview": "",
+   "signer": "eric",
+   "graphic": {
+    "layout": "steps",
+    "eyebrow": "Three steps",
+    "big": "Made-up steps",
+    "line": "Collect|Pack|Ship"
+   },
+   "blocks": [
+    {
+     "t": "note",
+     "x": "OUTLINE ONLY. A private note that must never be sent."
+    },
+    {
+     "t": "ol",
+     "items": [
+      "Ask this",
+      "Then this"
+     ]
+    },
+    {
+     "t": "p",
+     "x": "Off paragraph",
+     "off": true
+    }
+   ],
+   "track": {
+    "stage": "outline"
+   }
+  }
+ ],
+ "docs": [
+  {
+   "id": "one",
+   "name": "Made-up one-pager",
+   "email": 2,
+   "style": "clinical",
+   "audience": "For testers",
+   "sections": [
+    {
+     "t": "hero",
+     "kicker": "Made-up topic",
+     "title": "A made-up sheet title",
+     "sub": "One line under it."
+    },
+    {
+     "t": "stats",
+     "items": [
+      {
+       "n": "42%",
+       "l": "of made-up things"
+      },
+      {
+       "n": "7",
+       "l": "more of them"
+      }
+     ]
+    },
+    {
+     "t": "table",
+     "h": "A made-up table",
+     "cols": [
+      "Thing",
+      "Rate"
+     ],
+     "rows": [
+      [
+       "First",
+       "1%"
+      ],
+      [
+       "Second",
+       "2%"
+      ]
+     ]
+    },
+    {
+     "t": "zones",
+     "h": "Ranges",
+     "items": [
+      {
+       "range": "Under 10",
+       "label": "Pass",
+       "d": "Fine.",
+       "c": "pass"
+      }
+     ]
+    },
+    {
+     "t": "say",
+     "label": "Remember",
+     "x": "A made-up takeaway."
+    },
+    {
+     "t": "note",
+     "x": "Private made-up note, never printed."
+    },
+    {
+     "t": "mystery",
+     "x": "A kind of section the builder doesn't know."
+    },
+    {
+     "t": "sources",
+     "x": "Sources: made up."
+    }
+   ],
+   "hub": true,
+   "hubCat": "Leave-behinds",
+   "hubDesc": "A made-up line for the card."
+  },
+  {
+   "id": "second",
+   "name": "Made-up quick guide",
+   "audience": "Rep print card",
+   "style": "cards",
+   "hub": true,
+   "hubCat": "Quick guides",
+   "hubDesc": "",
+   "sections": [
+    {
+     "t": "hero",
+     "title": "A made-up guide",
+     "sub": ""
+    }
+   ]
+  },
+  {
+   "id": "third",
+   "name": "Made-up internal sheet",
+   "audience": "Team only",
+   "hub": false,
+   "sections": [
+    {
+     "t": "hero",
+     "title": "Not for reps",
+     "sub": "A made-up subhead."
+    }
+   ]
+  }
+ ],
+ "settings": {
+  "sigEric": {
+   "name": "Tester Two",
+   "title": "Made-up title",
+   "contact": "two@example.com"
+  },
+  "sigPres": {
+   "name": "Tester One",
+   "title": "Made-up president",
+   "contact": ""
+  },
+  "assets": {},
+  "hubTitle": "Made-up Rep Hub",
+  "hubIntro": "A made-up intro for the hub.",
+  "hubBase": "https://example.com/[upload]/rep-hub/"
+ },
+ "tracker": [
+  {
+   "n": 1,
+   "item": "Made-up item",
+   "type": "New",
+   "email": 1,
+   "owner": "Figment",
+   "status": "Not started",
+   "done": "When it is made."
+  },
+  {
+   "n": 2,
+   "item": "Another",
+   "type": "Setup",
+   "email": 2,
+   "owner": "Agenics",
+   "status": "Complete",
+   "done": "Done."
+  }
+ ]
+}

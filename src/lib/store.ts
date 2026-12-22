@@ -6,10 +6,11 @@ import { effectiveBg } from "./checks";
 import { MODULES } from "./modules";
 import { setAt, getAt, uid } from "./path";
 import { EXAMPLES, ST108_NAME, exampleDentalWater, exampleST108, makeModule, pageFromRecipe } from "./recipes";
+import { HUB_DEFAULT } from "./hub";
 import type { Zoom } from "./devices";
 import { emailFrom } from "./email/templates";
 import { remapColors } from "./ink";
-import type { Campaign, ModuleInstance, ModuleStyle, ModuleType, PageDoc, PageTracking, ProductLine, ShareInfo, EmailBlock, EmailDoc, GraphicDoc, SheetDoc, TaskItem, TextColor, Viewport } from "./types";
+import type { Campaign, HubSettings, ModuleInstance, ModuleStyle, ModuleType, PageDoc, PageTracking, ProductLine, ShareInfo, EmailBlock, EmailDoc, GraphicDoc, SheetDoc, TaskItem, TextColor, Viewport } from "./types";
 import { upgradeModule, upgradePage } from "./upgrade";
 
 export interface SavedBlock {
@@ -25,17 +26,18 @@ const CLIPBOARD = "agenics-page-builder:clipboard";
 const SEED_VERSION = 3;
 
 /** An undo step: the page's blocks and its tracked links before a change. */
-type Snapshot = { pageId: string; modules: ModuleInstance[]; tracking?: PageTracking; campaign?: Campaign; emails?: EmailDoc[]; sheets?: SheetDoc[]; tasks?: TaskItem[]; graphics?: GraphicDoc[] };
+type Snapshot = { pageId: string; modules: ModuleInstance[]; tracking?: PageTracking; campaign?: Campaign; hub?: HubSettings; emails?: EmailDoc[]; sheets?: SheetDoc[]; tasks?: TaskItem[]; graphics?: GraphicDoc[] };
 
-const snapOf = (p: PageDoc): Snapshot => ({ pageId: p.id, modules: p.modules, tracking: p.tracking, campaign: p.campaign, emails: p.emails, sheets: p.sheets, tasks: p.tasks, graphics: p.graphics });
-const sameAs = (p: PageDoc, s: Snapshot) => s.modules === p.modules && s.tracking === p.tracking && s.campaign === p.campaign && s.emails === p.emails && s.sheets === p.sheets && s.tasks === p.tasks && s.graphics === p.graphics;
+const snapOf = (p: PageDoc): Snapshot => ({ pageId: p.id, modules: p.modules, tracking: p.tracking, campaign: p.campaign, hub: p.hub, emails: p.emails, sheets: p.sheets, tasks: p.tasks, graphics: p.graphics });
+const sameAs = (p: PageDoc, s: Snapshot) => s.modules === p.modules && s.tracking === p.tracking && s.campaign === p.campaign && s.hub === p.hub && s.emails === p.emails && s.sheets === p.sheets && s.tasks === p.tasks && s.graphics === p.graphics;
 const sameJson = (p: PageDoc, s: Snapshot) =>
-  JSON.stringify([p.modules, p.tracking ?? null, p.campaign ?? null, p.emails ?? null, p.sheets ?? null, p.tasks ?? null, p.graphics ?? null]) === JSON.stringify([s.modules, s.tracking ?? null, s.campaign ?? null, s.emails ?? null, s.sheets ?? null, s.tasks ?? null, s.graphics ?? null]);
+  JSON.stringify([p.modules, p.tracking ?? null, p.campaign ?? null, p.hub ?? null, p.emails ?? null, p.sheets ?? null, p.tasks ?? null, p.graphics ?? null]) === JSON.stringify([s.modules, s.tracking ?? null, s.campaign ?? null, s.hub ?? null, s.emails ?? null, s.sheets ?? null, s.tasks ?? null, s.graphics ?? null]);
 /** The page with a snapshot's blocks, tracked links and emails put back. */
 function restore(p: PageDoc, s: Snapshot): PageDoc {
-  const next: PageDoc = { ...p, modules: s.modules, tracking: s.tracking, campaign: s.campaign, emails: s.emails, sheets: s.sheets, tasks: s.tasks, graphics: s.graphics, updatedAt: Date.now() };
+  const next: PageDoc = { ...p, modules: s.modules, tracking: s.tracking, campaign: s.campaign, hub: s.hub, emails: s.emails, sheets: s.sheets, tasks: s.tasks, graphics: s.graphics, updatedAt: Date.now() };
   if (!s.tracking) delete next.tracking;
   if (!s.campaign) delete next.campaign;
+  if (!s.hub) delete next.hub;
   if (!s.emails) delete next.emails;
   if (!s.sheets) delete next.sheets;
   if (!s.tasks) delete next.tasks;
@@ -149,6 +151,8 @@ interface BuilderState {
    * there is one place they live from then on. One undo step per change.
    */
   setCampaign: (patch: Partial<Campaign>) => void;
+  /** Change the rep hub's title, intro or PDF folder. Typing in one field is one undo step. */
+  setHub: (patch: Partial<HubSettings>, key?: string) => void;
   selectAdjacent: (dir: -1 | 1) => void;
   tidyBackgrounds: () => number;
   restoreVersion: (doc: PageDoc, when: string) => void;
@@ -753,6 +757,22 @@ export const useBuilder = create<BuilderState>()(
             savedAt: now,
             past: [...s.past, snapOf(page)].slice(-HISTORY),
             future: [],
+          });
+        },
+
+        setHub: (patch, key) => {
+          const s = get();
+          const page = activePage(s);
+          if (!page) return;
+          const now = Date.now();
+          const hub = { ...HUB_DEFAULT, ...page.hub, ...patch };
+          const k = key ? `hub:${key}` : "";
+          const merge = !!k && lastEdit.key === k && now - lastEdit.t < 1500;
+          lastEdit = { key: k, t: now };
+          set({
+            pages: s.pages.map((p) => (p.id === page.id ? { ...p, hub, updatedAt: now } : p)),
+            savedAt: now,
+            ...(merge ? {} : { past: [...s.past, snapOf(page)].slice(-HISTORY), future: [] }),
           });
         },
 

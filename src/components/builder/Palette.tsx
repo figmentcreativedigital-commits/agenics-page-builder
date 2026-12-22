@@ -29,6 +29,7 @@ const PARTS: { label: string; workspace: NonNullable<OpenAt["workspace"]>; keys:
   { label: "One-pagers", workspace: "sheets", keys: "⌥4" },
   { label: "Social", workspace: "social", keys: "⌥5" },
   { label: "Tracker", workspace: "tracker", keys: "⌥6" },
+  { label: "Rep hub", workspace: "hub", keys: "⌥7" },
 ];
 
 /** Every word typed must be somewhere in the row. */
@@ -60,7 +61,7 @@ function rowsFor(pages: PageDoc[], activeId: string | null, inProject: boolean, 
   const hit = query ? out.filter((r) => matches(query, `${r.label} ${r.kind} ${r.sub ?? ""} ${r.find ?? ""}`)) : out.filter((r) => r.group === "Go to" || r.group === "Do" || r.group === "Projects");
   // A few of each, so one long list never hides the rest
   const seen: Record<string, number> = {};
-  return hit.filter((r) => (seen[r.group] = (seen[r.group] ?? 0) + 1) <= (query ? 8 : 6));
+  return hit.filter((r) => (seen[r.group] = (seen[r.group] ?? 0) + 1) <= 8);
 }
 
 /**

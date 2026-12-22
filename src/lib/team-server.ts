@@ -103,6 +103,12 @@ export function cleanCloudPage(input: unknown, id: string): PageDoc | null {
     if (!c || typeof c !== "object" || Array.isArray(c)) return null;
     if (!["goal", "audience", "product", "initiative", "timeframe"].every((k) => typeof c[k] === "string" && (c[k] as string).length <= 60)) return null;
   }
+  // The rep hub: three short pieces of text
+  if (p.hub !== undefined) {
+    const h = p.hub as unknown as Record<string, unknown>;
+    if (!h || typeof h !== "object" || Array.isArray(h)) return null;
+    if (typeof h.title !== "string" || h.title.length > 200 || typeof h.intro !== "string" || h.intro.length > 2000 || typeof h.base !== "string" || h.base.length > 500) return null;
+  }
   // Emails: a list of emails, each a list of blocks the builder knows
   if (p.emails !== undefined) {
     if (!Array.isArray(p.emails) || p.emails.length > 40) return null;

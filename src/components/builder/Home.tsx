@@ -4,7 +4,7 @@ import { EmailThumb } from "./email/EmailThumb";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageRenderer } from "@/components/page/PageRenderer";
 import { useCloud } from "@/lib/cloud";
-import { isStudioFile, projectFromStudio } from "@/lib/email/studio-import";
+import { hubTopUp, isStudioFile, projectFromStudio } from "@/lib/email/studio-import";
 import type { Workspace } from "@/lib/email/ui";
 import { importPageJson } from "@/lib/exporters";
 import { HOME_DEFAULT, KINDS, PRODUCT_LINES, contentsOf, homeList, notStarted, productLineLabel, productLineOf, type HomeFilter } from "@/lib/projects";
@@ -269,6 +269,16 @@ export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
                 const names = new Set(got.page.emails?.map((e) => e.name));
                 const have = pages.find((p) => p.name === got.page.name && (p.emails?.length ?? 0) > 0 && (p.emails ?? []).filter((e) => names.has(e.name)).length >= names.size / 2);
                 if (have) {
+                  // Nothing is added twice, but the file can fill in what the project lacks for the rep hub
+                  const up = hubTopUp(have, got.page);
+                  if (up.filled || up.hub) {
+                    onOpen(have.id, { workspace: "hub" });
+                    const st = useBuilder.getState();
+                    if (up.filled) st.editSheets(() => up.sheets);
+                    if (up.hub) st.setHub(up.hub);
+                    showToast(`“${have.name}” is already here. Nothing was added twice; the rep hub details were filled in for ${up.filled} ${up.filled === 1 ? "one-pager" : "one-pagers"}.`);
+                    return;
+                  }
                   onOpen(have.id, { workspace: "email" });
                   showToast(`“${have.name}” is already here, so it was opened and nothing was added. To bring the file in fresh, delete or rename that project first.`);
                   return;

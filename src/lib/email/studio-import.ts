@@ -156,7 +156,7 @@ function graphicOf(raw: unknown, at: number): GraphicDoc | null {
 const SHEET_TYPES = new Set<string>(["hero", "stats", "steps", "text", "list", "table", "quote", "say", "zones", "cards", "sources", "note"]);
 
 /** A rep PDF as a one-pager. The Content Studio's sections are the builder's, so they come across as they are. */
-function sheetOf(raw: unknown, at: number): SheetDoc {
+function sheetOf(raw: unknown, at: number, emailByNumber: Map<number, string>): SheetDoc {
   const d = obj(raw);
   const sections: SheetSection[] = list(d.sections)
     .map(obj)
@@ -165,7 +165,20 @@ function sheetOf(raw: unknown, at: number): SheetDoc {
       const { t, ...data } = s;
       return { uid: uid(), type: t as SheetSection["type"], data };
     });
-  return { id: uid(), name: str(d.name) || "One-pager", audience: str(d.audience), sections, createdAt: at, updatedAt: at };
+  const emailId = emailByNumber.get(Number(d.email));
+  return {
+    id: uid(),
+    name: str(d.name) || "One-pager",
+    audience: str(d.audience),
+    sections,
+    // Its place on the rep hub
+    ...(d.hub === false ? { hub: false } : {}),
+    ...(str(d.hubCat) ? { hubCat: str(d.hubCat) } : {}),
+    ...(typeof d.hubDesc === "string" ? { hubDesc: d.hubDesc } : {}),
+    ...(emailId ? { emailId } : {}),
+    createdAt: at,
+    updatedAt: at,
+  };
 }
 
 const STATUS = new Set(["Not started", "In progress", "Complete"]);
@@ -188,19 +201,50 @@ export function projectFromStudio(parsed: unknown): StudioImport {
   const settings = obj(p.settings);
   const now = Date.now();
   const emails: EmailDoc[] = [];
+  const emailByNumber = new Map<number, string>();
   list(p.emails).forEach((raw) => {
     const e = obj(raw);
     // A few milliseconds apart, so the list keeps the sequence's order
     emails.push(emailOf(e, settings, null, now + emails.length));
+    if (typeof e.n === "number") emailByNumber.set(e.n, emails[emails.length - 1].id);
     for (const [key, v] of Object.entries(obj(e.variants))) emails.push(emailOf(e, settings, { key, v: obj(v) }, now + emails.length));
   });
   if (emails.length > 40) throw new Error(`That file has ${emails.length} emails, counting state versions. A project holds 40.`);
-  const sheets = list(p.docs).slice(0, 40).map((d, i) => sheetOf(d, now + i));
+  const sheets = list(p.docs).slice(0, 40).map((d, i) => sheetOf(d, now + i, emailByNumber));
+  // The hub's own words; a folder address still holding a [placeholder] is left for the team to set
+  const base = str(settings.hubBase);
+  const hub = str(settings.hubTitle) || str(settings.hubIntro) ? { title: str(settings.hubTitle) || "Rep Resource Hub", intro: str(settings.hubIntro), base: /\[/.test(base) ? "" : base } : undefined;
   const tasks = list(p.tracker).slice(0, 200).map(taskOf);
   const graphics = list(p.emails)
     .map((e, i) => graphicOf(e, now + i))
     .filter((g): g is GraphicDoc => !!g)
     .slice(0, 80);
-  const page: PageDoc = { ...pageFromRecipe("blank", "Dealer rep emails"), modules: [], emails, ...(sheets.length ? { sheets } : {}), ...(graphics.length ? { graphics } : {}), ...(tasks.length ? { tasks } : {}) };
+  const page: PageDoc = { ...pageFromRecipe("blank", "Dealer rep emails"), modules: [], emails, ...(sheets.length ? { sheets } : {}), ...(graphics.length ? { graphics } : {}), ...(tasks.length ? { tasks } : {}), ...(hub && sheets.length ? { hub } : {}) };
   return { page, emails: emails.length, sheets: sheets.length, tasks: tasks.length, graphics: graphics.length };
+}
+
+/**
+ * The same Content Studio file opened on a project that already holds it: fill in what the
+ * project's one-pagers are missing for the rep hub (category, description, the email each
+ * goes with) and nothing else. One-pagers are matched by name; nothing typed since is touched.
+ */
+export function hubTopUp(have: PageDoc, fresh: PageDoc): { sheets: SheetDoc[]; hub?: PageDoc["hub"]; filled: number } {
+  const freshEmail = new Map((fresh.emails ?? []).map((e) => [e.id, e.name]));
+  const haveEmail = new Map((have.emails ?? []).map((e) => [e.name, e.id]));
+  let filled = 0;
+  const sheets = (have.sheets ?? []).map((s) => {
+    const f = (fresh.sheets ?? []).find((x) => x.name === s.name);
+    if (!f) return s;
+    const emailId = f.emailId ? haveEmail.get(freshEmail.get(f.emailId) ?? "") : undefined;
+    const add: Partial<SheetDoc> = {
+      ...(s.hub === undefined && f.hub === false ? { hub: false } : {}),
+      ...(s.hubCat === undefined && f.hubCat ? { hubCat: f.hubCat } : {}),
+      ...(s.hubDesc === undefined && f.hubDesc !== undefined ? { hubDesc: f.hubDesc } : {}),
+      ...(s.emailId === undefined && emailId ? { emailId } : {}),
+    };
+    if (!Object.keys(add).length) return s;
+    filled++;
+    return { ...s, ...add };
+  });
+  return { sheets, hub: have.hub ? undefined : fresh.hub, filled };
 }

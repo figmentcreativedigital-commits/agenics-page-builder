@@ -94,6 +94,8 @@ export interface PageDoc {
   tracking?: PageTracking;
   /** The project's campaign: set once, used by every tracked link in it (lib/campaign). */
   campaign?: Campaign;
+  /** The rep hub page's settings (lib/hub). The resources on it are the one-pagers. */
+  hub?: HubSettings;
   /** The product line the project is for (see lib/projects). Unset: worked out from the page. */
   productLine?: ProductLine;
   /**
@@ -133,8 +135,23 @@ export interface SheetDoc {
   /** Who it is for, e.g. "Customer-facing leave-behind". Only the team sees it. */
   audience: string;
   sections: SheetSection[];
+  /** On the rep hub. Off only when false. */
+  hub?: boolean;
+  /** Its category on the hub (lib/hub HUB_CATS). */
+  hubCat?: string;
+  /** The line on its hub card. When not set, the one-pager's own subhead is used. */
+  hubDesc?: string;
+  /** The email it goes with. */
+  emailId?: string;
   createdAt: number;
   updatedAt: number;
+}
+
+/** The rep hub page: its title, intro and the folder the PDFs are uploaded to. */
+export interface HubSettings {
+  title: string;
+  intro: string;
+  base: string;
 }
 
 export interface GraphicDoc {
