@@ -26,7 +26,6 @@ async function turnOn(page, name) {
   await page.locator(".pb-dialog button[type=submit]").click();
   await wait(page, 2200);
 }
-const faces = (page) => page.locator(".pb-people__one").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
 
 export default async function presence(browser) {
   startSuite("Who else is here");
