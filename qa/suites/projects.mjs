@@ -21,7 +21,7 @@ export default async function projects(browser) {
   // A new tab opens on Home, with a card for every project
   const { ctx, page, errors } = await openBuilder(browser, { home: true });
   const st = await storeState(page);
-  const onHome = (await page.locator(".pb-home__head h1").innerText().catch(() => "")) === "Projects";
+  const onHome = (await page.locator(".pb-home__head h1").innerText().catch(() => "")) === "What are we making?";
   const names = await cardNames(page);
   check("A new tab opens on Home, with a card for every project", onHome && names.length === st.pages.length && names.length >= 3, `${names.length} cards, ${st.pages.length} projects`);
   const pics = await page.locator(".pb-home__thumbpage").count();

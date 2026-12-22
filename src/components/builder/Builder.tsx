@@ -32,9 +32,10 @@ import { Tracker } from "./onepager/Tracker";
 import { SocialWorkspace } from "./social/SocialWorkspace";
 import { useEmailUi } from "@/lib/email/ui";
 import { ShareDialog } from "./ShareDialog";
+import { GuideMenu } from "./Guide";
 import { Tour } from "./Tour";
 import { rememberInProject, startsOnHome } from "@/lib/projects";
-import { tourSeen } from "@/lib/tour";
+import { tourSeen, type TourId } from "@/lib/tour";
 import { Icon } from "./ui";
 
 /** Closes a menu on a click elsewhere or on Escape. */
@@ -132,51 +133,6 @@ function ExportMenu() {
   );
 }
 
-function HelpMenu({ onShortcuts, onTour }: { onShortcuts: () => void; onTour: () => void }) {
-  const [open, setOpen] = useState(false);
-  const ref = useOutside(open, () => setOpen(false));
-  return (
-    <div className="pb-menu" ref={ref} data-tour="help">
-      <button type="button" className="pb-topicon" aria-label="Help" title="Help" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Icon name="help" />
-      </button>
-      {open ? (
-        <div className="pb-menu__list" role="menu">
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setOpen(false);
-              onTour();
-            }}
-          >
-            Take the guided tour
-            <small>Two minutes around the builder</small>
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setOpen(false);
-              onShortcuts();
-            }}
-          >
-            Keyboard shortcuts
-            <small>Press ? any time</small>
-          </button>
-          <a role="menuitem" href="/specs" target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
-            Spec sheet and brand rules
-            <small>Every block, limit, color and icon</small>
-          </a>
-          <a role="menuitem" href="/preview" target="_blank" rel="noreferrer" onClick={() => setOpen(false)}>
-            Open preview in a new tab
-            <small>The page as visitors will see it</small>
-          </a>
-        </div>
-      ) : null}
-    </div>
-  );
-}
 
 /** Zoom, guides and focus mode. The button shows the zoom on screen now. */
 function ViewMenu() {
@@ -240,7 +196,7 @@ function ViewMenu() {
   );
 }
 
-function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { onReview: () => void; onShortcuts: () => void; onShare: () => void; onTour: () => void; onHome: () => void; onJump: () => void }) {
+function TopBar({ onReview, onShortcuts, onShare, onTour, touring, onHome, onJump }: { onReview: () => void; onShortcuts: () => void; onShare: () => void; onTour: (id: TourId, at?: number) => void; touring: boolean; onHome: () => void; onJump: () => void }) {
   const page = useBuilder((s) => activePage(s));
   const updatePage = useBuilder((s) => s.updatePage);
   const viewport = useBuilder((s) => s.viewport);
@@ -293,7 +249,7 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
         <div className="pb-seg pb-seg--dark pb-worksw" role="group" aria-label="Work on">
           <button
             type="button"
-            aria-pressed={workspace === "campaign"}
+            data-ws="campaign" aria-pressed={workspace === "campaign"}
             title="The campaign, and every link that leaves this project"
             onClick={() => {
               setPreview(false);
@@ -303,13 +259,13 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
             <Icon name="link" size={15} /> Campaign
             <PartMark part="campaign" />
             </button>
-          <button type="button" aria-pressed={workspace === "page"} onClick={() => setUi({ workspace: "page", selected: null })}>
+          <button type="button" data-ws="page" aria-pressed={workspace === "page"} onClick={() => setUi({ workspace: "page", selected: null })}>
             <Icon name="desktop" size={15} /> Page
             <PartMark part="page" />
             </button>
           <button
             type="button"
-            aria-pressed={workspace === "email"}
+            data-ws="email" aria-pressed={workspace === "email"}
             onClick={() => {
               setPreview(false);
               setUi({ workspace: "email", selected: null });
@@ -322,7 +278,7 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
           {page.sheets?.length || workspace === "sheets" || emailCount ? (
             <button
               type="button"
-              aria-pressed={workspace === "sheets"}
+              data-ws="sheets" aria-pressed={workspace === "sheets"}
               onClick={() => {
                 setPreview(false);
                 setUi({ workspace: "sheets", selected: null });
@@ -335,7 +291,7 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
           {page.graphics?.length || workspace === "social" || emailCount || page.sheets?.length ? (
             <button
               type="button"
-              aria-pressed={workspace === "social"}
+              data-ws="social" aria-pressed={workspace === "social"}
               onClick={() => {
                 setPreview(false);
                 setUi({ workspace: "social", selected: null });
@@ -348,7 +304,7 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
           {page.tasks?.length || workspace === "tracker" ? (
             <button
               type="button"
-              aria-pressed={workspace === "tracker"}
+              data-ws="tracker" aria-pressed={workspace === "tracker"}
               onClick={() => {
                 setPreview(false);
                 setUi({ workspace: "tracker", selected: null });
@@ -361,7 +317,7 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
           {page.sheets?.length || workspace === "hub" ? (
             <button
               type="button"
-              aria-pressed={workspace === "hub"}
+              data-ws="hub" aria-pressed={workspace === "hub"}
               title="The page dealer reps open to get the one-pagers"
               onClick={() => {
                 setPreview(false);
@@ -395,7 +351,33 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
           </button>
         </>
       ) : null}
-      <HelpMenu onShortcuts={onShortcuts} onTour={onTour} />
+      <GuideMenu
+        onStart={onTour}
+        running={touring}
+        more={(close) => (
+          <>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                close();
+                onShortcuts();
+              }}
+            >
+              Keyboard shortcuts
+              <small>Press ? any time</small>
+            </button>
+            <a role="menuitem" href="/specs" target="_blank" rel="noreferrer" onClick={close}>
+              Spec sheet and brand rules
+              <small>Every block, limit, color and icon</small>
+            </a>
+            <a role="menuitem" href="/preview" target="_blank" rel="noreferrer" onClick={close}>
+              Open preview in a new tab
+              <small>The page as visitors will see it</small>
+            </a>
+          </>
+        )}
+      />
       </div>
       {/* The page's own tools sit under the bar, as each other workspace keeps its tools in its own bar */}
       {workspace === "page" ? (
@@ -545,7 +527,8 @@ export function Builder() {
   const commentsOpen = useComments((s) => s.open);
   const [jump, setJump] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const [tour, setTour] = useState(false);
+  const [tour, setTour] = useState<TourId | null>(null);
+  const [tourAt, setTourAt] = useState(0);
   const [tourRun, setTourRun] = useState(0);
   const [home, setHome] = useState(false);
   const workspace = useEmailUi((s) => s.workspace);
@@ -587,8 +570,8 @@ export function Builder() {
         useEmailUi.getState().set({ selected: null });
       });
       startPresence();
-      // First visit in this browser: offer the tour (once a project is open, see openProject)
-      if (!onHome && !tourSeen()) setTour(true);
+      // First visit in this browser: offer the tour of where they are (Home, or inside a project)
+      if (onHome ? !tourSeen("home") : !tourSeen("studio")) setTour(onHome ? "home" : "studio");
     });
   }, []);
 
@@ -702,17 +685,36 @@ export function Builder() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const startTour = () => {
+  /** Start a tour from anywhere: one for another place goes there first. */
+  const startTour = (id: TourId = "page", at = 0) => {
     setKeys(false);
     setSharing(false);
     setNewPage(false);
-    setTourRun((n) => n + 1); // a click while it runs starts it again from the top
-    // The tour points at both panels: bring them back
+    setJump(false);
+    useComments.setState({ open: false });
     const s = useBuilder.getState();
-    s.setFocusMode(false);
-    s.setPanel("left", true);
-    s.setPanel("right", true);
-    setTour(true);
+    if (id === "home") {
+      s.setPreview(false);
+      rememberInProject(false);
+      useEmailUi.getState().set({ homeView: "projects" });
+      setHome(true);
+    } else {
+      if (!activePage(s)) return s.showToast("Start a project first. The tour shows you around inside it.");
+      if (home) {
+        rememberInProject(true);
+        setHome(false);
+      }
+      if (id === "page") {
+        // The page tour points at both panels: bring them back
+        useEmailUi.getState().set({ workspace: "page", selected: null });
+        s.setFocusMode(false);
+        s.setPanel("left", true);
+        s.setPanel("right", true);
+      }
+    }
+    setTourAt(at);
+    setTourRun((n) => n + 1); // a click while it runs starts it again from the top
+    setTour(id);
   };
 
   const openProject = (id?: string, emailId?: string, at?: OpenAt) => {
@@ -733,10 +735,14 @@ export function Builder() {
     setHome(false);
     // Opened from Home: the project starts at the top
     requestAnimationFrame(() => document.querySelector(".pb-canvas")?.scrollTo({ top: 0 }));
-    if (!tourSeen()) setTour(true);
+    if (!tourSeen("studio")) {
+      setTourAt(0);
+      setTour("studio");
+    } else setTour(null);
   };
   const goHome = () => {
-    setTour(false);
+    setTourAt(0);
+    setTour(tourSeen("home") ? null : "home");
     setSharing(false);
     setKeys(false);
     useBuilder.getState().setPreview(false);
@@ -754,10 +760,11 @@ export function Builder() {
   if (home)
     return (
       <div className="pb pb--home">
-        <Home onOpen={(id, at) => openProject(id, at?.emailId, at)} onNew={() => setNewPage(true)} />
+        <Home onOpen={(id, at) => openProject(id, at?.emailId, at)} onNew={() => setNewPage(true)} onTour={startTour} touring={!!tour} />
         <Toast />
         {jump ? <Palette inProject={false} onGo={(id, at) => openProject(id, at?.emailId, at)} onClose={() => setJump(false)} actions={[{ label: "Brand library", hint: "Icons, logos, banners", run: goBrand }, { label: "New project", run: () => setNewPage(true) }]} /> : null}
         {newPage ? <NewPageDialog project onClose={() => setNewPage(false)} onCreated={(_, emailId) => openProject(undefined, emailId)} /> : null}
+        {tour === "home" ? <Tour key={tourRun} id="home" at={tourAt} tab={tab} setTab={setTab} onClose={() => setTour(null)} /> : null}
       </div>
     );
 
@@ -784,6 +791,7 @@ export function Builder() {
         onShortcuts={() => setKeys(true)}
         onShare={() => setSharing(true)}
         onTour={startTour}
+        touring={!!tour}
         onHome={goHome}
       />
       {workspace === "email" ? (
@@ -800,7 +808,7 @@ export function Builder() {
         <Tracker />
       ) : (
         <>
-          {!preview ? <LeftPanel tab={tab} setTab={setTab} onNewPage={() => setNewPage(true)} onHome={goHome} onTour={startTour} touring={tour} /> : null}
+          {!preview ? <LeftPanel tab={tab} setTab={setTab} onNewPage={() => setNewPage(true)} onHome={goHome} onTour={() => startTour("page")} touring={tour === "page"} /> : null}
           <Canvas />
           {preview || focusMode ? null : panels.right ? <Inspector /> : <SettingsStrip />}
         </>
@@ -824,7 +832,7 @@ export function Builder() {
       ) : null}
       {sharing ? <ShareDialog onClose={() => setSharing(false)} /> : null}
       <ImageLibrary />
-      {tour ? <Tour key={tourRun} tab={tab} setTab={setTab} onClose={() => setTour(false)} /> : null}
+      {tour && tour !== "home" ? <Tour key={tourRun} id={tour} at={tourAt} tab={tab} setTab={setTab} onClose={() => setTour(null)} onMore={(next) => startTour(next)} /> : null}
     </div>
   );
 }

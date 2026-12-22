@@ -6139,3 +6139,288 @@ button.pb-chip--go:hover {
   justify-self: start;
   font-size: 13px;
 }
+
+/* ------------------------------------------------------------------ */
+/* Home explains itself; Walk me through                               */
+/* ------------------------------------------------------------------ */
+.pb-home__head h1 {
+  font-size: 32px;
+  letter-spacing: -0.01em;
+}
+.pb-home__tourlink {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ag-navy);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.pb-home__tourlink:hover {
+  text-decoration-thickness: 2px;
+}
+/* What the Studio makes: five plain cards that are also the filter */
+.pb-home__makes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-5, 20px) 0 var(--space-2);
+}
+.pb-home__makes button {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: var(--space-3);
+  row-gap: 2px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ag-silver-40);
+  background: var(--ag-white);
+  color: var(--ag-charcoal);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--motion-micro) var(--ease-enter), box-shadow var(--motion-micro) var(--ease-enter);
+}
+.pb-home__makes button i {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--ag-cyan-12);
+  color: var(--ag-navy);
+}
+.pb-home__makes button b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--ag-navy);
+}
+.pb-home__makes button small {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--ag-gray);
+}
+.pb-home__n {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eceded;
+  color: var(--ag-charcoal);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.pb-home__makes button:hover {
+  border-color: var(--ag-navy);
+}
+.pb-home__makes button[aria-pressed="true"] {
+  border-color: var(--ag-navy);
+  box-shadow: inset 0 0 0 1px var(--ag-navy);
+}
+.pb-home__makes button[aria-pressed="true"] i {
+  background: var(--ag-navy);
+  color: var(--ag-white);
+}
+.pb-home__bar h2 {
+  margin: 0 var(--space-2) 0 0;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--ag-navy);
+}
+@media (max-width: 700px) {
+  .pb-home__head h1 {
+    font-size: 26px;
+  }
+  /* On a phone the cards fold down to their names */
+  .pb-home__makes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .pb-home__makes button {
+    display: inline-flex;
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+  .pb-home__makes button i,
+  .pb-home__makes button small {
+    display: none;
+  }
+  .pb-home__bar h2 {
+    flex-basis: 100%;
+  }
+}
+
+/* Walk me through: the button and its menu */
+.pb-guide__btn {
+  position: relative;
+}
+.pb-guide__btn.is-new::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ag-cyan);
+  box-shadow: 0 0 0 2px var(--ag-navy);
+}
+.pb-guide__btn.is-on {
+  background: rgba(255, 255, 255, 0.16);
+}
+.pb-menu__list.pb-guide__list {
+  min-width: 320px;
+  max-width: calc(100vw - 24px);
+}
+.pb-guide__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 8px 12px 6px;
+  color: var(--ag-navy);
+}
+.pb-guide__head b {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 15px;
+}
+.pb-guide__head span {
+  font-size: 12px;
+  color: var(--ag-gray);
+}
+.pb-guide__bar {
+  height: 4px;
+  margin: 0 12px 6px;
+  border-radius: 2px;
+  background: #eceded;
+  overflow: hidden;
+}
+.pb-guide__bar i {
+  display: block;
+  height: 100%;
+  background: var(--ag-navy);
+  transition: width var(--motion-part) var(--ease-enter);
+}
+.pb-menu__list button.pb-guide__row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.pb-guide__row > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pb-guide__row em {
+  flex: none;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ag-gray);
+}
+.pb-guide__row--resume {
+  background: var(--ag-cyan-12);
+}
+.pb-guide__row--resume em {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ag-navy);
+  color: var(--ag-white);
+}
+.pb-guide__tick {
+  color: var(--ag-navy);
+}
+.pb-guide__tick::before {
+  content: "✓ ";
+  font-weight: 800;
+}
+.pb-guide__opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: 6px;
+  padding: 10px 12px 6px;
+  border-top: 1px solid var(--ag-silver-40);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ag-charcoal);
+  cursor: pointer;
+}
+.pb-guide__opt input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ag-navy);
+}
+/* A last card can offer the next tour */
+.pb-tour__more {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ag-navy);
+  background: var(--ag-white);
+  color: var(--ag-navy);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+.pb-tour__more:hover {
+  background: var(--ag-cyan-12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-home__makes button,
+  .pb-guide__bar i {
+    transition: none;
+  }
+}
+/* What comes with every piece: one quiet line, read at a glance */
+.pb-home__builtin {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 6px var(--space-3);
+  margin: var(--space-3) 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--ag-gray);
+}
+.pb-home__builtin li {
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.4;
+  gap: 6px;
+}
+.pb-home__builtin svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ag-navy);
+}
+.pb-home__builtin b {
+  color: var(--ag-charcoal);
+}
+.pb-home__bar {
+  margin-top: 0;
+}
+.pb-guide__more {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--ag-silver-40);
+}

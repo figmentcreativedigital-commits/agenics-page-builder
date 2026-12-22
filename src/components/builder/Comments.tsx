@@ -31,7 +31,7 @@ export function CommentsButton() {
   }, [pid, status]);
   if (!pid || !cloudOn(status)) return null;
   return (
-    <button type="button" className={`pb-topicon pb-cbtn ${open ? "is-on" : ""}`} aria-label={n ? `Comments, ${n} open` : "Comments"} aria-expanded={open} title="Comments (C)" onClick={() => useComments.setState({ open: !open })}>
+    <button type="button" data-tour="comments" className={`pb-topicon pb-cbtn ${open ? "is-on" : ""}`} aria-label={n ? `Comments, ${n} open` : "Comments"} aria-expanded={open} title="Comments (C)" onClick={() => useComments.setState({ open: !open })}>
       <Bubble />
       {n ? <span className="pb-cbtn__n">{n}</span> : null}
     </button>
