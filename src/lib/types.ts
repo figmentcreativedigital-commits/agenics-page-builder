@@ -14,7 +14,8 @@ export type ModuleType =
   | "grid"
   | "audience"
   | "statement"
-  | "story";
+  | "story"
+  | "posts";
 
 export type CtaVal = { label: string; href: string };
 

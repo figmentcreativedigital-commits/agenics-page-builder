@@ -8,6 +8,7 @@ import { TEXT_COLORS } from "./ink";
 import { blobToDataUrl, dataUrlToBlob, getImageBlob, putImage } from "./images";
 import { BACKGROUNDS, IMAGE_KINDS, MODULES, bgOf, isShown, moduleFields } from "./modules";
 import { expand, getAt, itemNumber, slugify, uid } from "./path";
+import { postsSnippet, type PostsData } from "./blog";
 import { plainText } from "./richtext";
 import { trackingBrief, trackingCsv, useRules } from "./tracking";
 import type { CtaVal, ImageVal, PageDoc } from "./types";
@@ -171,6 +172,35 @@ export function downloadBrief(page: PageDoc) {
   download(new Blob([buildBrief(page)], { type: "text/markdown" }), `${baseName(page)}-brief.md`);
 }
 
+/** The post list as one paste for a code block: styles, every post, schema and the filter script. */
+export function buildPostsCode(page: PageDoc): string | null {
+  const slots = imageSlots(page);
+  const parts = page.modules
+    .map((m, mi) => {
+      if (m.type !== "posts") return null;
+      const data = m.data as unknown as PostsData;
+      return postsSnippet(
+        data,
+        {
+          hidden: m.hidden,
+          bg: bgOf(m) ?? undefined,
+          // An image with a web address is used as it is. One that only exists as a file in the Studio
+          // gets its handoff file name, to be swapped for wherever the website stores it.
+          imageUrl: (im, _post, i) => (im?.src && /^https?:\/\//.test(im.src) ? im.src : im?.id ? `REPLACE-WITH-IMAGE-ADDRESS/${slots.find((s) => s.moduleIndex === mi && s.path === `posts.${i}.image`)?.file ?? "image.jpg"}` : ""),
+        },
+        `https://www.agenics.com/${page.slug || "blog"}`,
+        page.seoTitle || page.name,
+      );
+    })
+    .filter(Boolean);
+  return parts.length ? parts.join("\n\n") : null;
+}
+
+export function downloadPostsCode(page: PageDoc) {
+  const code = buildPostsCode(page);
+  if (code) download(new Blob([code], { type: "text/html" }), `${baseName(page)}-post-list.html`);
+}
+
 export async function downloadHandoffZip(page: PageDoc) {
   const zip = new JSZip();
   zip.file("brief.md", buildBrief(page));
@@ -180,6 +210,8 @@ export async function downloadHandoffZip(page: PageDoc) {
     const blob = await slotBlob(s.image);
     if (blob) folder.file(s.file, blob);
   }
+  const postsCode = buildPostsCode(page);
+  if (postsCode) zip.file("post-list.html", postsCode);
   zip.file("page.json", JSON.stringify({ format: FORMAT, page: withoutShare(page) }, null, 2));
   if (page.tracking?.links.length) zip.file("tracked-links.csv", trackingCsv(useRules.getState().taxonomy, page));
   const out = await zip.generateAsync({ type: "blob" });

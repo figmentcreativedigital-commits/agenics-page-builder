@@ -187,6 +187,27 @@ function draw(type: ModuleType, v?: string): ReactElement {
           ))}
         </>
       );
+    case "posts":
+      return (
+        <>
+          <rect width="160" height="96" fill={WHITE} />
+          <rect x={12} y={8} width={136} height={24} rx={3} fill={NAVY} />
+          <rect x={12} y={8} width={48} height={24} rx={3} fill="#DCE6EE" />
+          {L(66, 14, 40, WHITE, 3)}
+          {L(66, 22, 60, WHITE, 2)}
+          {[0, 1, 2].map((i) => (
+            <rect key={`c${i}`} x={12 + i * 26} y={37} width={22} height={7} rx={3.5} fill={i ? WHITE : NAVY} stroke={SILVER} />
+          ))}
+          {[0, 1, 2].map((i) => (
+            <g key={i}>
+              <rect x={12 + i * 47} y={50} width={42} height={40} rx={3} fill={WHITE} stroke={SILVER} />
+              <rect x={12 + i * 47} y={50} width={42} height={18} rx={3} fill="#DCE6EE" />
+              <rect x={16 + i * 47} y={72} width={14} height={4} rx={2} fill={CYAN12} />
+              {L(16 + i * 47, 80, 30, NAVY, 3)}
+            </g>
+          ))}
+        </>
+      );
     case "resources":
       return (
         <>

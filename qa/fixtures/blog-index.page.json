@@ -1,0 +1,268 @@
+{
+ "format": "agenics-page-builder@1",
+ "page": {
+  "id": "qa-blog",
+  "name": "Made-up blog",
+  "slug": "made-up-blog",
+  "seoTitle": "Made-up blog for testers | Made-up Lab",
+  "metaDescription": "A made-up description that is long enough to satisfy the checker, written only for the test suite, and it says nothing real about anyone at all here.",
+  "recipe": "blog",
+  "modules": [
+   {
+    "uid": "qa-hero",
+    "type": "hero",
+    "variant": "photo",
+    "hidden": [
+     "body",
+     "cta2"
+    ],
+    "data": {
+     "eyebrow": "Made-up blog",
+     "h1": "A made-up headline",
+     "sub": "A made-up line under it.",
+     "body": "",
+     "cta1": {
+      "label": "See the posts",
+      "href": "#posts"
+     },
+     "cta2": {
+      "label": "",
+      "href": ""
+     },
+     "image": {
+      "id": null,
+      "alt": "Made-up hero",
+      "src": "/examples/st108/st108-hero-sterilizer-16x9.jpg",
+      "name": "h.jpg"
+     }
+    }
+   },
+   {
+    "uid": "qa-posts",
+    "type": "posts",
+    "variant": "default",
+    "anchor": "posts",
+    "data": {
+     "h2": "All made-up posts",
+     "featuredLabel": "Made-up pick",
+     "searchLabel": "Search posts",
+     "posts": [
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture 1",
+        "src": "/examples/st108/st108-sterilizer-chamber-3x2.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up post 01 about pumps",
+       "excerpt": "A made-up line saying what post 1 covers.",
+       "href": "/made-up/post-01",
+       "topic": "Rules",
+       "audience": "Clinics",
+       "author": "Made-up Lab",
+       "date": "2026-01-10",
+       "read": "3 min read"
+      },
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture 2",
+        "src": "/examples/st108/st108-hero-sterilizer-16x9.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up post 02 about filters",
+       "excerpt": "A made-up line saying what post 2 covers.",
+       "href": "/made-up/post-02",
+       "topic": "How-to",
+       "audience": "Clinics",
+       "author": "Ana Made-up",
+       "date": "2026-02-11",
+       "read": "4 min read"
+      },
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture 3",
+        "src": "/examples/st108/st108-sterilizer-chamber-3x2.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up post 03 about filters",
+       "excerpt": "A made-up line saying what post 3 covers.",
+       "href": "/made-up/post-03",
+       "topic": "Rules",
+       "audience": "Workshops",
+       "author": "Made-up Lab",
+       "date": "2026-03-12",
+       "read": "5 min read"
+      },
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture 4",
+        "src": "/examples/st108/st108-hero-sterilizer-16x9.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up post 04 about pumps",
+       "excerpt": "A made-up line saying what post 4 covers.",
+       "href": "/made-up/post-04",
+       "topic": "Product news",
+       "audience": "Clinics",
+       "author": "Ana Made-up",
+       "date": "2026-04-13",
+       "read": "6 min read"
+      },
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture 5",
+        "src": "/examples/st108/st108-sterilizer-chamber-3x2.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up post 05 about filters",
+       "excerpt": "A made-up line saying what post 5 covers.",
+       "href": "/made-up/post-05",
+       "topic": "How-to",
+       "audience": "Both",
+       "author": "Made-up Lab",
+       "date": "2026-05-14",
+       "read": "7 min read"
+      },
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture 6",
+        "src": "/examples/st108/st108-hero-sterilizer-16x9.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up post 06 about filters",
+       "excerpt": "A made-up line saying what post 6 covers.",
+       "href": "/made-up/post-06",
+       "topic": "Rules",
+       "audience": "Clinics",
+       "author": "Ana Made-up",
+       "date": "2026-06-15",
+       "read": "8 min read"
+      },
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture 7",
+        "src": "/examples/st108/st108-sterilizer-chamber-3x2.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up post 07 about pumps",
+       "excerpt": "A made-up line saying what post 7 covers.",
+       "href": "/made-up/post-07",
+       "topic": "How-to",
+       "audience": "Workshops",
+       "author": "Made-up Lab",
+       "date": "2026-07-16",
+       "read": "9 min read"
+      },
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture 8",
+        "src": "/examples/st108/st108-hero-sterilizer-16x9.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up post 08 about filters",
+       "excerpt": "A made-up line saying what post 8 covers.",
+       "href": "/made-up/post-08",
+       "topic": "Product news",
+       "audience": "Clinics",
+       "author": "Ana Made-up",
+       "date": "2026-08-17",
+       "read": "10 min read"
+      },
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture 9",
+        "src": "/examples/st108/st108-sterilizer-chamber-3x2.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up post 09 about filters",
+       "excerpt": "A made-up line saying what post 9 covers.",
+       "href": "/made-up/post-09",
+       "topic": "How-to",
+       "audience": "Clinics",
+       "author": "Made-up Lab",
+       "date": "2026-09-18",
+       "read": "11 min read"
+      },
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture 10",
+        "src": "/examples/st108/st108-hero-sterilizer-16x9.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up post 10 about pumps",
+       "excerpt": "A made-up line saying what post 10 covers.",
+       "href": "/made-up/post-10",
+       "topic": "Rules",
+       "audience": "Workshops",
+       "author": "Ana Made-up",
+       "date": "2026-10-19",
+       "read": "12 min read"
+      },
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture 11",
+        "src": "/examples/st108/st108-sterilizer-chamber-3x2.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up post 11 about filters",
+       "excerpt": "A made-up line saying what post 11 covers.",
+       "href": "/made-up/post-11",
+       "topic": "How-to",
+       "audience": "Clinics",
+       "author": "Made-up Lab",
+       "date": "2026-11-20",
+       "read": "13 min read"
+      },
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture 12",
+        "src": "/examples/st108/st108-hero-sterilizer-16x9.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up post 12 about filters",
+       "excerpt": "A made-up line saying what post 12 covers.",
+       "href": "/made-up/post-12",
+       "topic": "Rules",
+       "audience": "Clinics",
+       "author": "Ana Made-up",
+       "date": "2026-12-21",
+       "read": "14 min read"
+      }
+     ]
+    }
+   },
+   {
+    "uid": "qa-cta",
+    "type": "cta",
+    "variant": "button",
+    "hidden": [
+     "assure",
+     "phone"
+    ],
+    "data": {
+     "h2": "A made-up next step",
+     "line": "A made-up line.",
+     "assure": "",
+     "cta": {
+      "label": "Do the thing",
+      "href": "/made-up"
+     },
+     "phone": ""
+    }
+   }
+  ],
+  "createdAt": 1,
+  "updatedAt": 2
+ }
+}

@@ -55,11 +55,19 @@ export const RECIPES: Recipe[] = [
     modules: ["hero", "explainer:numbered", "grid:split", "products", "grid:cols-3", "audience", "statement", "story", "faq", "cta"],
   },
   {
+    id: "blog",
+    name: "Blog index",
+    useFor: "Every article in one list, with a featured post, filters and search",
+    replaces: "/blog, one long feed with no filters",
+    modules: ["hero", "posts", "cta"],
+  },
+  {
     id: "master",
     name: "Master template (all 16 modules)",
-    useFor: "Reference: every module in order, to copy from",
+    useFor: "Reference: every page module in order, to copy from",
     replaces: "",
-    modules: LIBRARY.flatMap((g) => g.types),
+    // The post list is a page of its own (the Blog index layout), not a section to copy
+    modules: LIBRARY.flatMap((g) => g.types).filter((t) => t !== "posts"),
   },
   {
     id: "blank",

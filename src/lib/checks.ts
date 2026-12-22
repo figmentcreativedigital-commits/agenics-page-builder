@@ -73,9 +73,11 @@ export function checkPage(page: PageDoc): Issue[] {
     out.push({ level: "error", message: `${heroes.length} Hero blocks. Keep one, so the page has one main headline (H1).`, moduleUid: heroes[1].uid });
   if (page.recipe !== "master") {
     if (mods.length > 10) out.push({ level: "warn", message: `${mods.length} blocks is long. Past ten, split the page in two.` });
-    if (mods.length < 6 && page.recipe !== "blank")
+    // A list of posts is a page of its own: short, and nothing to sell on it
+    const index = mods.some((m) => m.type === "posts");
+    if (mods.length < 6 && page.recipe !== "blank" && !index)
       out.push({ level: "warn", message: `Only ${mods.length} blocks. Most pages use six to ten.` });
-    if (page.recipe !== "hub" && !mods.some((m) => m.type === "proof"))
+    if (page.recipe !== "hub" && !index && !mods.some((m) => m.type === "proof"))
       out.push({ level: "warn", message: "No Testimonial yet. Pages that sell work better with one customer voice." });
   }
 
