@@ -66,15 +66,17 @@ export function checkPage(page: PageDoc): Issue[] {
     out.push({ level: "error", message: "The page is empty. Add a Hero block to start." });
     return out;
   }
-  if (mods[0].type !== "hero") out.push({ level: "error", message: "Start the page with a Hero block." });
+  // A blog post opens with its own header, which holds the page's H1
+  const article = mods.some((m) => m.type === "arthead");
+  if (mods[0].type !== "hero" && mods[0].type !== "arthead") out.push({ level: "error", message: "Start the page with a Hero block." });
   if (mods[mods.length - 1].type !== "cta") out.push({ level: "error", message: "End the page with a Call to action block." });
-  const heroes = mods.filter((m) => m.type === "hero");
+  const heroes = mods.filter((m) => m.type === "hero" || m.type === "arthead");
   if (heroes.length > 1)
     out.push({ level: "error", message: `${heroes.length} Hero blocks. Keep one, so the page has one main headline (H1).`, moduleUid: heroes[1].uid });
   if (page.recipe !== "master") {
-    if (mods.length > 10) out.push({ level: "warn", message: `${mods.length} blocks is long. Past ten, split the page in two.` });
+    if (mods.length > 10 && !article) out.push({ level: "warn", message: `${mods.length} blocks is long. Past ten, split the page in two.` });
     // A list of posts is a page of its own: short, and nothing to sell on it
-    const index = mods.some((m) => m.type === "posts");
+    const index = article || mods.some((m) => m.type === "posts");
     if (mods.length < 6 && page.recipe !== "blank" && !index)
       out.push({ level: "warn", message: `Only ${mods.length} blocks. Most pages use six to ten.` });
     if (page.recipe !== "hub" && !index && !mods.some((m) => m.type === "proof"))

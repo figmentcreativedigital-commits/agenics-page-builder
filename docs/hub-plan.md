@@ -67,6 +67,7 @@ One-pagers, ads and distributor banners from `studio-plan.md` follow phase 2, on
 | December 22 | Client review: a switch per project, a link, a read-only view for the view-only passcode with comments, replies, resolve and one-click Approve; the client shows to the team as a face in the bar |
 | December 22 | Home says what the Studio makes and what comes with it; Walk me through lists three short tours (Home, inside a project, the page tools) with done and resume; Help folded into it |
 | December 22 | Post list block (M17) and the Blog index layout, for the custom blog brief: featured post, topic and audience filters, search, Load more, filters in the address, every post in the HTML, Blog schema, one-paste code export |
+| December 22 | Article blocks (M18 to M24) and the Article template layout: header with dates and share, key takeaways, contents, sections, sources, related posts, signup; one-paste article code with BlogPosting, BreadcrumbList and FAQPage schema. Fixed the Review button in the page tools row, which a later style had left blank |
 
 ## On par with onDiem Studio, and past it
 

@@ -6109,33 +6109,33 @@ button.pb-chip--go:hover {
 }
 
 /* In the comments: whether clients can see this project */
-.pb-review {
+.pb-clientreview {
   display: grid;
   gap: 6px;
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--ag-silver-40);
 }
-.pb-review.is-on {
+.pb-clientreview.is-on {
   background: var(--ag-cyan-12);
 }
-.pb-review__row {
+.pb-clientreview__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
 }
-.pb-review__row span {
+.pb-clientreview__row span {
   display: grid;
   font-size: 13px;
   color: var(--ag-charcoal);
 }
-.pb-review__row b {
+.pb-clientreview__row b {
   color: var(--ag-navy);
 }
-.pb-review .pb-switch.is-on {
+.pb-clientreview .pb-switch.is-on {
   background: var(--ag-navy);
 }
-.pb-review .pb-linkbtn {
+.pb-clientreview .pb-linkbtn {
   justify-self: start;
   font-size: 13px;
 }

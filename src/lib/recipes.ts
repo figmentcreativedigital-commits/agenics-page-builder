@@ -62,12 +62,19 @@ export const RECIPES: Recipe[] = [
     modules: ["hero", "posts", "cta"],
   },
   {
+    id: "article",
+    name: "Article template",
+    useFor: "A blog post: takeaways first, question headings, a table, FAQ, sources, one product call to action",
+    replaces: "Squarespace blog posts, one long text block each",
+    modules: ["arthead", "takeaways", "contents", "prose", "prose", "compare", "prose:h3", "faq", "sources", "related", "signup", "cta:button"],
+  },
+  {
     id: "master",
     name: "Master template (all 16 modules)",
     useFor: "Reference: every page module in order, to copy from",
     replaces: "",
     // The post list is a page of its own (the Blog index layout), not a section to copy
-    modules: LIBRARY.flatMap((g) => g.types).filter((t) => t !== "posts"),
+    modules: LIBRARY.filter((g) => g.category !== "Articles").flatMap((g) => g.types).filter((t) => t !== "posts"),
   },
   {
     id: "blank",

@@ -67,7 +67,7 @@ export default async function review(browser) {
   await a.page.evaluate(() => document.activeElement?.blur?.());
   await a.page.keyboard.press("c");
   await wait(a.page, 500);
-  const off = await a.page.locator(".pb-review").innerText();
+  const off = await a.page.locator(".pb-clientreview").innerText();
   await a.page.getByRole("switch", { name: /Client review is off/ }).click();
   await wait(a.page, 300);
   await a.page.getByRole("button", { name: "Copy the review link" }).click();
