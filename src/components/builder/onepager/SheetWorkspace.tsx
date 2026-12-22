@@ -1,5 +1,6 @@
 "use client";
 
+import { fileBase } from "@/lib/hub";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useEmailUi } from "@/lib/email/ui";
 import { checkSheet, renderSheet } from "@/lib/onepager/render";
@@ -95,7 +96,8 @@ export function SheetWorkspace() {
     const f = document.createElement("iframe");
     f.setAttribute("aria-hidden", "true");
     f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
-    f.srcdoc = renderSheet(sheet, { origin });
+    // Titled with its file name, so the browser offers the name the rep hub links to
+    f.srcdoc = renderSheet(sheet, { origin, title: fileBase(sheet) });
     f.onload = () => {
       f.contentWindow?.focus();
       f.contentWindow?.print();

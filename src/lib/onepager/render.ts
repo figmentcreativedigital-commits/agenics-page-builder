@@ -128,6 +128,8 @@ export interface SheetRender {
   /** The editor: every section is clickable. */
   editor?: boolean;
   selected?: string | null;
+  /** The page's title. A browser offers it as the PDF's file name. */
+  title?: string;
 }
 
 /** The whole page, ready for an iframe or the printer. */
@@ -144,7 +146,7 @@ export function renderSheet(sheet: SheetDoc, opts: SheetRender = {}): string {
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>${esc(sheet.name)}</title>
+<title>${esc(opts.title ?? sheet.name)}</title>
 <style>${CSS}</style>
 </head>
 <body>

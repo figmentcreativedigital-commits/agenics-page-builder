@@ -19,6 +19,7 @@ import { ImageLibrary } from "./ImageLibrary";
 import { Home, type OpenAt } from "./Home";
 import { CampaignWorkspace } from "./campaign/CampaignWorkspace";
 import { Palette } from "./Palette";
+import { HubWorkspace } from "./hub/HubWorkspace";
 import { EmailWorkspace } from "./email/EmailWorkspace";
 import { SheetWorkspace } from "./onepager/SheetWorkspace";
 import { Tracker } from "./onepager/Tracker";
@@ -259,6 +260,11 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
     { id: "phone", label: "Phone" },
   ];
 
+  // On a narrow screen the parts scroll sideways; the chosen one is kept in sight
+  useEffect(() => {
+    document.querySelector('.pb-worksw [aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [workspace]);
+
   return (
     <header className="pb-top pb-top--work">
       <div className="pb-top__main">
@@ -338,6 +344,19 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
               }}
             >
               <Icon name="review" size={15} /> Tracker<span className="pb-worksw__n">{page.tasks?.length ?? 0}</span>
+            </button>
+          ) : null}
+          {page.sheets?.length || workspace === "hub" ? (
+            <button
+              type="button"
+              aria-pressed={workspace === "hub"}
+              title="The page dealer reps open to get the one-pagers"
+              onClick={() => {
+                setPreview(false);
+                setUi({ workspace: "hub", selected: null });
+              }}
+            >
+              <Icon name="grid" size={15} /> Rep hub
             </button>
           ) : null}
         </div>
@@ -463,7 +482,7 @@ const SHORTCUTS: [string, string][] = [
   ["Actions for the selected block", "⇧F10"],
   ["Jump to any email, graphic, project or action", "⌘K"],
   ["Preview on / off", "P"],
-  ["Go to Campaign, Page, Email, One-pagers, Social, Tracker", "⌥1 to ⌥6"],
+  ["Go to Campaign, Page, Email, One-pagers, Social, Tracker, Rep hub", "⌥1 to ⌥7"],
   ["Deselect · close", "Esc"],
   ["This list", "?"],
 ];
@@ -566,10 +585,10 @@ export function Builder() {
         return;
       }
       // ⌥1 to ⌥6 go to a part of the project, from any part: Campaign, Page, Email, One-pagers, Social, Tracker
-      if (e.altKey && !mod && !typing && /^Digit[1-6]$/.test(e.code) && !document.querySelector(".pb-home, .pb-modal")) {
+      if (e.altKey && !mod && !typing && /^Digit[1-7]$/.test(e.code) && !document.querySelector(".pb-home, .pb-modal")) {
         e.preventDefault();
         s.setPreview(false);
-        useEmailUi.getState().set({ workspace: (["campaign", "page", "email", "sheets", "social", "tracker"] as const)[+e.code.slice(5) - 1], selected: null });
+        useEmailUi.getState().set({ workspace: (["campaign", "page", "email", "sheets", "social", "tracker", "hub"] as const)[+e.code.slice(5) - 1], selected: null });
         return;
       }
       // In an email, only undo and redo come from here; the email editor has its own keys
@@ -718,6 +737,8 @@ export function Builder() {
         <SheetWorkspace />
       ) : workspace === "social" ? (
         <SocialWorkspace />
+      ) : workspace === "hub" ? (
+        <HubWorkspace />
       ) : workspace === "campaign" ? (
         <CampaignWorkspace />
       ) : workspace === "tracker" ? (

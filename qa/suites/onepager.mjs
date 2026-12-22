@@ -92,7 +92,7 @@ export default async function onepager(browser) {
   await page.getByRole("button", { name: "Download PDF" }).click();
   await wait(page, 800);
   const printed = await page.evaluate(() => window.__printed);
-  check("Download PDF prints the sheet alone, named after it, with no editor marks", printed.length === 1 && printed[0].title === "Made-up one-pager" && printed[0].marks === 0 && printed[0].h1 === "A new made-up title", JSON.stringify(printed));
+  check("Download PDF prints the sheet alone, titled with its file name, with no editor marks", printed.length === 1 && printed[0].title === "made-up-one-pager" && printed[0].marks === 0 && printed[0].h1 === "A new made-up title", JSON.stringify(printed));
 
   await page.addScriptTag({ path: AXE });
   const axe = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] }, resultTypes: ["violations"] })).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" ; ")}`));
