@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useEffect, useRef } from "react";
+import { POSTS_CSS, POSTS_JS, PAGE_SIZE, audiencesOf, newestFirst, showDate, slugTag, tagSet, tagsOf, validDate, type PostVal } from "@/lib/blog";
 import { getAt, publicHref } from "@/lib/path";
 import { useBuilder } from "@/lib/store";
 import type { ModuleType } from "@/lib/types";
@@ -643,6 +644,247 @@ function Story() {
   );
 }
 
+/* M17 ---------------------------------------------------------------- */
+function PostLink({ index }: { index: number }) {
+  const { data, uid } = useMod();
+  const update = useBuilder((s) => s.updateField);
+  const href = String(getAt(data, `posts.${index}.href`) ?? "");
+  return (
+    <label className="agx-doclink" onClick={(e) => e.stopPropagation()}>
+      <input
+        type="text"
+        value={href}
+        placeholder="Paste the post's link"
+        aria-label="Post link"
+        data-missing={!href ? "true" : undefined}
+        onChange={(e) => update(uid, `posts.${index}.href`, e.target.value.trim())}
+      />
+    </label>
+  );
+}
+
+function SearchGlyph() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="9" cy="9" r="5.5" />
+      <path d="M13.5 13.5L17 17" />
+    </svg>
+  );
+}
+
+/** The post list. Editing: every post in the order written, the first one featured. Otherwise: as the
+    website shows it, newest first, with the same script the exported code carries. */
+function Posts() {
+  const { data, editing } = useMod();
+  const posts = list(data, "posts") as PostVal[];
+  const featOn = useShown("featuredLabel") && posts.length > 1;
+  const searchOn = useShown("searchLabel");
+  const audOn = useShown("posts.0.audience");
+  const excerptOn = useShown("posts.0.excerpt");
+  const authorOn = useShown("posts.0.author");
+  const readOn = useShown("posts.0.read");
+  const audiences = audOn ? tagSet(posts, "audience") : [];
+  const topics = tagSet(posts, "topic");
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (editing || !root.current) return;
+    // The same script the website gets; it only hides and shows what is already drawn
+    new Function("root", POSTS_JS)(root.current);
+  }, [editing]);
+
+  const tools = (live: boolean) => {
+    const chip = (kind: string, label: string, value: string, on = false) =>
+      live ? (
+        <a key={value} className="agb-chip" href={value ? `?${kind}=${value}` : "?"} data-agb-chip={kind} data-value={value} aria-current={on ? "true" : undefined}>
+          {label}
+        </a>
+      ) : (
+        <span key={value} className="agb-chip" aria-current={on ? "true" : undefined}>
+          {label}
+        </span>
+      );
+    if (!searchOn && audiences.length < 2 && topics.length < 2) return null;
+    return (
+      <div className="agb-tools">
+        {searchOn ? (
+          live ? (
+            <form className="agb-search" role="search" onSubmit={(e) => e.preventDefault()}>
+              <label className="agb-sr" htmlFor="agb-q">
+                {String(data.searchLabel || "Search articles")}
+              </label>
+              <SearchGlyph />
+              <input id="agb-q" type="search" name="q" placeholder={String(data.searchLabel || "Search articles")} autoComplete="off" data-agb-q />
+            </form>
+          ) : (
+            <div className="agb-search agb-search--edit">
+              <SearchGlyph />
+              <T path="searchLabel" as="span" className="agb-search__fake" />
+            </div>
+          )
+        ) : null}
+        {audiences.length > 1 ? (
+          <div className="agb-row" role="group" aria-label="Audience">
+            <span className="agb-row__label" aria-hidden="true">
+              For
+            </span>
+            {chip("audience", "Everyone", "", true)}
+            {audiences.map((a) => chip("audience", a, slugTag(a)))}
+          </div>
+        ) : null}
+        {topics.length > 1 ? (
+          <div className="agb-row" role="group" aria-label="Topic">
+            <span className="agb-row__label" aria-hidden="true">
+              Topic
+            </span>
+            {chip("topic", "All topics", "", true)}
+            {topics.map((x) => chip("topic", x, slugTag(x)))}
+          </div>
+        ) : null}
+        {!live ? <Note>Filters build themselves from each post&apos;s Topic and Audience · Preview (P) to try them</Note> : null}
+      </div>
+    );
+  };
+
+  if (editing) {
+    const card = (i: number, featured: boolean) => (
+      <div className={featured ? "agb-feat agx-item" : "agb-card agx-item"} key={i}>
+        <Img path={`posts.${i}.image`} className={featured ? "agb-feat__img" : "agb-card__img"} />
+        <div className={featured ? "agb-feat__body" : "agb-card__body"}>
+          {featured ? <T path="featuredLabel" as="p" className="agb-feat__label" /> : null}
+          <div className="agb-tags">
+            <T path={`posts.${i}.topic`} as="span" className="agb-tag" note={i === 0} />
+            <T path={`posts.${i}.audience`} as="span" className="agb-tag agb-tag--aud" note={i === 0} />
+          </div>
+          <T path={`posts.${i}.title`} as="h3" className={featured ? "agb-feat__title" : "agb-card__title"} note={i === 0} />
+          <T path={`posts.${i}.excerpt`} as="p" className={featured ? "agb-feat__excerpt" : "agb-card__excerpt"} note={i === 0} />
+          <p className="agb-meta agb-meta--edit">
+            <T path={`posts.${i}.author`} note={i === 0} />
+            <T path={`posts.${i}.date`} note={i === 0} />
+            <T path={`posts.${i}.read`} note={i === 0} />
+          </p>
+          <PostLink index={i} />
+        </div>
+        <ItemRemove group="posts" index={i} />
+      </div>
+    );
+    return (
+      <Section label="Articles">
+        <style>{POSTS_CSS}</style>
+        <div className="agx-wrap">
+          <div className="agb agb--edit">
+            <div className="agb-head">
+              <T path="h2" as="h2" className="agb-h2" />
+              <p className="agb-count">{posts.length === 1 ? "1 article" : `${posts.length} articles`}</p>
+            </div>
+            {featOn ? card(0, true) : null}
+            {tools(false)}
+            <div className="agb-grid">{posts.map((_, i) => (featOn && i === 0 ? null : card(i, false)))}</div>
+            <ItemAdd group="posts" />
+            <Note>The first post is the featured one · on the website the rest sort newest first, {PAGE_SIZE} at a time</Note>
+          </div>
+        </div>
+      </Section>
+    );
+  }
+
+  const featured = featOn ? posts[0] : null;
+  const sorted = newestFirst(posts.map((p, i) => ({ ...p, i })));
+  const href = (p: PostVal) => {
+    const l = publicHref(p.href);
+    return { href: l.href, ...(l.external ? { target: "_blank", rel: "noreferrer" } : {}) };
+  };
+  const tags = (p: PostVal) => {
+    const all = [...tagsOf(p.topic).map((x) => ({ x, aud: false })), ...(audiences.length ? audiencesOf(p, audiences).map((x) => ({ x, aud: true })) : [])];
+    return all.length ? (
+      <ul className="agb-tags" aria-label="Filed under">
+        {all.map(({ x, aud }) => (
+          <li key={`${aud}${x}`} className={aud ? "agb-tag agb-tag--aud" : "agb-tag"}>
+            {x}
+          </li>
+        ))}
+      </ul>
+    ) : null;
+  };
+  const meta = (p: PostVal) => (
+    <p className="agb-meta">
+      {authorOn && p.author ? <span>{p.author}</span> : null}
+      {p.date ? validDate(p.date) ? <time dateTime={p.date.trim()}>{showDate(p.date)}</time> : <span>{p.date}</span> : null}
+      {readOn && p.read ? <span>{p.read}</span> : null}
+    </p>
+  );
+  const total = posts.length;
+  return (
+    <Section label="Articles">
+      <style>{POSTS_CSS}</style>
+      <div className="agx-wrap">
+        <div className="agb" data-agb data-page-size={PAGE_SIZE} ref={root}>
+          <div className="agb-head">
+            <h2 className="agb-h2">{String(data.h2 ?? "")}</h2>
+            <p className="agb-count" data-agb-count role="status" aria-live="polite">
+              {total === 1 ? "1 article" : `${total} articles`}
+            </p>
+          </div>
+          {featured ? (
+            <article className="agb-feat" data-agb-featured aria-label={String(data.featuredLabel ?? "Featured")}>
+              <Img path="posts.0.image" className="agb-feat__img" />
+              <div className="agb-feat__body">
+                <p className="agb-feat__label">{String(data.featuredLabel ?? "")}</p>
+                {tags(featured)}
+                <h3 className="agb-feat__title">
+                  <a {...href(featured)}>{featured.title}</a>
+                </h3>
+                {excerptOn && featured.excerpt ? <p className="agb-feat__excerpt">{featured.excerpt}</p> : null}
+                {meta(featured)}
+                <a className="agb-feat__go" {...href(featured)} aria-hidden="true" tabIndex={-1}>
+                  Read the article
+                </a>
+              </div>
+            </article>
+          ) : null}
+          {tools(true)}
+          <ul className="agb-grid">
+            {sorted.map((p) => (
+              <li
+                className="agb-card"
+                key={p.i}
+                data-agb-card
+                data-topic={tagsOf(p.topic).map(slugTag).join(" ")}
+                data-audience={audiences.length ? audiencesOf(p, audiences).map(slugTag).join(" ") : ""}
+                data-agb-dup={featured && p.i === 0 ? "" : undefined}
+                hidden={featured && p.i === 0 ? true : undefined}
+              >
+                <article>
+                  <Img path={`posts.${p.i}.image`} className="agb-card__img" />
+                  <div className="agb-card__body">
+                    {tags(p)}
+                    <h3 className="agb-card__title">
+                      <a {...href(p)}>{p.title}</a>
+                    </h3>
+                    {excerptOn && p.excerpt ? <p className="agb-card__excerpt">{p.excerpt}</p> : null}
+                    {meta(p)}
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+          <div className="agb-empty" data-agb-empty hidden>
+            <p>No articles match.</p>
+            <button type="button" className="agb-clear" data-agb-clear>
+              Clear the filters
+            </button>
+          </div>
+          <div className="agb-foot" data-agb-foot hidden>
+            <button type="button" className="agb-more" data-agb-more>
+              Load more
+            </button>
+            <p className="agb-count" data-agb-shown />
+          </div>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
 export const RENDERERS: Record<ModuleType, () => React.ReactElement> = {
   hero: Hero,
   trust: Trust,
@@ -660,4 +902,5 @@ export const RENDERERS: Record<ModuleType, () => React.ReactElement> = {
   audience: Audience,
   statement: Statement,
   story: Story,
+  posts: Posts,
 };

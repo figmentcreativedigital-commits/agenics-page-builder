@@ -776,6 +776,61 @@ const story: ModuleMeta = {
   }),
 };
 
+const postCard = (topic = "[Topic]", audience = "[Audience]") => ({
+  image: img(),
+  title: "[Post title, the way a reader would search for it]",
+  excerpt: "[One or two plain sentences on what the reader will learn.]",
+  href: "",
+  topic,
+  audience,
+  author: "[Author]",
+  date: "[YYYY-MM-DD]",
+  read: "[5 min read]",
+});
+
+const posts: ModuleMeta = {
+  type: "posts",
+  code: "M17",
+  name: "Post list",
+  category: "Lists and grids",
+  status: "optional",
+  summary: "A blog index: a featured post, filters by topic and audience, search and Load more. Every post is in the page's HTML.",
+  squarespace: "One Code block. Export > Post list code, paste it whole. The filters and the search work on what is already in the page.",
+  replaces: "The single long feed on /blog, where categories only open separate pages",
+  variants: [],
+  groups: [{ key: "posts", label: "post", min: 1, max: 60, recMin: 3, recMax: 40, make: () => postCard() }],
+  fields: {
+    h2: { label: "H2", kind: "text", limit: { chars: 40 }, guidance: "What the list is, e.g. All articles" },
+    featuredLabel: { label: "Featured label", kind: "text", limit: { chars: 24 }, guidance: "Over the first post in the list, e.g. Currently trending" },
+    searchLabel: { label: "Search prompt", kind: "text", limit: { chars: 30 }, guidance: "Shown in the empty search box" },
+    "posts.*.image": { label: "Post image", kind: "image", image: "landscape", guidance: "A real photo of the subject. Say what it shows in the description." },
+    "posts.*.title": { label: "Post title", kind: "text", limit: { chars: 90 }, guidance: "The post's own headline" },
+    "posts.*.excerpt": { label: "Excerpt", kind: "text", limit: { words: 28 }, guidance: "What the reader will learn, in one or two sentences" },
+    "posts.*.href": { label: "Post link", kind: "href", guidance: "The post's page" },
+    "posts.*.topic": { label: "Topic", kind: "text", limit: { chars: 40 }, guidance: "One topic from the agreed set. Each topic becomes a filter." },
+    "posts.*.audience": { label: "Audience", kind: "text", limit: { chars: 30 }, guidance: "Dental, Sterile Processing, or Both" },
+    "posts.*.author": { label: "Author", kind: "text", limit: { chars: 40 }, guidance: "A person where there is one" },
+    "posts.*.date": { label: "Date", kind: "text", limit: { chars: 10 }, guidance: "As YYYY-MM-DD. The list sorts on it, newest first." },
+    "posts.*.read": { label: "Read time", kind: "text", limit: { chars: 12 }, guidance: "e.g. 6 min read" },
+  },
+  elements: [
+    el("featuredLabel", "Featured slot"),
+    el("searchLabel", "Search"),
+    el("posts.*.audience", "Audience filter"),
+    el("posts.*.image", "Images"),
+    el("posts.*.excerpt", "Excerpts"),
+    el("posts.*.author", "Authors"),
+    el("posts.*.read", "Read times"),
+  ],
+  backgrounds: ["white", "silver"],
+  defaults: () => ({
+    h2: "[All articles]",
+    featuredLabel: "Currently trending",
+    searchLabel: "Search articles",
+    posts: [postCard(), postCard(), postCard(), postCard()],
+  }),
+};
+
 export const MODULES: Record<ModuleType, ModuleMeta> = {
   hero,
   trust,
@@ -793,9 +848,10 @@ export const MODULES: Record<ModuleType, ModuleMeta> = {
   audience,
   statement,
   story,
+  posts,
 };
 
-/** Code order (M01–M16): spec sheet and the master template. */
+/** Code order (M01–M17): spec sheet and the master template. */
 export const MODULE_ORDER: ModuleType[] = [
   "hero",
   "trust",
@@ -813,6 +869,7 @@ export const MODULE_ORDER: ModuleType[] = [
   "audience",
   "statement",
   "story",
+  "posts",
 ];
 
 /** Library order: grouped the way people look for blocks. */
