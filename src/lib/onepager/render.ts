@@ -80,6 +80,8 @@ body { font-family: "Trebuchet MS", "Lucida Grande", Tahoma, Arial, sans-serif; 
 .sec.is-hero { padding: 0; margin: 0; }
 .sec[data-uid] { cursor: pointer; }
 .sec.is-sel { outline: 2px solid ${C.cyan}; outline-offset: 4px; }
+.sec.has-note { position: relative; }
+.sec.has-note::before { content: var(--notes); position: absolute; top: 0; left: 0; z-index: 2; padding: 2px 8px; background: #FFF3CD; color: #5C4300; border: 1px solid #E0B94A; font: 700 8pt/1.3 Arial, sans-serif; border-radius: 999px; }
 .sec.is-held { position: relative; outline: 2px dashed ${C.cyan}; outline-offset: 4px; cursor: not-allowed; }
 .sec.is-held::after { content: var(--held); position: absolute; top: 0; right: 0; padding: 3px 9px; background: #fff; color: ${C.navy}; border: 2px solid ${C.navy}; font: 700 9pt/1.3 Arial, sans-serif; border-radius: 6px; }
 .hero { background: ${C.navy}; color: #fff; padding: 0.32in 0.6in 0.38in; }
@@ -132,6 +134,8 @@ export interface SheetRender {
   selected?: string | null;
   /** Sections a teammate holds: section id to their name. */
   held?: Record<string, string>;
+  /** Open comments per section. */
+  noted?: Record<string, number>;
   /** The page's title. A browser offers it as the PDF's file name. */
   title?: string;
 }
@@ -143,8 +147,10 @@ export function renderSheet(sheet: SheetDoc, opts: SheetRender = {}): string {
       const inner = section(s);
       if (!inner) return "";
       const holder = opts.editor ? opts.held?.[s.uid] : undefined;
-      const attrs = opts.editor ? ` data-uid="${s.uid}"${holder ? ` style="--held: '${holder.replace(/[^\p{L}\p{N} .,_-]/gu, "").slice(0, 40)} is editing'"` : ""}` : "";
-      return `<div class="sec${s.type === "hero" ? " is-hero" : ""}${opts.editor && opts.selected === s.uid ? " is-sel" : ""}${holder ? " is-held" : ""}"${attrs}>${inner}</div>`;
+      const notes = opts.editor ? opts.noted?.[s.uid] ?? 0 : 0;
+      const vars = `${holder ? `--held: '${holder.replace(/[^\p{L}\p{N} .,_-]/gu, "").slice(0, 40)} is editing';` : ""}${notes ? `--notes: '${notes} ${notes === 1 ? "comment" : "comments"}';` : ""}`;
+      const attrs = opts.editor ? ` data-uid="${s.uid}"${vars ? ` style="${vars}"` : ""}` : "";
+      return `<div class="sec${s.type === "hero" ? " is-hero" : ""}${opts.editor && opts.selected === s.uid ? " is-sel" : ""}${holder ? " is-held" : ""}${notes ? " has-note" : ""}"${attrs}>${inner}</div>`;
     })
     .join("\n");
   return `<!doctype html>

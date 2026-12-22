@@ -1,0 +1,693 @@
+/* The review view: a project the team has put up, read-only, with comments beside it.
+   Its own small set of tokens, the same values as the Studio's, so a client's brand can
+   replace them in one place. */
+.rv {
+  --rv-navy: #004278;
+  --rv-navy-deep: #00355f;
+  --rv-cyan: #00bbf2;
+  --rv-tint: #e0f7fd;
+  --rv-ink: #4a4a4c;
+  --rv-gray: #646b70;
+  --rv-line: #d9dbdd;
+  --rv-ground: #f2f2f3;
+  --rv-fast: 120ms;
+  --rv-part: 240ms;
+  --rv-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--rv-ground);
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--rv-ink);
+}
+.rv *,
+.rv *::before,
+.rv *::after {
+  box-sizing: border-box;
+}
+.rv :focus-visible {
+  outline: 3px solid var(--rv-cyan);
+  outline-offset: 2px;
+}
+.rv-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rv h1,
+.rv h2 {
+  font-family: var(--font-head), Arial, sans-serif;
+  font-weight: 800;
+  color: var(--rv-navy);
+}
+.rv-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 0 16px;
+  background: var(--rv-navy);
+  color: #fff;
+}
+.rv-top > a:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-family: var(--font-head), Arial, sans-serif;
+  font-weight: 800;
+}
+.rv-top img {
+  height: 30px;
+  display: block;
+}
+.rv-top__spacer {
+  flex: 1;
+}
+.rv-top__who {
+  font-size: 13px;
+  color: #d6e8f5;
+}
+.rv-top__link {
+  min-height: 24px;
+  color: #fff;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+.rv-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.rv-btn {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--rv-navy);
+  border-radius: 8px;
+  background: var(--rv-navy);
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color var(--rv-fast) var(--rv-ease);
+}
+.rv-btn:hover:not(:disabled) {
+  background: var(--rv-navy-deep);
+}
+.rv-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.rv-btn--sm {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.rv-btn--ghost,
+.rv-btn--ok {
+  background: #fff;
+  color: var(--rv-navy);
+}
+.rv-btn--ghost:hover:not(:disabled),
+.rv-btn--ok:hover:not(:disabled) {
+  background: var(--rv-tint);
+}
+.rv-link {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--rv-navy);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.rv-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--rv-gray);
+}
+.rv-error {
+  margin: 0;
+  padding: 8px 10px;
+  border-left: 4px solid #b3261e;
+  background: #fdecea;
+  font-size: 14px;
+  color: #7a1c16;
+}
+.rv input:not([type="checkbox"]),
+.rv textarea,
+.rv select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid #8f9396;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: var(--rv-ink);
+}
+.rv textarea {
+  resize: vertical;
+}
+
+/* The door */
+.rv-door {
+  width: min(420px, calc(100% - 32px));
+  margin: 8vh auto;
+  padding: 28px;
+  display: grid;
+  gap: 8px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(0, 66, 120, 0.1);
+  animation: rv-in var(--rv-part) var(--rv-ease) both;
+}
+.rv-door h1 {
+  margin: 0;
+  font-size: 28px;
+}
+.rv-door p {
+  margin: 0 0 8px;
+}
+.rv-door label {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.rv-door .rv-btn {
+  margin-top: 12px;
+}
+@keyframes rv-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes rv-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The list */
+.rv-list {
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+  animation: rv-fade var(--rv-part) var(--rv-ease) both;
+}
+.rv-list h1 {
+  margin: 0 0 16px;
+  font-size: 28px;
+}
+.rv-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.rv-list li button {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid var(--rv-line);
+  border-left: 4px solid var(--rv-cyan);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+  color: var(--rv-ink);
+  cursor: pointer;
+  transition:
+    transform var(--rv-fast) var(--rv-ease),
+    box-shadow var(--rv-fast) var(--rv-ease);
+}
+.rv-list li button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 66, 120, 0.13);
+}
+.rv-list li b {
+  font-family: var(--font-head), Arial, sans-serif;
+  font-size: 18px;
+  color: var(--rv-navy);
+}
+.rv-list li small {
+  font-size: 13px;
+  color: var(--rv-gray);
+}
+.rv-list li i,
+.rv-pieces li i {
+  justify-self: start;
+  padding: 1px 8px;
+  border: 1px solid #e0b94a;
+  border-radius: 999px;
+  background: #fff3cd;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+  color: #5c4300;
+}
+.rv-empty {
+  width: min(560px, calc(100% - 32px));
+  margin: 6vh auto;
+  padding: 24px;
+  border-left: 4px solid var(--rv-cyan);
+  background: #fff;
+}
+.rv-list .rv-empty {
+  margin: 0;
+  width: auto;
+}
+.rv-empty h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+.rv-empty p {
+  margin: 0 0 12px;
+}
+.rv-empty p:last-child {
+  margin: 0;
+}
+.rv-skel {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}
+.rv-skel i {
+  display: block;
+  height: 84px;
+  border-radius: 10px;
+  background: #e4e6e8;
+  animation: rv-breathe 1.4s ease-in-out infinite;
+}
+.rv-skel--cards {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  margin-top: 56px;
+}
+.rv-skel--cards i {
+  height: 120px;
+}
+@keyframes rv-breathe {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* One project: what is in it, the piece, the comments */
+.rv-project {
+  flex: 1;
+  min-height: 0;
+  height: calc(100vh - 56px);
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 380px;
+  animation: rv-fade var(--rv-part) var(--rv-ease) both;
+}
+.rv-pieces {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px 0;
+  border-right: 1px solid var(--rv-line);
+  background: #fff;
+}
+.rv-back {
+  align-self: start;
+  font-size: 13px;
+}
+.rv-pieces h1 {
+  margin: 8px 4px 12px;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.rv-jump {
+  display: none;
+}
+.rv-pieces__list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 32px;
+}
+.rv-pieces h2 {
+  margin: 12px 4px 4px;
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rv-gray);
+}
+.rv-pieces h2 span {
+  font-weight: 400;
+}
+.rv-pieces ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rv-pieces li button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--rv-ink);
+  cursor: pointer;
+}
+.rv-pieces li button:hover {
+  background: var(--rv-ground);
+}
+.rv-pieces li button[aria-current="true"] {
+  background: var(--rv-tint);
+  box-shadow: inset 3px 0 0 var(--rv-navy);
+}
+.rv-pieces li button > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.rv-pieces li b,
+.rv-pieces li small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rv-pieces li b {
+  font-size: 14px;
+  color: var(--rv-navy);
+}
+.rv-pieces li small {
+  font-size: 12px;
+  color: var(--rv-gray);
+}
+.rv-stage {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.rv-stage__bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--rv-line);
+}
+.rv-stage__bar > div:first-child {
+  min-width: 0;
+  display: grid;
+}
+.rv-stage__bar small {
+  font-size: 12px;
+  color: var(--rv-gray);
+}
+.rv-stage__bar b {
+  font-family: var(--font-head), Arial, sans-serif;
+  color: var(--rv-navy);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rv-stage__bar span {
+  font-size: 13px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rv-stage__in {
+  padding: 20px 16px 64px;
+}
+.rv-framed {
+  width: 100%;
+  max-width: 816px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.rv-framed iframe {
+  display: block;
+  border: 0;
+  background: #fff;
+  transform-origin: top left;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.14);
+}
+.rv-graphic {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.rv-graphic canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: #fff;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.14);
+}
+.rv-caption {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: #fff;
+  border-left: 4px solid var(--rv-cyan);
+}
+.rv-caption b {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rv-gray);
+}
+.rv-caption p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+.rv-webpage {
+  max-width: 1280px;
+  margin: 0 auto;
+  background: #fff;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+}
+.rv-comments {
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 16px 48px;
+  border-left: 1px solid var(--rv-line);
+  background: #fff;
+}
+.rv-comments > h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+.rv-name,
+.rv-new {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--rv-ground);
+}
+.rv-name {
+  background: #fff3cd;
+}
+.rv-name label,
+.rv-new label {
+  font-size: 13px;
+}
+.rv-name .rv-row {
+  flex-wrap: nowrap;
+}
+.rv-new label b {
+  color: var(--rv-navy);
+}
+.rv-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.rv-threads {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.rv-none {
+  padding: 16px 0;
+  color: var(--rv-gray);
+}
+.rv-thread {
+  padding: 12px;
+  border: 1px solid var(--rv-line);
+  border-radius: 10px;
+  animation: rv-fade var(--rv-part) var(--rv-ease) both;
+}
+.rv-thread.is-done {
+  background: var(--rv-ground);
+}
+.rv-thread__on {
+  display: block;
+  max-width: 100%;
+  min-height: 24px;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: left;
+  color: var(--rv-navy);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+button.rv-thread__on {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.rv-thread ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.rv-thread ol > li {
+  display: flex;
+  gap: 8px;
+}
+.rv-thread ol > li > div {
+  flex: 1;
+  min-width: 0;
+}
+.rv-face {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+}
+.rv-face.is-client {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--rv-cyan);
+}
+.rv-thread__by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+}
+.rv-thread__by b {
+  color: var(--rv-navy);
+}
+.rv-thread__by span {
+  padding: 0 6px;
+  border: 1px solid var(--rv-navy);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--rv-navy);
+}
+.rv-thread__by time {
+  font-size: 12px;
+  color: var(--rv-gray);
+}
+.rv-thread__text {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rv-thread__reply {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.rv-thread__done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+  .rv-project {
+    height: auto;
+    display: block;
+  }
+  .rv-pieces {
+    padding-bottom: 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--rv-line);
+  }
+  .rv-pieces__list {
+    display: none;
+  }
+  .rv-jump {
+    display: block;
+  }
+  .rv-stage,
+  .rv-comments {
+    overflow: visible;
+    border-left: 0;
+  }
+  .rv-stage__bar {
+    top: 0;
+  }
+  .rv-comments {
+    border-top: 1px solid var(--rv-line);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-door {
+    animation-name: rv-fade;
+  }
+  .rv-list li button,
+  .rv-btn {
+    transition: none;
+  }
+  .rv-list li button:hover {
+    transform: none;
+  }
+  .rv-skel i {
+    animation: none;
+  }
+}

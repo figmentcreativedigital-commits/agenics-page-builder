@@ -19,6 +19,9 @@ import { ImageLibrary } from "./ImageLibrary";
 import { Home, type OpenAt } from "./Home";
 import { CampaignWorkspace } from "./campaign/CampaignWorkspace";
 import { Palette } from "./Palette";
+import { CommentsButton, CommentsDrawer } from "./Comments";
+import { useComments } from "@/lib/comments";
+import { useCloud } from "@/lib/cloud";
 import { AlsoHere, PartMark, PeopleHere } from "./Presence";
 import { here, maySelect, onYield, startPresence } from "@/lib/presence";
 import { setUiSelectGuard } from "@/lib/email/ui";
@@ -373,6 +376,7 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
       ) : null}
       <span className="pb-spacer" />
       <PeopleHere />
+      <CommentsButton />
       <button type="button" className="pb-jump" aria-label="Jump to… ⌘K: any email, graphic, project or action" title="Jump to any email, graphic, project or action (⌘K)" onClick={onJump}>
         <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <circle cx="9" cy="9" r="5.5" />
@@ -494,6 +498,7 @@ const SHORTCUTS: [string, string][] = [
   ["Actions for the selected block", "⇧F10"],
   ["Jump to any email, graphic, project or action", "⌘K"],
   ["Preview on / off", "P"],
+  ["Comment on what is selected", "C"],
   ["Go to Campaign, Page, Email, One-pagers, Social, Tracker, Rep hub", "⌥1 to ⌥7"],
   ["Deselect · close", "Esc"],
   ["This list", "?"],
@@ -537,6 +542,7 @@ export function Builder() {
   const [tab, setTab] = useState<Tab>("add");
   const [newPage, setNewPage] = useState(false);
   const [keys, setKeys] = useState(false);
+  const commentsOpen = useComments((s) => s.open);
   const [jump, setJump] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [tour, setTour] = useState(false);
@@ -619,6 +625,12 @@ export function Builder() {
       if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k" && !t.isContentEditable) {
         e.preventDefault();
         setJump((j) => !j);
+        return;
+      }
+      // C: comment on what is in hand
+      if (!mod && !e.altKey && !typing && e.key.toLowerCase() === "c" && !document.querySelector(".pb-home, .pb-modal") && useComments.getState().open === false && ["syncing", "saved", "error", "offline"].includes(useCloud.getState().status)) {
+        e.preventDefault();
+        useComments.setState({ open: true });
         return;
       }
       // ⌥1 to ⌥6 go to a part of the project, from any part: Campaign, Page, Email, One-pagers, Social, Tracker
@@ -755,6 +767,7 @@ export function Builder() {
         "pb",
         workspace !== "page" && "pb--email",
         preview && "pb--preview",
+        commentsOpen && "has-comments",
         focusMode && "pb--focus",
         (focusMode || !panels.left) && "pb--noleft",
         (focusMode || !panels.right) && "pb--noright",
@@ -794,6 +807,7 @@ export function Builder() {
       )}
       <Toast />
       {newPage ? <NewPageDialog onClose={() => setNewPage(false)} /> : null}
+      <CommentsDrawer />
       {keys ? <ShortcutsDialog onClose={() => setKeys(false)} /> : null}
       {jump ? (
         <Palette

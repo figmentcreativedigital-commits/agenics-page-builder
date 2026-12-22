@@ -15,6 +15,7 @@ import { LAYOUTS, SIZES, THEMES, checkGraphic, drawGraphic, graphicFile, sizeOf,
 import { activePage, useBuilder } from "@/lib/store";
 import type { GraphicDoc } from "@/lib/types";
 import { Icon } from "../ui";
+import { PieceNotes } from "../Comments";
 import { AlsoHere, PieceFaces } from "../Presence";
 
 export function newGraphic(name = "New graphic"): GraphicDoc {
@@ -163,7 +164,8 @@ export function SocialWorkspace() {
               <button type="button" className="pb-email__pick" aria-current={x.id === g.id} onClick={() => set({ graphicId: x.id })}>
                 <b>{x.name}</b>
                 <small>{x.big || "No words yet"}</small>
-                <PieceFaces part="social" piece={x.id} />
+                <PieceNotes part="social" piece={x.id} />
+              <PieceFaces part="social" piece={x.id} />
               </button>
               <span className="pb-email__itemtools">
                 <button type="button" className="pb-mini" aria-label={`Duplicate ${x.name}`} title="Duplicate" onClick={() => edit((list) => [...list, { ...x, id: uid(), name: `${x.name} (copy)`, createdAt: Date.now(), updatedAt: Date.now() }])}>

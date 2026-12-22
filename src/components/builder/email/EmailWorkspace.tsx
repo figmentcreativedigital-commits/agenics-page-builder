@@ -12,6 +12,7 @@ import { useEmailUi } from "@/lib/email/ui";
 import { activePage, useBuilder } from "@/lib/store";
 import type { EmailBlockType, EmailDoc } from "@/lib/types";
 import { Icon } from "../ui";
+import { PieceNotes } from "../Comments";
 import { AlsoHere, PieceFaces } from "../Presence";
 import { EmailFrame } from "./EmailFrame";
 import { EmailTemplates } from "./EmailThumb";
@@ -321,7 +322,8 @@ export function EmailWorkspace() {
               <button type="button" className="pb-email__pick" aria-current={e.id === email.id} onClick={() => set({ emailId: e.id, selected: null })}>
                 <b>{e.name || "Untitled email"}</b>
                 <small>{e.subject || "No subject yet"}</small>
-                <PieceFaces part="email" piece={e.id} />
+                <PieceNotes part="email" piece={e.id} />
+              <PieceFaces part="email" piece={e.id} />
               </button>
               <span className="pb-email__itemtools">
                 <button

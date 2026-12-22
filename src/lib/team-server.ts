@@ -103,6 +103,11 @@ export function cleanCloudPage(input: unknown, id: string): PageDoc | null {
     if (!c || typeof c !== "object" || Array.isArray(c)) return null;
     if (!["goal", "audience", "product", "initiative", "timeframe"].every((k) => typeof c[k] === "string" && (c[k] as string).length <= 60)) return null;
   }
+  // Up for review: a switch, a time and a name
+  if (p.review !== undefined) {
+    const r = p.review as unknown as Record<string, unknown>;
+    if (!r || typeof r !== "object" || typeof r.on !== "boolean" || typeof r.at !== "number" || typeof r.by !== "string" || r.by.length > 60) return null;
+  }
   // The rep hub: three short pieces of text
   if (p.hub !== undefined) {
     const h = p.hub as unknown as Record<string, unknown>;

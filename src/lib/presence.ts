@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { cloudName, syncNow, useCloud } from "./cloud";
+import { lastComment, loadComments } from "./comments";
 import type { Workspace } from "./email/ui";
 import { useBuilder } from "./store";
 
@@ -21,6 +22,7 @@ export interface Person {
   /** The block they hold. Nobody else can edit it until they move on. */
   block: string | null;
   since: number;
+  cmt: number;
   /** The project they are in; empty on Home. */
   pid: string;
   part: Workspace | "home";
@@ -83,6 +85,7 @@ let soon: ReturnType<typeof setTimeout> | null = null;
 let lastEdit = 0;
 let lastSync = 0;
 let started = false;
+const seenCmt = new Map<string, number>();
 
 const on = () => ["syncing", "saved", "error"].includes(useCloud.getState().status);
 
@@ -96,12 +99,21 @@ async function beat() {
       method: "POST",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sid, who: whoAmI(), name: cloudName(), pid: where.pid, part: where.part, piece: where.piece, block: where.block && Date.now() - lastTouch < HOLD_IDLE ? where.block : null, since, act: Date.now() - lastEdit < 6_000, v: page?.cloud?.at ?? 0 }),
+      body: JSON.stringify({ sid, who: whoAmI(), name: cloudName(), pid: where.pid, part: where.part, piece: where.piece, block: where.block && Date.now() - lastTouch < HOLD_IDLE ? where.block : null, since, cmt: lastComment(), act: Date.now() - lastEdit < 6_000, v: page?.cloud?.at ?? 0 }),
     });
     if (res.ok) {
       const { people } = (await res.json()) as { people: Person[] };
       usePresence.setState({ people, known: true });
       yieldIfBeaten(people);
+      // Someone in this project commented since this tab last fetched: get the comments
+      // (told by the time on their note changing, not by comparing two computers' clocks)
+      let fresh = false;
+      for (const p of people) {
+        if (p.pid !== where.pid || !p.cmt || seenCmt.get(p.sid) === p.cmt) continue;
+        seenCmt.set(p.sid, p.cmt);
+        fresh = true;
+      }
+      if (where.pid && fresh) void loadComments(where.pid);
       // A teammate in a project we hold has saved a newer version: get it now
       const newer = people.some((p) => {
         const mine = useBuilder.getState().pages.find((x) => x.id === p.pid);

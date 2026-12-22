@@ -5758,3 +5758,384 @@ button.pb-chip--go:hover {
     0 0 0 2px #fff,
     0 0 0 4px var(--ag-cyan);
 }
+
+/* Comments ----------------------------------------------------------------- */
+.pb-cbtn {
+  position: relative;
+}
+.pb-cbtn.is-on {
+  background: rgba(255, 255, 255, 0.16);
+}
+.pb-cbtn__n {
+  position: absolute;
+  top: 1px;
+  right: -1px;
+  min-width: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ffd24d;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 17px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #3d2c00;
+}
+/* Docked: the work moves over and stays whole, so a block can be edited while its comments are read */
+@media (min-width: 1101px) {
+  .pb.has-comments {
+    padding-right: 400px;
+  }
+}
+.pb-comments {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  width: min(400px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-left: 1px solid var(--ag-silver-40);
+  box-shadow: -12px 0 32px rgba(0, 30, 60, 0.14);
+  animation: pb-comments-in var(--motion-part) var(--ease-enter) both;
+}
+@keyframes pb-comments-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+.pb-comments__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--ag-silver-40);
+}
+.pb-comments__head h2 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 20px;
+  color: var(--ag-navy);
+}
+.pb-comments__new {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--ag-silver-18);
+  border-bottom: 1px solid var(--ag-silver-40);
+}
+.pb-comments__new label {
+  font-size: 13px;
+  color: var(--ag-charcoal);
+}
+.pb-comments__new label b {
+  color: var(--ag-navy);
+}
+.pb-comments textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--ag-silver);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ag-charcoal);
+  resize: vertical;
+}
+.pb-comments__new .pb-hint {
+  margin: 0;
+  font-size: 12px;
+}
+.pb-comments__filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-2);
+}
+.pb-comments__filters .pb-seg button span {
+  margin-left: 4px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.pb-comments__scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  font-size: 13px;
+  color: var(--ag-charcoal);
+  cursor: pointer;
+}
+.pb-comments__list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-8);
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+.pb-comments__none {
+  padding: var(--space-6) 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ag-gray);
+}
+/* While the comments are fetched: the shape of what is coming, not a spinner */
+.pb-comments__skel {
+  display: grid;
+  gap: var(--space-3);
+}
+.pb-comments__skel i {
+  display: block;
+  height: 84px;
+  border-radius: var(--radius-md);
+  background: var(--ag-silver-18);
+  animation: pb-face-live 1.4s ease-in-out infinite;
+}
+.pb-thread {
+  padding: var(--space-3);
+  border: 1px solid var(--ag-silver-40);
+  border-radius: var(--radius-md);
+  background: #fff;
+  animation: pb-camp-fade var(--motion-part) var(--ease-enter) both;
+}
+.pb-thread.is-here {
+  border-color: var(--ag-navy);
+  box-shadow: inset 3px 0 0 var(--ag-cyan);
+}
+.pb-thread.is-done {
+  background: var(--ag-silver-18);
+}
+.pb-thread__on {
+  display: block;
+  max-width: 100%;
+  min-height: 24px;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: left;
+  color: var(--ag-navy);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.pb-thread__on:disabled {
+  color: var(--ag-gray);
+  text-decoration: none;
+  cursor: default;
+}
+.pb-thread__msgs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.pb-thread__msgs > li {
+  display: flex;
+  gap: var(--space-2);
+}
+.pb-thread__msgs > li > div {
+  min-width: 0;
+  flex: 1;
+}
+.pb-thread__by {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ag-charcoal);
+}
+.pb-thread__by b {
+  color: var(--ag-navy);
+}
+.pb-thread__by time {
+  font-size: 12px;
+  color: var(--ag-gray);
+}
+.pb-thread__client {
+  padding: 0 6px;
+  border: 1px solid var(--ag-navy);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ag-navy);
+}
+.pb-thread__text {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ag-charcoal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pb-thread__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.pb-thread__reply {
+  margin-top: var(--space-3);
+}
+.pb-thread__done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: var(--space-2) 0 0;
+  font-size: 12px;
+  color: var(--ag-charcoal);
+}
+.pb-piecenotes {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid #e0b94a;
+  border-radius: 999px;
+  background: #fff3cd;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #5c4300;
+}
+.pb-piecenotes svg {
+  width: 12px;
+  height: 12px;
+}
+.pb-piecenotes + .pb-piecefaces {
+  margin-left: 0;
+}
+.pb-email__pick:has(.pb-piecenotes) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pb-chip--notes {
+  border-color: #e0b94a;
+  background: #fff3cd;
+  color: #5c4300;
+  margin-top: 6px;
+}
+/* On the page: a block with open comments carries the count */
+.pb-frame[data-notes]::before {
+  content: attr(data-notes);
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 6;
+  padding: 3px 9px;
+  border: 1px solid #e0b94a;
+  border-radius: 999px;
+  background: #fff3cd;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #5c4300;
+  pointer-events: none;
+}
+.pb-frame[data-notes] {
+  position: relative;
+}
+@media (max-width: 1100px) {
+  .pb-comments {
+    z-index: 130;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-comments {
+    animation-name: pb-camp-fade;
+  }
+  .pb-comments__skel i {
+    animation: none;
+  }
+}
+
+/* With comments docked, the rest has 400 px less: the bar tightens and the block list steps aside */
+.pb-comments__list {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1101px) and (max-width: 1760px) {
+  .pb.has-comments .pb-jump span,
+  .pb.has-comments .pb-jump kbd,
+  .pb.has-comments .pb-top--work .pb-brand span,
+  .pb.has-comments .pb-worksw button:not([aria-pressed="true"]) .pb-worksw__n,
+  .pb.has-comments [data-cloud="off"] span {
+    display: none;
+  }
+  .pb.has-comments .pb-jump {
+    padding: 0 9px;
+  }
+  /* The save state keeps its icon and gives up its word */
+  .pb.has-comments .pb-top--work .pb-saved {
+    font-size: 0;
+    gap: 0;
+  }
+  .pb.has-comments .pb-worksw button {
+    padding: 0 8px;
+  }
+  .pb.has-comments .pb-top--work .pb-namefit {
+    min-width: 72px;
+    max-width: 130px;
+  }
+  /* Reviewing, not adding blocks: the list of pieces and blocks gives its room to the work */
+  .pb.has-comments .pb-email {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  }
+  .pb.has-comments .pb-email__left {
+    display: none;
+  }
+}
+
+/* In the comments: whether clients can see this project */
+.pb-review {
+  display: grid;
+  gap: 6px;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--ag-silver-40);
+}
+.pb-review.is-on {
+  background: var(--ag-cyan-12);
+}
+.pb-review__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.pb-review__row span {
+  display: grid;
+  font-size: 13px;
+  color: var(--ag-charcoal);
+}
+.pb-review__row b {
+  color: var(--ag-navy);
+}
+.pb-review .pb-switch.is-on {
+  background: var(--ag-navy);
+}
+.pb-review .pb-linkbtn {
+  justify-self: start;
+  font-size: 13px;
+}
