@@ -19,6 +19,8 @@ import { ImageLibrary } from "./ImageLibrary";
 import { Home, type OpenAt } from "./Home";
 import { CampaignWorkspace } from "./campaign/CampaignWorkspace";
 import { Palette } from "./Palette";
+import { AlsoHere, PartMark, PeopleHere } from "./Presence";
+import { here, startPresence } from "@/lib/presence";
 import { HubWorkspace } from "./hub/HubWorkspace";
 import { EmailWorkspace } from "./email/EmailWorkspace";
 import { SheetWorkspace } from "./onepager/SheetWorkspace";
@@ -295,10 +297,12 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
             }}
           >
             <Icon name="link" size={15} /> Campaign
-          </button>
+            <PartMark part="campaign" />
+            </button>
           <button type="button" aria-pressed={workspace === "page"} onClick={() => setUi({ workspace: "page", selected: null })}>
             <Icon name="desktop" size={15} /> Page
-          </button>
+            <PartMark part="page" />
+            </button>
           <button
             type="button"
             aria-pressed={workspace === "email"}
@@ -308,7 +312,8 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
             }}
           >
             <Icon name="note" size={15} /> Email{emailCount ? <span className="pb-worksw__n">{emailCount}</span> : null}
-          </button>
+            <PartMark part="email" />
+            </button>
           {/* One-pagers and the tracker show once a project has them, or from the Email tab's side */}
           {page.sheets?.length || workspace === "sheets" || emailCount ? (
             <button
@@ -320,6 +325,7 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
               }}
             >
               <Icon name="copy" size={15} /> One-pagers{page.sheets?.length ? <span className="pb-worksw__n">{page.sheets.length}</span> : null}
+              <PartMark part="sheets" />
             </button>
           ) : null}
           {page.graphics?.length || workspace === "social" || emailCount || page.sheets?.length ? (
@@ -332,6 +338,7 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
               }}
             >
               <Icon name="image" size={15} /> Social{page.graphics?.length ? <span className="pb-worksw__n">{page.graphics.length}</span> : null}
+              <PartMark part="social" />
             </button>
           ) : null}
           {page.tasks?.length || workspace === "tracker" ? (
@@ -344,6 +351,7 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
               }}
             >
               <Icon name="review" size={15} /> Tracker<span className="pb-worksw__n">{page.tasks?.length ?? 0}</span>
+              <PartMark part="tracker" />
             </button>
           ) : null}
           {page.sheets?.length || workspace === "hub" ? (
@@ -357,11 +365,13 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
               }}
             >
               <Icon name="grid" size={15} /> Rep hub
+              <PartMark part="hub" />
             </button>
           ) : null}
         </div>
       ) : null}
       <span className="pb-spacer" />
+      <PeopleHere />
       <button type="button" className="pb-jump" aria-label="Jump to… ⌘K: any email, graphic, project or action" title="Jump to any email, graphic, project or action (⌘K)" onClick={onJump}>
         <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <circle cx="9" cy="9" r="5.5" />
@@ -393,6 +403,7 @@ function TopBar({ onReview, onShortcuts, onShare, onTour, onHome, onJump }: { on
         ))}
       </div>
       {!preview ? <ViewMenu /> : null}
+      <AlsoHere part="page" piece={null} />
       <span className="pb-spacer" />
       {!preview ? (
         <>
@@ -531,6 +542,19 @@ export function Builder() {
   const [tourRun, setTourRun] = useState(0);
   const [home, setHome] = useState(false);
   const workspace = useEmailUi((s) => s.workspace);
+  // Where this tab is, for teammates: the project, the part, and the piece open in it
+  const emailId = useEmailUi((s) => s.emailId);
+  const sheetId = useEmailUi((s) => s.sheetId);
+  const graphicId = useEmailUi((s) => s.graphicId);
+  const pid = useBuilder((s) => s.activeId);
+  const firstEmail = useBuilder((s) => activePage(s)?.emails?.[0]?.id);
+  const firstSheet = useBuilder((s) => activePage(s)?.sheets?.[0]?.id);
+  const firstGraphic = useBuilder((s) => activePage(s)?.graphics?.[0]?.id);
+  useEffect(() => {
+    if (!ready) return;
+    const piece = workspace === "email" ? (emailId ?? firstEmail) : workspace === "sheets" ? (sheetId ?? firstSheet) : workspace === "social" ? (graphicId ?? firstGraphic) : null;
+    here(home || !pid ? { pid: null, part: "home", piece: null } : { pid, part: workspace, piece: piece ?? null });
+  }, [ready, home, pid, workspace, emailId, sheetId, graphicId, firstEmail, firstSheet, firstGraphic]);
   const preview = useBuilder((s) => s.preview);
   const panels = useBuilder((s) => s.panels);
   const focusMode = useBuilder((s) => s.focusMode);
@@ -544,6 +568,7 @@ export function Builder() {
       setReady(true);
       // With cloud save on, bring in the team's pages and keep this browser's changes going up
       void startCloud();
+      startPresence();
       // First visit in this browser: offer the tour (once a project is open, see openProject)
       if (!onHome && !tourSeen()) setTour(true);
     });
