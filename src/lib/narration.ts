@@ -1,4 +1,4 @@
-import { TOUR_STEPS, type TourStep } from "./tour";
+import { ALL_TOUR_STEPS, type TourStep } from "./tour";
 import { speechKey } from "./speech-text";
 
 /*
@@ -28,7 +28,7 @@ export function tourReading(step: Pick<TourStep, "title" | "body">): string {
 
 /** Every passage the narrator may voice. */
 export function narrationTexts(): string[] {
-  return TOUR_STEPS.map(tourReading);
+  return ALL_TOUR_STEPS.map(tourReading);
 }
 
 let index: Map<string, string> | null = null;

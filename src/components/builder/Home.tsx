@@ -14,6 +14,8 @@ import { HOME_DEFAULT, KINDS, PRODUCT_LINES, contentsOf, homeList, notStarted, p
 import { useBuilder } from "@/lib/store";
 import type { PageDoc, ProductLine } from "@/lib/types";
 import { SaveStatus } from "./CloudSave";
+import { GuideMenu } from "./Guide";
+import type { TourId } from "@/lib/tour";
 import { Icon } from "./ui";
 
 const day = (t: number) => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -157,13 +159,30 @@ function itemsOf(pages: PageDoc[], kind: HomeFilter["kind"], query: string): Ite
   return out.filter((i) => !q || `${i.title} ${i.sub} ${i.page.name}`.toLowerCase().includes(q)).sort((a, b) => (order.get(a.page.id) ?? 0) - (order.get(b.page.id) ?? 0));
 }
 
-function Card({ page, onOpen }: { page: PageDoc; onOpen: Open }) {
+/** What the Studio makes. Each is also the filter for it, so the page explains itself with its own controls. */
+const MAKES: { id: HomeFilter["kind"]; label: string; desc: string; icon: "grid" | "desktop" | "note" | "copy" | "image" }[] = [
+  { id: "all", label: "All projects", desc: "Every project, newest first.", icon: "grid" },
+  { id: "page", label: "Web pages", desc: "Built from approved blocks.", icon: "desktop" },
+  { id: "email", label: "Emails", desc: "On brand, checked, ready to send.", icon: "note" },
+  { id: "onepager", label: "One-pagers", desc: "Print-ready sheets for reps.", icon: "copy" },
+  { id: "social", label: "Social graphics", desc: "Sized for LinkedIn and Instagram.", icon: "image" },
+];
+
+/** What comes with every piece, for someone deciding whether this is where the work should happen. */
+const BUILT_IN: { label: string; desc: string; icon: "check" | "link" | "review" | "eye" }[] = [
+  { label: "Brand built in", desc: "Agenics colors, type and approved art.", icon: "check" },
+  { label: "Every link tracked", desc: "Name the campaign once.", icon: "link" },
+  { label: "Made together", desc: "Team save, who is here, comments.", icon: "review" },
+  { label: "Client review", desc: "Clients read, comment and approve.", icon: "eye" },
+];
+
+function Card({ page, onOpen, first = false }: { page: PageDoc; onOpen: Open; first?: boolean }) {
   const [menu, setMenu] = useState(false);
   const line = productLineOf(page);
   const kinds = contentsOf(page);
   const tracked = page.tracking?.links.length ?? 0;
   return (
-    <li className="pb-home__card">
+    <li className="pb-home__card" data-tour={first ? "home-card" : undefined}>
       {/* The picture opens the project by mouse; the name is the button for keyboards and screen readers */}
       <div className="pb-home__open" onClick={() => onOpen(page.id)}>
         <Thumb page={page} />
@@ -222,7 +241,7 @@ function Card({ page, onOpen }: { page: PageDoc; onOpen: Open }) {
  * remembers zoom and panels, Home never remembers a filter (a remembered filter makes work
  * look missing).
  */
-export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
+export function Home({ onOpen, onNew, onTour, touring = false }: { onOpen: Open; onNew: () => void; onTour: (id: TourId, at?: number) => void; touring?: boolean }) {
   const pages = useBuilder((s) => s.pages);
   const addPage = useBuilder((s) => s.addPage);
   const showToast = useBuilder((s) => s.showToast);
@@ -238,6 +257,16 @@ export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
   const homeView = useEmailUi((s) => s.homeView);
   const setHomeView = (homeView: "projects" | "brand") => useEmailUi.getState().set({ homeView });
   const lines = PRODUCT_LINES.filter((l) => pages.some((p) => productLineOf(p) === l.id));
+  const counts: Record<HomeFilter["kind"], number> = useMemo(
+    () => ({
+      all: pages.length,
+      page: pages.filter((p) => p.modules.length > 0).length,
+      email: pages.reduce((n, p) => n + (p.emails?.length ?? 0), 0),
+      onepager: pages.reduce((n, p) => n + (p.sheets?.length ?? 0), 0),
+      social: pages.reduce((n, p) => n + (p.graphics?.length ?? 0), 0),
+    }),
+    [pages],
+  );
   const filtered = f.kind !== "all" || f.line !== "all" || f.query.trim() !== "";
 
   return (
@@ -249,7 +278,7 @@ export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
           <span>Studio</span>
         </span>
         <SaveStatus />
-        <div className="pb-seg pb-seg--dark pb-worksw" role="group" aria-label="Hub">
+        <div className="pb-seg pb-seg--dark pb-worksw" role="group" aria-label="Hub" data-tour="home-switch">
           <button type="button" aria-pressed={homeView === "projects"} onClick={() => setHomeView("projects")}>
             Projects
           </button>
@@ -258,13 +287,14 @@ export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
           </button>
         </div>
         <span className="pb-spacer" />
-        <a className="pb-topbtn" href="/results" aria-label="Results" title="The performance report, behind its passcode">
+        <GuideMenu onStart={onTour} label running={touring} />
+        <a className="pb-topbtn" data-tour="home-results" href="/results" aria-label="Results" title="The performance report, behind its passcode">
           <Icon name="eye" size={16} /> <span className="pb-mid">Results</span>
         </a>
-        <button type="button" className="pb-topbtn" aria-label="Open a page file" title="Open a .page.json someone sent you, or a Content Studio project file" onClick={() => file.current?.click()}>
+        <button type="button" className="pb-topbtn" data-tour="home-open" aria-label="Open a page file" title="Open a .page.json someone sent you, or a Content Studio project file" onClick={() => file.current?.click()}>
           <Icon name="download" size={16} /> <span className="pb-mid">Open a page file</span>
         </button>
-        <button type="button" className="pb-btn pb-btn--cta" onClick={onNew}>
+        <button type="button" className="pb-btn pb-btn--cta" data-tour="home-new" onClick={onNew}>
           <Icon name="plus" size={16} /> New project
         </button>
         <input
@@ -316,27 +346,46 @@ export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
       ) : (
       <main className="pb-home__main">
         <div className="pb-home__head">
-          <h1>Projects</h1>
+          <h1>What are we making?</h1>
           <p>
-            {cloud === "saved" || cloud === "syncing"
-              ? "Everything the team has made, saved to the cloud. Open one to keep working."
-              : "Everything saved in this browser. Open one to keep working."}
+            On-brand marketing for Agenics Labs.{" "}
+            {cloud === "saved" || cloud === "syncing" ? "Everything the team has made is saved to the cloud." : "Everything here is saved in this browser."}{" "}
+            <button type="button" className="pb-home__tourlink" onClick={() => onTour("home")}>
+              New here? Take the 1-minute tour
+            </button>
           </p>
         </div>
-        <div className="pb-home__bar" role="search">
+        {KINDS.length > 1 ? (
+          <div className="pb-home__makes" role="group" aria-label="Show" data-tour="home-makes">
+            {MAKES.map((k) => (
+              <button key={k.id} type="button" aria-pressed={f.kind === k.id} onClick={() => setF({ ...f, kind: k.id })}>
+                <i aria-hidden="true">
+                  <Icon name={k.icon} size={18} />
+                </i>
+                <b>
+                  {k.label} <span className="pb-home__n">{counts[k.id]}</span>
+                </b>
+                <small>{k.desc}</small>
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <ul className="pb-home__builtin" aria-label="Built in">
+          {BUILT_IN.map((b) => (
+            <li key={b.label}>
+              <Icon name={b.icon} size={15} />
+              <span>
+                <b>{b.label}.</b> {b.desc}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="pb-home__bar" role="search" data-tour="home-find">
+          <h2>{f.kind === "all" ? "Projects" : KINDS.find((k) => k.id === f.kind)?.plural}</h2>
           <label className="pb-home__search">
             <span className="sr-only">Find a project</span>
             <input type="search" placeholder="Find a project" value={f.query} onChange={(e) => setF({ ...f, query: e.target.value })} />
           </label>
-          {KINDS.length > 1 ? (
-            <div className="pb-seg" role="group" aria-label="Show">
-              {[{ id: "all" as const, plural: "All" }, ...KINDS].map((k) => (
-                <button key={k.id} type="button" aria-pressed={f.kind === k.id} onClick={() => setF({ ...f, kind: k.id })}>
-                  {k.plural}
-                </button>
-              ))}
-            </div>
-          ) : null}
           {lines.length ? (
             <div className="pb-seg" role="group" aria-label="Product line">
               <button type="button" aria-pressed={f.line === "all"} onClick={() => setF({ ...f, line: "all" })}>
@@ -376,8 +425,8 @@ export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
           </>
         ) : !byItem && list.length ? (
           <ul className="pb-home__grid" aria-label="Projects">
-            {list.map((p) => (
-              <Card key={p.id} page={p} onOpen={onOpen} />
+            {list.map((p, n) => (
+              <Card key={p.id} page={p} onOpen={onOpen} first={n === 0} />
             ))}
           </ul>
         ) : filtered ? (

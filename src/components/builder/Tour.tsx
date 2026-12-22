@@ -4,7 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { activePage, useBuilder } from "@/lib/store";
 import { tourReading } from "@/lib/narration";
 import { loadNarrator, loadPrefs, narrator, savePrefs, speechSupported, type NarratorInfo, type ReadPrefs } from "@/lib/speech";
-import { TOUR, TOUR_STEPS, markTourSeen, type TourTab } from "@/lib/tour";
+import { useEmailUi } from "@/lib/email/ui";
+import { TOURS, markTourSeen, tourFinished, tourPaused, tourSteps, type TourId, type TourTab } from "@/lib/tour";
 import { Icon } from "./ui";
 
 /* ============================================================
@@ -50,8 +51,17 @@ const same = (a: Box | null, b: Box | null) =>
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function Tour({ tab, setTab, onClose }: { tab: TourTab; setTab: (t: TourTab) => void; onClose: () => void }) {
-  const [i, setI] = useState(0);
+/** Where the tour's button is, for the note when a tour is left early. */
+const WHERE: Record<TourId, string> = {
+  home: "Walk me through, at the top, has this tour whenever you want it.",
+  studio: "Walk me through, at the top right, has this tour whenever you want it.",
+  page: "You can take the tour any time with Tour, at the bottom of the left rail.",
+};
+
+export function Tour({ id, at = 0, tab, setTab, onClose, onMore }: { id: TourId; at?: number; tab: TourTab; setTab: (t: TourTab) => void; onClose: () => void; onMore?: (id: TourId) => void }) {
+  const TOUR = TOURS[id];
+  const TOUR_STEPS = tourSteps(id);
+  const [i, setI] = useState(() => Math.min(Math.max(0, at), TOUR_STEPS.length - 1));
   const [box, setBox] = useState<Box | null>(null);
   /** True while a step is still finding its target, so the card never flashes for a step that gets skipped. */
   const [pending, setPending] = useState(false);
@@ -64,7 +74,7 @@ export function Tour({ tab, setTab, onClose }: { tab: TourTab; setTab: (t: TourT
   const dir = useRef(1);
   const run = useRef(0);
   /** How the tool looked when the tour began, to put it back if the tour is left early. */
-  const startState = useRef<{ tab: TourTab; viewport: ReturnType<typeof useBuilder.getState>["viewport"] } | null>(null);
+  const startState = useRef<{ tab: TourTab; viewport: ReturnType<typeof useBuilder.getState>["viewport"]; workspace: ReturnType<typeof useEmailUi.getState>["workspace"] } | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const step = TOUR_STEPS[i];
   const last = i === TOUR_STEPS.length - 1;
@@ -86,10 +96,10 @@ export function Tour({ tab, setTab, onClose }: { tab: TourTab; setTab: (t: TourT
     if (!read.on || pending) return;
     const next = TOUR_STEPS[i + 1];
     void narrator.say(tourReading(step), read.voice, next ? tourReading(next) : undefined);
-  }, [i, pending, read.on, read.voice, step]);
+  }, [i, pending, read.on, read.voice, step, TOUR_STEPS]);
 
   useEffect(() => {
-    startState.current = { tab, viewport: useBuilder.getState().viewport };
+    startState.current = { tab, viewport: useBuilder.getState().viewport, workspace: useEmailUi.getState().workspace };
     returnFocus.current = document.activeElement as HTMLElement | null;
     const size = () => setWin({ w: window.innerWidth, h: window.innerHeight });
     window.addEventListener("resize", size);
@@ -104,28 +114,34 @@ export function Tour({ tab, setTab, onClose }: { tab: TourTab; setTab: (t: TourT
 
   const end = useCallback(
     (how: "finish" | "skip") => {
-      markTourSeen();
+      markTourSeen(id);
       run.current++;
+      if (how === "finish") tourFinished(id);
+      else tourPaused(id, i);
+      // The walk along the bar ends where it began, whichever way it ends
+      if (id === "studio" && startState.current && useEmailUi.getState().workspace !== startState.current.workspace) useEmailUi.getState().set({ workspace: startState.current.workspace, selected: null });
       if (how === "skip" && startState.current) {
-        setTab(startState.current.tab);
-        useBuilder.getState().setViewport(startState.current.viewport);
-        if (i === 0) useBuilder.getState().showToast("You can take the tour any time with Tour, at the bottom of the left rail.");
+        if (id === "page") {
+          setTab(startState.current.tab);
+          useBuilder.getState().setViewport(startState.current.viewport);
+        }
+        useBuilder.getState().showToast(i === 0 ? WHERE[id] : "Tour paused. Walk me through picks it up where you left off.");
       }
       onClose();
     },
-    [i, onClose, setTab],
+    [i, id, onClose, setTab],
   );
 
   const go = useCallback(
     (n: number) => {
       if (n >= TOUR_STEPS.length) return end("finish");
       if (n < 0) return;
-      markTourSeen(); // answered the first card: don't offer it again on the next visit
+      markTourSeen(id); // answered the first card: don't offer it again on the next visit
       dir.current = n >= i ? 1 : -1;
       setMenu(false);
       setI(n);
     },
-    [end, i],
+    [end, i, id, TOUR_STEPS.length],
   );
 
   /* Set the tool up for the step, then find what it points at. */
@@ -144,10 +160,17 @@ export function Tour({ tab, setTab, onClose }: { tab: TourTab; setTab: (t: TourT
       const s = useBuilder.getState();
       const setup = step.setup ?? {};
       if (step.needsBlock && !activePage(s)?.modules.length) return skip();
-      if (s.preview) s.setPreview(false);
+      const ui = useEmailUi.getState();
+      if (setup.homeView && ui.homeView !== setup.homeView) ui.set({ homeView: setup.homeView });
+      if (setup.workspace && id !== "home") {
+        // A part this project doesn't have has no tab: nothing to show
+        if (id === "studio" && !document.querySelector(`.pb-worksw [data-ws="${setup.workspace}"]`)) return skip();
+        if (ui.workspace !== setup.workspace) ui.set({ workspace: setup.workspace, selected: null });
+      }
+      if (id !== "home" && s.preview) s.setPreview(false);
       if (setup.viewport && s.viewport !== setup.viewport) s.setViewport(setup.viewport);
-      // The tour points at both side panels: bring back any that were folded away
-      if (s.focusMode) s.setFocusMode(false);
+      // The page tour points at both side panels: bring back any that were folded away
+      if (id === "page" && s.focusMode) s.setFocusMode(false);
       if (step.id === "settings" && !s.panels.right) s.setPanel("right", true);
       if (setup.tab) {
         setTab(setup.tab);
@@ -274,7 +297,7 @@ export function Tour({ tab, setTab, onClose }: { tab: TourTab; setTab: (t: TourT
       ) : (
         <div className="pb-tour__dim" />
       )}
-      <div ref={cardRef} className={`pb-tour__card ${pending ? "is-pending" : ""}`} style={card} role="dialog" aria-labelledby="pb-tour-title" aria-describedby="pb-tour-body">
+      <div ref={cardRef} className={`pb-tour__card ${pending ? "is-pending" : ""}`} style={card} data-tour-id={id} role="dialog" aria-labelledby="pb-tour-title" aria-describedby="pb-tour-body">
         <div className="pb-tour__top">
           <button type="button" className="pb-tour__chapter" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
             {step.label}
@@ -351,6 +374,20 @@ export function Tour({ tab, setTab, onClose }: { tab: TourTab; setTab: (t: TourT
           </label>
         ) : null}
 
+        {last && step.more && onMore ? (
+          <button
+            type="button"
+            className="pb-tour__more"
+            onClick={() => {
+              const next = step.more!.tour;
+              end("finish");
+              onMore(next);
+            }}
+          >
+            {step.more.label}
+          </button>
+        ) : null}
+
         <div className="pb-tour__foot">
           <span className="pb-tour__count" aria-live="polite">
             {i + 1} of {TOUR_STEPS.length}
@@ -366,7 +403,7 @@ export function Tour({ tab, setTab, onClose }: { tab: TourTab; setTab: (t: TourT
               </button>
             )}
             <button ref={nextRef} type="button" className="pb-btn pb-btn--primary" onClick={() => go(i + 1)}>
-              {i === 0 ? "Show me around" : last ? "Finish" : "Next"}
+              {i === 0 && !last ? "Show me around" : last ? "Finish" : "Next"}
             </button>
           </span>
         </div>

@@ -56,7 +56,8 @@ export async function openBuilder(browser, { width = 1440, height = 900, tour = 
   const init = [];
   // A new tab opens on Home; most suites start in the editor, as after picking a project
   if (!home) init.push(`if (!sessionStorage.getItem("qa-home")) { sessionStorage.setItem("agenics-page-builder:in-project", "1"); sessionStorage.setItem("qa-home", "1"); }`);
-  if (!tour) init.push(`localStorage.setItem(${JSON.stringify(TOUR_KEY)}, "seen");`);
+  // Three tours (Home, inside a project, the page tools) and the dot on Walk me through
+  if (!tour) init.push(`for (const k of ["", ":home", ":studio"]) localStorage.setItem(${JSON.stringify(TOUR_KEY)} + k, "seen");`);
   if (state) init.push(`if (!sessionStorage.getItem("qa-seeded")) { localStorage.setItem(${JSON.stringify(STORE_KEY)}, ${JSON.stringify(JSON.stringify(state))}); sessionStorage.setItem("qa-seeded", "1"); }`);
   if (init.length) await ctx.addInitScript(init.join("\n"));
   const page = await ctx.newPage();
