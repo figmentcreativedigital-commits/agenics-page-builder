@@ -91,8 +91,8 @@ function ReviewSwitch() {
   const on = !!page.review?.on;
   const link = typeof window === "undefined" ? "" : `${window.location.origin}/review?p=${page.id}`;
   return (
-    <div className={`pb-review ${on ? "is-on" : ""}`}>
-      <div className="pb-review__row">
+    <div className={`pb-clientreview ${on ? "is-on" : ""}`}>
+      <div className="pb-clientreview__row">
         <span id="pb-review-label">
           <b>{on ? "Up for client review" : "Client review is off"}</b>
           <small>{on ? "Anyone with the view-only passcode can read this project and comment. They can't change it." : "Only the team can see this project."}</small>

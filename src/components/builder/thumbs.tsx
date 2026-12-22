@@ -187,6 +187,31 @@ function draw(type: ModuleType, v?: string): ReactElement {
           ))}
         </>
       );
+    case "arthead":
+    case "takeaways":
+    case "contents":
+    case "prose":
+    case "sources":
+    case "related":
+    case "signup":
+      return (
+        <>
+          <rect width="160" height="96" fill={WHITE} />
+          {type === "takeaways" || type === "signup" ? <rect x={30} y={14} width={100} height={68} rx={4} fill={CYAN12} /> : null}
+          {type === "arthead" ? H(36, 16, 88) : H(36, 20, type === "contents" || type === "sources" ? 40 : 64)}
+          {type === "arthead" ? L(36, 28, 60, NAVY, 5) : null}
+          {[0, 1, 2, 3].map((r) =>
+            type === "related" ? (
+              r < 3 ? <rect key={r} x={30 + r * 35} y={36} width={30} height={44} rx={3} fill="#DCE6EE" /> : null
+            ) : (
+              <g key={r}>
+                {type === "prose" || type === "arthead" ? null : <circle cx={39} cy={42 + r * 11} r={1.8} fill={NAVY} />}
+                {L(type === "prose" || type === "arthead" ? 36 : 45, 40 + r * 11, r === 3 ? 50 : 78)}
+              </g>
+            ),
+          )}
+        </>
+      );
     case "posts":
       return (
         <>

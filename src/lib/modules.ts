@@ -100,7 +100,7 @@ export interface ElementSpec {
   keys: string[];
 }
 
-export type Category = "Open" | "Explain" | "Lists and grids" | "Products and proof" | "Support" | "Close";
+export type Category = "Open" | "Explain" | "Lists and grids" | "Products and proof" | "Support" | "Close" | "Articles";
 
 export interface ModuleMeta {
   type: ModuleType;
@@ -831,6 +831,186 @@ const posts: ModuleMeta = {
   }),
 };
 
+/* M18–M24: the article blocks (lib/article draws them) ---------------- */
+const arthead: ModuleMeta = {
+  type: "arthead",
+  code: "M18",
+  name: "Article header",
+  category: "Articles",
+  status: "optional",
+  summary: "Opens a blog post: where it sits, the headline, who wrote it, when, and how long it takes to read.",
+  squarespace: "Part of the article code. Export > Article code, paste it whole into one Code block.",
+  replaces: "Post headers with the author and date printed twice and no read time or last-updated date",
+  variants: [],
+  groups: [],
+  fields: {
+    crumb: { label: "Section name", kind: "text", limit: { chars: 20 }, guidance: "The breadcrumb back to the list, e.g. Blog" },
+    crumbHref: { label: "Section link", kind: "href", guidance: "The blog index" },
+    topic: { label: "Topic", kind: "text", limit: { chars: 40 }, guidance: "The same topic the post has in the list" },
+    audience: { label: "Audience", kind: "text", limit: { chars: 30 }, guidance: "Dental, Sterile Processing, or Both" },
+    h1: { label: "H1", kind: "text", limit: { chars: 90 }, guidance: "The post's headline. The only H1 on the page." },
+    dek: { label: "Summary line", kind: "text", limit: { words: 40 }, optional: true, guidance: "What the post answers, in one or two sentences" },
+    author: { label: "Author", kind: "text", limit: { chars: 40 }, guidance: "A person where there is one" },
+    authorRole: { label: "Author's role", kind: "text", limit: { chars: 50 }, optional: true, guidance: "Title or credentials" },
+    date: { label: "Published", kind: "text", limit: { chars: 10 }, guidance: "As YYYY-MM-DD" },
+    updated: { label: "Last updated", kind: "text", limit: { chars: 10 }, optional: true, guidance: "As YYYY-MM-DD, when the post was last checked or changed" },
+    read: { label: "Read time", kind: "text", limit: { chars: 12 }, guidance: "e.g. 6 min read" },
+    image: { label: "Lead image", kind: "image", image: "landscape", optional: true, guidance: "A real photo of the subject" },
+  },
+  elements: [el("dek", "Summary line"), el("authorRole", "Author's role"), el("updated", "Last updated"), el("image", "Lead image")],
+  backgrounds: ["white"],
+  hiddenByDefault: ["authorRole"],
+  defaults: () => ({
+    crumb: "Blog",
+    crumbHref: "/blog",
+    topic: "[Topic]",
+    audience: "[Audience]",
+    h1: "[The question this post answers, the way a reader would ask it]",
+    dek: "[One or two sentences on what the reader will learn.]",
+    author: "[Author]",
+    authorRole: "[Role or credentials]",
+    date: "[YYYY-MM-DD]",
+    updated: "[YYYY-MM-DD]",
+    read: "[6 min read]",
+    image: img(),
+  }),
+};
+
+const takeaways: ModuleMeta = {
+  type: "takeaways",
+  code: "M19",
+  name: "Key takeaways",
+  category: "Articles",
+  status: "optional",
+  summary: "Two to four points at the top of a post. The part readers skim and AI assistants quote.",
+  squarespace: "Part of the article code.",
+  replaces: "Posts that open with a long introduction and no summary",
+  variants: [],
+  groups: [{ key: "items", label: "takeaway", min: 2, max: 4, recMin: 2, recMax: 4, make: () => "[Another point, complete without the rest of the post.]" }],
+  fields: {
+    h2: { label: "Heading", kind: "text", limit: { chars: 30 }, guidance: "Key takeaways" },
+    "items.*": { label: "Takeaway", kind: "text", limit: { words: 32 }, rich: true, guidance: "A full sentence that stands alone, with the number or the rule in it" },
+  },
+  elements: [],
+  backgrounds: ["white"],
+  defaults: () => ({ h2: "Key takeaways", items: ["[The answer to the headline, in one sentence.]", "[The number or rule to remember.]", "[What to do next.]"] }),
+};
+
+const contents: ModuleMeta = {
+  type: "contents",
+  code: "M20",
+  name: "Contents",
+  category: "Articles",
+  status: "optional",
+  summary: "A list of the post's main headings, each a link. It builds itself.",
+  squarespace: "Part of the article code.",
+  replaces: "Long posts with no way to jump to a section",
+  variants: [],
+  groups: [],
+  fields: { h2: { label: "Heading", kind: "text", limit: { chars: 30 }, guidance: "In this article" } },
+  elements: [],
+  backgrounds: ["white"],
+  defaults: () => ({ h2: "In this article" }),
+};
+
+const prose: ModuleMeta = {
+  type: "prose",
+  code: "M21",
+  name: "Article section",
+  category: "Articles",
+  status: "optional",
+  summary: "A heading and the text under it, in a column made for reading. Bullets and a note are optional.",
+  squarespace: "Part of the article code.",
+  replaces: "Post text in one long block with headings typed in bold",
+  variants: [
+    { id: "h2", label: "Main heading (H2)" },
+    { id: "h3", label: "Sub-heading (H3)" },
+  ],
+  groups: [
+    { key: "paras", label: "paragraph", min: 1, max: 8, recMin: 1, recMax: 6, make: () => "[Another paragraph.]" },
+    { key: "bullets", label: "bullet", min: 1, max: 8, recMin: 2, recMax: 6, make: () => "[Another point.]" },
+  ],
+  fields: {
+    h2: { label: "Heading", kind: "text", limit: { chars: 80 }, guidance: "Written as the question a reader would ask" },
+    "paras.*": { label: "Paragraph", kind: "text", limit: { words: 110 }, rich: true, guidance: "One idea per paragraph. Link the standard or rule you cite." },
+    "bullets.*": { label: "Bullet", kind: "text", limit: { words: 60 }, rich: true, guidance: "Start with the point in bold" },
+    note: { label: "Note", kind: "text", limit: { words: 100 }, optional: true, rich: true, guidance: "A tip or a caution, set apart" },
+  },
+  elements: [el("bullets", "Bullets"), el("note", "Note")],
+  backgrounds: ["white"],
+  hiddenByDefault: ["bullets", "note"],
+  defaults: () => ({ h2: "[How often should the water be tested?]", paras: ["[Answer the heading in the first sentence, then explain.]"], bullets: ["[**Point.** What it means.]", "[**Point.** What it means.]"], note: "[A tip or a caution.]" }),
+};
+
+const sources: ModuleMeta = {
+  type: "sources",
+  code: "M22",
+  name: "Sources",
+  category: "Articles",
+  status: "optional",
+  summary: "The standards, rules and studies the post cites, each linked to the original.",
+  squarespace: "Part of the article code.",
+  replaces: "A line of unlabelled links at the foot of a post",
+  variants: [],
+  groups: [{ key: "items", label: "source", min: 1, max: 12, recMin: 2, recMax: 8, make: () => ({ label: "[Publisher: title of the document]", href: "" }) }],
+  fields: {
+    h2: { label: "Heading", kind: "text", limit: { chars: 30 }, guidance: "Sources" },
+    "items.*.label": { label: "Source", kind: "text", limit: { chars: 110 }, guidance: "Publisher, then the document's title" },
+    "items.*.href": { label: "Source link", kind: "href", guidance: "The original document" },
+  },
+  elements: [],
+  backgrounds: ["white"],
+  defaults: () => ({ h2: "Sources", items: [{ label: "[Publisher: title of the document]", href: "" }, { label: "[Publisher: title of the document]", href: "" }] }),
+};
+
+const relatedCard = () => ({ image: img(), title: "[Related post title]", href: "", topic: "[Topic]", date: "[YYYY-MM-DD]", read: "[5 min read]" });
+const related: ModuleMeta = {
+  type: "related",
+  code: "M23",
+  name: "Related articles",
+  category: "Articles",
+  status: "optional",
+  summary: "Up to three posts on the same topic, to keep the reader going.",
+  squarespace: "Part of the article code.",
+  replaces: "Posts that end with nowhere to go next",
+  variants: [],
+  groups: [{ key: "posts", label: "post", min: 1, max: 3, recMin: 3, recMax: 3, make: relatedCard }],
+  fields: {
+    h2: { label: "Heading", kind: "text", limit: { chars: 30 }, guidance: "Related articles" },
+    "posts.*.image": { label: "Post image", kind: "image", image: "landscape", guidance: "The post's own image" },
+    "posts.*.title": { label: "Post title", kind: "text", limit: { chars: 90 }, guidance: "The post's own headline" },
+    "posts.*.href": { label: "Post link", kind: "href", guidance: "The post's page" },
+    "posts.*.topic": { label: "Topic", kind: "text", limit: { chars: 40 }, guidance: "Same topic as this post" },
+    "posts.*.date": { label: "Date", kind: "text", limit: { chars: 10 }, guidance: "As YYYY-MM-DD" },
+    "posts.*.read": { label: "Read time", kind: "text", limit: { chars: 12 }, guidance: "e.g. 6 min read" },
+  },
+  elements: [],
+  backgrounds: ["silver", "white"],
+  defaults: () => ({ h2: "Related articles", posts: [relatedCard(), relatedCard(), relatedCard()] }),
+};
+
+const signup: ModuleMeta = {
+  type: "signup",
+  code: "M24",
+  name: "Newsletter signup",
+  category: "Articles",
+  status: "optional",
+  summary: "An email box and one button, for readers who want the next post.",
+  squarespace: "Part of the article code. The form posts to the address in Form address.",
+  replaces: "No way to subscribe from a post",
+  variants: [],
+  groups: [],
+  fields: {
+    h2: { label: "Heading", kind: "text", limit: { chars: 40 }, guidance: "What they get" },
+    line: { label: "Line", kind: "text", limit: { words: 24 }, rich: true, guidance: "How often, and that they can leave any time" },
+    button: { label: "Button", kind: "text", limit: { chars: 16 }, guidance: "e.g. Sign up" },
+    action: { label: "Form address", kind: "href", guidance: "Where the form sends the email address (from the email platform)" },
+  },
+  elements: [],
+  backgrounds: ["white"],
+  defaults: () => ({ h2: "[Get new articles by email]", line: "[One short email when we publish. Leave any time.]", button: "Sign up", action: "" }),
+};
+
 export const MODULES: Record<ModuleType, ModuleMeta> = {
   hero,
   trust,
@@ -849,9 +1029,16 @@ export const MODULES: Record<ModuleType, ModuleMeta> = {
   statement,
   story,
   posts,
+  arthead,
+  takeaways,
+  contents,
+  prose,
+  sources,
+  related,
+  signup,
 };
 
-/** Code order (M01–M17): spec sheet and the master template. */
+/** Code order (M01–M24): spec sheet and the master template. */
 export const MODULE_ORDER: ModuleType[] = [
   "hero",
   "trust",
@@ -870,10 +1057,17 @@ export const MODULE_ORDER: ModuleType[] = [
   "statement",
   "story",
   "posts",
+  "arthead",
+  "takeaways",
+  "contents",
+  "prose",
+  "sources",
+  "related",
+  "signup",
 ];
 
 /** Library order: grouped the way people look for blocks. */
-export const CATEGORIES: Category[] = ["Open", "Explain", "Lists and grids", "Products and proof", "Support", "Close"];
+export const CATEGORIES: Category[] = ["Open", "Explain", "Lists and grids", "Products and proof", "Support", "Close", "Articles"];
 export const LIBRARY: { category: Category; types: ModuleType[] }[] = CATEGORIES.map((category) => ({
   category,
   types: MODULE_ORDER.filter((t) => MODULES[t].category === category),

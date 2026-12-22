@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { checkPage, leftToDo } from "@/lib/checks";
 import { startCloud } from "@/lib/cloud";
 import { ZOOM_STEPS, stepZoom } from "@/lib/devices";
-import { downloadBrief, downloadHandoffZip, downloadPageJson, downloadPostsCode, importPageJson } from "@/lib/exporters";
+import { downloadBrief, downloadHandoffZip, downloadArticleCode, downloadPageJson, downloadPostsCode, importPageJson } from "@/lib/exporters";
 import { saveVersion } from "@/lib/history";
 import { setSelectGuard, activePage, useBuilder } from "@/lib/store";
 import type { Viewport } from "@/lib/types";
@@ -99,6 +99,12 @@ function ExportMenu() {
             Content brief (.md)
             <small>Every word, link and image, block by block</small>
           </button>
+          {page.modules.some((m) => m.type === "arthead") ? (
+            <button type="button" role="menuitem" onClick={run(() => downloadArticleCode(page))}>
+              Article code (.html)
+              <small>One paste for a code block: the post, its schema and the copy-link button</small>
+            </button>
+          ) : null}
           {page.modules.some((m) => m.type === "posts") ? (
             <button type="button" role="menuitem" onClick={run(() => downloadPostsCode(page))}>
               Post list code (.html)

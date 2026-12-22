@@ -72,6 +72,8 @@ function share(n: number): string {
 /* ------------------------------------------------------------------ */
 
 function rhythm(mods: ModuleInstance[]): Advice[] {
+  // A blog post is one column of reading on white; alternating its backgrounds would chop it up
+  if (mods.some((m) => m.type === "arthead")) return [];
   const out: Advice[] = [];
   const shades = mods.map(effectiveBg);
   let i = 0;

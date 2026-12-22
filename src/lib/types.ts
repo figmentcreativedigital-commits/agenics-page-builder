@@ -15,7 +15,14 @@ export type ModuleType =
   | "audience"
   | "statement"
   | "story"
-  | "posts";
+  | "posts"
+  | "arthead"
+  | "takeaways"
+  | "contents"
+  | "prose"
+  | "sources"
+  | "related"
+  | "signup";
 
 export type CtaVal = { label: string; href: string };
 

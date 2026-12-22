@@ -2,7 +2,11 @@
 
 import { Fragment, useEffect, useRef } from "react";
 import { POSTS_CSS, POSTS_JS, PAGE_SIZE, audiencesOf, newestFirst, showDate, slugTag, tagSet, tagsOf, validDate, type PostVal } from "@/lib/blog";
+import { ART_CSS, ART_JS, artBlockHtml, tocOf } from "@/lib/article";
+import { useImageUrl } from "@/lib/images";
 import { getAt, publicHref } from "@/lib/path";
+import { activePage } from "@/lib/store";
+import type { ImageVal, ModuleInstance } from "@/lib/types";
 import { useBuilder } from "@/lib/store";
 import type { ModuleType } from "@/lib/types";
 import { Btn, IconSlot, Img, ItemAdd, ItemRemove, Note, Paras, Section, T, useMod, useShown } from "./edit";
@@ -279,6 +283,11 @@ function Proof() {
 
 /* M08 ---------------------------------------------------------------- */
 function Compare() {
+  const inArticle = useInArticle();
+  return inArticle ? <ArtStatic label="Comparison" sec="aga-sec" /> : <CompareBlock />;
+}
+
+function CompareBlock() {
   const { data } = useMod();
   const columns = list(data, "columns");
   const notesOn = useShown("notes");
@@ -398,6 +407,11 @@ function DocLinkEdit({ index, href }: { index: number; href: string }) {
 
 /* M10 ---------------------------------------------------------------- */
 function Faq() {
+  const inArticle = useInArticle();
+  return inArticle ? <ArtStatic label="Questions" sec="aga-sec" /> : <FaqBlock />;
+}
+
+function FaqBlock() {
   const { data, editing } = useMod();
   const support = useShown("help");
   return (
@@ -435,6 +449,11 @@ function Faq() {
 
 /* M11 ---------------------------------------------------------------- */
 function CtaBand() {
+  const inArticle = useInArticle();
+  return inArticle ? <ArtStatic label="Next step" sec="aga-sec aga-sec--end" /> : <CtaBlock />;
+}
+
+function CtaBlock() {
   const { variant, data, editing } = useMod();
   const phone = String(data.phone ?? "");
   return (
@@ -885,6 +904,242 @@ function Posts() {
   );
 }
 
+/* M18–M24: the article blocks ------------------------------------------ */
+function HrefField({ path, placeholder, label }: { path: string; placeholder: string; label: string }) {
+  const { data, uid } = useMod();
+  const update = useBuilder((s) => s.updateField);
+  const href = String(getAt(data, path) ?? "");
+  return (
+    <label className="agx-doclink" onClick={(e) => e.stopPropagation()}>
+      <input type="text" value={href} placeholder={placeholder} aria-label={label} data-missing={!href ? "true" : undefined} onChange={(e) => update(uid, path, e.target.value.trim())} />
+    </label>
+  );
+}
+
+/** The page's main headings, for the Contents block. */
+function useToc() {
+  const page = useBuilder((s) => activePage(s));
+  const { uid } = useMod();
+  return page?.modules.some((m) => m.uid === uid) ? tocOf(page) : [];
+}
+
+/** In a blog post, the table, FAQ and call to action are drawn in the article's own column once editing is off. */
+function useInArticle() {
+  const { uid, editing } = useMod();
+  return useBuilder((s) => {
+    const page = activePage(s);
+    return !editing && !!page && page.modules.some((m) => m.uid === uid) && page.modules.some((m) => m.type === "arthead");
+  });
+}
+
+/** Out of editing: the block exactly as the article code writes it. */
+function ArtStatic({ label, sec }: { label: string; sec: string }) {
+  const ctx = useMod();
+  const d = ctx.data as any;
+  const toc = useToc();
+  // A header has one picture and Related has up to three; each may be a file kept in this browser
+  const pics: (ImageVal | undefined)[] = [d.image, d.posts?.[0]?.image, d.posts?.[1]?.image, d.posts?.[2]?.image];
+  const u0 = useImageUrl(pics[0]?.id);
+  const u1 = useImageUrl(pics[1]?.id);
+  const u2 = useImageUrl(pics[2]?.id);
+  const u3 = useImageUrl(pics[3]?.id);
+  const stored = [u0, u1, u2, u3];
+  const root = useRef<HTMLDivElement>(null);
+  const mod = { uid: ctx.uid, type: ctx.type, variant: ctx.variant, data: ctx.data, hidden: ctx.hidden, anchor: ctx.anchor } as ModuleInstance;
+  const html = artBlockHtml(mod, {
+    toc,
+    url: typeof window === "undefined" ? "" : window.location.href.split("#")[0],
+    imageUrl: (im) => (im?.id ? stored[pics.findIndex((p) => p?.id === im.id)] ?? "" : im?.src ?? ""),
+  });
+  useEffect(() => {
+    if (root.current) new Function("root", ART_JS)(root.current);
+  }, [html]);
+  return (
+    <Section label={label} className={sec}>
+      <style>{ART_CSS}</style>
+      <div className="agx-wrap" ref={root} dangerouslySetInnerHTML={{ __html: html }} />
+    </Section>
+  );
+}
+
+function ArtEdit({ label, sec, wide = false, cls = "", children }: { label: string; sec: string; wide?: boolean; cls?: string; children: React.ReactNode }) {
+  return (
+    <Section label={label} className={sec}>
+      <style>{ART_CSS}</style>
+      <div className="agx-wrap">
+        <div className={`aga ${wide ? "aga--wide" : ""} ${cls}`}>{children}</div>
+      </div>
+    </Section>
+  );
+}
+
+function ArtHead() {
+  const { editing } = useMod();
+  if (!editing) return <ArtStatic label="Article header" sec="aga-sec aga-sec--top" />;
+  return (
+    <ArtEdit label="Article header" sec="aga-sec aga-sec--top">
+      <div className="aga-crumb aga-edit-row">
+        <span>Home ›</span>
+        <T path="crumb" />
+        <HrefField path="crumbHref" placeholder="The blog index, e.g. /blog" label="Section link" />
+      </div>
+      <div className="aga-tags">
+        <T path="topic" as="span" className="aga-tag" />
+        <T path="audience" as="span" className="aga-tag aga-tag--aud" />
+      </div>
+      <T path="h1" as="h1" className="aga-h1" />
+      <T path="dek" as="p" className="aga-dek" />
+      <div className="aga-by aga-edit-row">
+        <span>By</span>
+        <T path="author" />
+        <T path="authorRole" />
+        <span>· Published</span>
+        <T path="date" />
+        <span>· Updated</span>
+        <T path="updated" />
+        <span>·</span>
+        <T path="read" />
+        <Note>Dates as YYYY-MM-DD · Copy link, LinkedIn and Email buttons are added for you</Note>
+      </div>
+      <div className="aga-figure">
+        <Img path="image" className="agx-ratio-3x2" />
+      </div>
+    </ArtEdit>
+  );
+}
+
+function Takeaways() {
+  const { data, editing } = useMod();
+  if (!editing) return <ArtStatic label="Key takeaways" sec="aga-sec" />;
+  return (
+    <ArtEdit label="Key takeaways" sec="aga-sec" cls="aga-key">
+      <T path="h2" as="h2" className="aga-h2" />
+      <ul>
+        {list(data, "items").map((_, i) => (
+          <li className="agx-item" key={i}>
+            <T path={`items.${i}`} note={i === 0} />
+            <ItemRemove group="items" index={i} />
+          </li>
+        ))}
+      </ul>
+      <ItemAdd group="items" />
+    </ArtEdit>
+  );
+}
+
+function Contents() {
+  const { editing } = useMod();
+  const toc = useToc();
+  if (!editing) return <ArtStatic label="Contents" sec="aga-sec" />;
+  return (
+    <ArtEdit label="Contents" sec="aga-sec" cls="aga-toc">
+      <T path="h2" as="h2" className="aga-h2" />
+      <ol>
+        {toc.map((x) => (
+          <li key={x.id}>{x.label}</li>
+        ))}
+      </ol>
+      <Note>Builds itself from the main headings below · sub-headings stay out</Note>
+    </ArtEdit>
+  );
+}
+
+function Prose() {
+  const { data, editing, variant } = useMod();
+  const bulletsOn = useShown("bullets");
+  if (!editing) return <ArtStatic label="Article section" sec="aga-sec" />;
+  return (
+    <ArtEdit label="Article section" sec="aga-sec" cls="aga-prose">
+      <T path="h2" as={variant === "h3" ? "h3" : "h2"} className={variant === "h3" ? "aga-h3" : "aga-h2"} />
+      <Paras group="paras" />
+      {bulletsOn ? (
+        <>
+          <ul className="aga-list">
+            {list(data, "bullets").map((_, i) => (
+              <li className="agx-item" key={i}>
+                <T path={`bullets.${i}`} note={i === 0} />
+                <ItemRemove group="bullets" index={i} />
+              </li>
+            ))}
+          </ul>
+          <ItemAdd group="bullets" />
+        </>
+      ) : null}
+      <T path="note" as="p" className="aga-note" />
+    </ArtEdit>
+  );
+}
+
+function Sources() {
+  const { data, editing } = useMod();
+  if (!editing) return <ArtStatic label="Sources" sec="aga-sec" />;
+  return (
+    <ArtEdit label="Sources" sec="aga-sec" cls="aga-src">
+      <T path="h2" as="h2" className="aga-h2" />
+      <ol>
+        {list(data, "items").map((_, i) => (
+          <li className="agx-item" key={i}>
+            <T path={`items.${i}.label`} note={i === 0} />
+            <HrefField path={`items.${i}.href`} placeholder="Paste the source's link" label="Source link" />
+            <ItemRemove group="items" index={i} />
+          </li>
+        ))}
+      </ol>
+      <ItemAdd group="items" />
+    </ArtEdit>
+  );
+}
+
+function Related() {
+  const { data, editing } = useMod();
+  if (!editing) return <ArtStatic label="Related articles" sec="aga-sec aga-sec--end" />;
+  return (
+    <ArtEdit label="Related articles" sec="aga-sec aga-sec--end" wide>
+      <T path="h2" as="h2" className="aga-h2" />
+      <div className="aga-rel">
+        {list(data, "posts").map((_, i) => (
+          <div className="agx-item" key={i} style={{ border: "1px solid var(--aga-line)", borderRadius: 12, background: "#fff" }}>
+            <Img path={`posts.${i}.image`} className="agx-ratio-3x2" />
+            <div className="aga-rel__body">
+              <T path={`posts.${i}.topic`} as="span" className="aga-tag" note={i === 0} />
+              <T path={`posts.${i}.title`} as="h3" note={i === 0} />
+              <small className="aga-edit-row">
+                <T path={`posts.${i}.date`} note={false} />
+                <T path={`posts.${i}.read`} note={false} />
+              </small>
+              <HrefField path={`posts.${i}.href`} placeholder="Paste the post's link" label="Post link" />
+            </div>
+            <ItemRemove group="posts" index={i} />
+          </div>
+        ))}
+      </div>
+      <ItemAdd group="posts" />
+    </ArtEdit>
+  );
+}
+
+function Signup() {
+  const { editing } = useMod();
+  if (!editing) return <ArtStatic label="Newsletter signup" sec="aga-sec" />;
+  return (
+    <ArtEdit label="Newsletter signup" sec="aga-sec" cls="aga-sign">
+      <div>
+        <T path="h2" as="h2" className="aga-h2" />
+        <T path="line" as="p" />
+      </div>
+      <div>
+        <div className="aga-edit-row" style={{ alignItems: "center" }}>
+          <span className="agb-search--edit" style={{ flex: "1 1 160px", paddingLeft: 14 }}>
+            Email address
+          </span>
+          <T path="button" as="span" className="agx-btn agx-btn--primary" />
+        </div>
+        <HrefField path="action" placeholder="Paste the form address from the email platform" label="Form address" />
+      </div>
+    </ArtEdit>
+  );
+}
+
 export const RENDERERS: Record<ModuleType, () => React.ReactElement> = {
   hero: Hero,
   trust: Trust,
@@ -903,4 +1158,11 @@ export const RENDERERS: Record<ModuleType, () => React.ReactElement> = {
   statement: Statement,
   story: Story,
   posts: Posts,
+  arthead: ArtHead,
+  takeaways: Takeaways,
+  contents: Contents,
+  prose: Prose,
+  sources: Sources,
+  related: Related,
+  signup: Signup,
 };

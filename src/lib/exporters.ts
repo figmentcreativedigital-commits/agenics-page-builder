@@ -8,6 +8,7 @@ import { TEXT_COLORS } from "./ink";
 import { blobToDataUrl, dataUrlToBlob, getImageBlob, putImage } from "./images";
 import { BACKGROUNDS, IMAGE_KINDS, MODULES, bgOf, isShown, moduleFields } from "./modules";
 import { expand, getAt, itemNumber, slugify, uid } from "./path";
+import { articleCode, isArticle } from "./article";
 import { postsSnippet, type PostsData } from "./blog";
 import { plainText } from "./richtext";
 import { trackingBrief, trackingCsv, useRules } from "./tracking";
@@ -196,6 +197,23 @@ export function buildPostsCode(page: PageDoc): string | null {
   return parts.length ? parts.join("\n\n") : null;
 }
 
+/** A blog post as one paste for a code block: the article, its schema and the copy-link script. */
+export function buildArticleCode(page: PageDoc): string | null {
+  if (!isArticle(page)) return null;
+  const slots = imageSlots(page);
+  return articleCode(page, (im, where) => {
+    if (im?.src && /^https?:\/\//.test(im.src)) return im.src;
+    if (!im?.id) return "";
+    const [mi, path] = where.split(":");
+    return `REPLACE-WITH-IMAGE-ADDRESS/${slots.find((s) => s.moduleIndex === +mi && s.path === path)?.file ?? "image.jpg"}`;
+  });
+}
+
+export function downloadArticleCode(page: PageDoc) {
+  const code = buildArticleCode(page);
+  if (code) download(new Blob([code], { type: "text/html" }), `${baseName(page)}-article.html`);
+}
+
 export function downloadPostsCode(page: PageDoc) {
   const code = buildPostsCode(page);
   if (code) download(new Blob([code], { type: "text/html" }), `${baseName(page)}-post-list.html`);
@@ -212,6 +230,8 @@ export async function downloadHandoffZip(page: PageDoc) {
   }
   const postsCode = buildPostsCode(page);
   if (postsCode) zip.file("post-list.html", postsCode);
+  const artCode = buildArticleCode(page);
+  if (artCode) zip.file("article.html", artCode);
   zip.file("page.json", JSON.stringify({ format: FORMAT, page: withoutShare(page) }, null, 2));
   if (page.tracking?.links.length) zip.file("tracked-links.csv", trackingCsv(useRules.getState().taxonomy, page));
   const out = await zip.generateAsync({ type: "blob" });

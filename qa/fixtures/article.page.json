@@ -1,0 +1,298 @@
+{
+ "format": "agenics-page-builder@1",
+ "page": {
+  "id": "qa-article",
+  "name": "Made-up article",
+  "slug": "made-up-post",
+  "seoTitle": "A made-up post for testers | Made-up Lab",
+  "metaDescription": "A made-up description that is long enough to satisfy the checker, written only for the test suite, and it says nothing real about anyone at all here.",
+  "recipe": "article",
+  "modules": [
+   {
+    "uid": "q-head",
+    "type": "arthead",
+    "variant": "default",
+    "data": {
+     "crumb": "Blog",
+     "crumbHref": "/made-up-blog",
+     "topic": "How-to",
+     "audience": "Clinics",
+     "h1": "A made-up headline for a made-up post",
+     "dek": "A made-up summary line.",
+     "author": "Ana Made-up",
+     "authorRole": "Made-up Lab Lead",
+     "date": "2026-03-04",
+     "updated": "2026-05-06",
+     "read": "4 min read",
+     "image": {
+      "id": null,
+      "alt": "Made-up picture",
+      "src": "/examples/st108/st108-sterilizer-chamber-3x2.jpg",
+      "name": "p.jpg"
+     }
+    }
+   },
+   {
+    "uid": "q-key",
+    "type": "takeaways",
+    "variant": "default",
+    "data": {
+     "h2": "Key takeaways",
+     "items": [
+      "Made-up takeaway one.",
+      "Made-up takeaway two.",
+      "Made-up takeaway three."
+     ]
+    }
+   },
+   {
+    "uid": "q-toc",
+    "type": "contents",
+    "variant": "default",
+    "data": {
+     "h2": "In this article"
+    }
+   },
+   {
+    "uid": "q-s1",
+    "type": "prose",
+    "variant": "h2",
+    "hidden": [
+     "bullets",
+     "note"
+    ],
+    "data": {
+     "h2": "How often should made-up pumps be checked?",
+     "paras": [
+      "A made-up paragraph under How often should made-up pumps be checked? with a [made-up link](/made-up/rule).",
+      "A second made-up paragraph."
+     ],
+     "bullets": [],
+     "note": ""
+    }
+   },
+   {
+    "uid": "q-table",
+    "type": "compare",
+    "variant": "default",
+    "anchor": "made-up-table",
+    "hidden": [
+     "cta"
+    ],
+    "style": {
+     "bg": "white"
+    },
+    "data": {
+     "h2": "Which made-up pump is which?",
+     "intro": "A made-up line on how to read it.",
+     "notes": [
+      "A made-up footnote."
+     ],
+     "cta": {
+      "label": "",
+      "href": ""
+     },
+     "columns": [
+      "Pump",
+      "Flow",
+      "Verdict"
+     ],
+     "rows": [
+      {
+       "cells": [
+        "Made-up A",
+        "10",
+        "Fine"
+       ]
+      },
+      {
+       "cells": [
+        "Made-up B",
+        "20",
+        "Better"
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "uid": "q-s2",
+    "type": "prose",
+    "variant": "h3",
+    "hidden": [
+     "bullets",
+     "note"
+    ],
+    "data": {
+     "h2": "A made-up sub-heading",
+     "paras": [
+      "A made-up paragraph under A made-up sub-heading with a [made-up link](/made-up/rule).",
+      "A second made-up paragraph."
+     ],
+     "bullets": [],
+     "note": ""
+    }
+   },
+   {
+    "uid": "q-s3",
+    "type": "prose",
+    "variant": "h2",
+    "hidden": [
+     "note"
+    ],
+    "data": {
+     "h2": "What should a made-up team do next?",
+     "paras": [
+      "A made-up paragraph under What should a made-up team do next? with a [made-up link](/made-up/rule).",
+      "A second made-up paragraph."
+     ],
+     "bullets": [
+      "**Made-up point.** What it means.",
+      "**Another.** What it means."
+     ],
+     "note": ""
+    }
+   },
+   {
+    "uid": "q-faq",
+    "type": "faq",
+    "variant": "default",
+    "anchor": "faq",
+    "hidden": [
+     "help"
+    ],
+    "style": {
+     "bg": "white"
+    },
+    "data": {
+     "h2": "Made-up questions",
+     "help": "",
+     "helpLink": {
+      "label": "",
+      "href": ""
+     },
+     "items": [
+      {
+       "q": "Is this post made up?",
+       "a": "Yes, every word."
+      },
+      {
+       "q": "Who is it for?",
+       "a": "The test suite."
+      },
+      {
+       "q": "Is anything in it real?",
+       "a": "No, nothing."
+      },
+      {
+       "q": "Can it be deleted?",
+       "a": "Yes, any time."
+      }
+     ]
+    }
+   },
+   {
+    "uid": "q-src",
+    "type": "sources",
+    "variant": "default",
+    "data": {
+     "h2": "Sources",
+     "items": [
+      {
+       "label": "Made-up Board: Rule 1",
+       "href": "https://example.com/rule-1"
+      },
+      {
+       "label": "Made-up Agency: Guide",
+       "href": "https://example.com/guide"
+      }
+     ]
+    }
+   },
+   {
+    "uid": "q-rel",
+    "type": "related",
+    "variant": "default",
+    "style": {
+     "bg": "silver"
+    },
+    "data": {
+     "h2": "Related articles",
+     "posts": [
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture",
+        "src": "/examples/st108/st108-sterilizer-chamber-3x2.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up related post 1",
+       "href": "/made-up/related-1",
+       "topic": "How-to",
+       "date": "2026-01-10",
+       "read": "3 min read"
+      },
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture",
+        "src": "/examples/st108/st108-sterilizer-chamber-3x2.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up related post 2",
+       "href": "/made-up/related-2",
+       "topic": "How-to",
+       "date": "2026-02-10",
+       "read": "3 min read"
+      },
+      {
+       "image": {
+        "id": null,
+        "alt": "Made-up picture",
+        "src": "/examples/st108/st108-sterilizer-chamber-3x2.jpg",
+        "name": "p.jpg"
+       },
+       "title": "Made-up related post 3",
+       "href": "/made-up/related-3",
+       "topic": "How-to",
+       "date": "2026-03-10",
+       "read": "3 min read"
+      }
+     ]
+    }
+   },
+   {
+    "uid": "q-sign",
+    "type": "signup",
+    "variant": "default",
+    "data": {
+     "h2": "Get made-up posts by email",
+     "line": "One made-up email a month.",
+     "button": "Sign up",
+     "action": "https://example.com/subscribe"
+    }
+   },
+   {
+    "uid": "q-cta",
+    "type": "cta",
+    "variant": "button",
+    "hidden": [
+     "assure",
+     "phone"
+    ],
+    "data": {
+     "h2": "A made-up next step",
+     "line": "A made-up line.",
+     "assure": "",
+     "cta": {
+      "label": "Do the thing",
+      "href": "/made-up"
+     },
+     "phone": ""
+    }
+   }
+  ],
+  "createdAt": 1,
+  "updatedAt": 2
+ }
+}
