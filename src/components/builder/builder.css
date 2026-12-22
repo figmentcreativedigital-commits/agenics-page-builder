@@ -5566,3 +5566,164 @@ button.pb-chip--go:hover {
     transform: none;
   }
 }
+
+/* Who else is here --------------------------------------------------------- */
+.pb-face {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #fff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: #fff;
+}
+.pb-face--sm {
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+}
+/* Editing right now: a cyan dot that breathes. It says the system is live, nothing more */
+.pb-face.is-act::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ag-cyan);
+  box-shadow: 0 0 0 2px #fff;
+  animation: pb-face-live 1.6s ease-in-out infinite;
+}
+@keyframes pb-face-live {
+  50% {
+    opacity: 0.45;
+  }
+}
+.pb-people {
+  display: flex;
+  align-items: center;
+  margin-right: var(--space-2);
+  animation: pb-camp-fade var(--motion-part) var(--ease-enter) both;
+}
+.pb-people__one {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-left: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: transform var(--motion-micro) var(--ease-enter);
+}
+.pb-people__one:first-child {
+  margin-left: 0;
+}
+.pb-people__one:hover,
+.pb-people__one:focus-visible {
+  transform: translateY(-2px);
+  z-index: 1;
+}
+.pb-people__more {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #d6e8f5;
+}
+.pb-partmark {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: var(--ag-cyan);
+  box-shadow: 0 0 0 2px rgba(0, 20, 45, 0.5);
+}
+.pb-worksw button[aria-pressed="true"] .pb-partmark {
+  box-shadow: 0 0 0 2px #fff;
+}
+.pb-piecefaces {
+  flex: none;
+  display: inline-flex;
+  margin-left: auto;
+  padding-left: 6px;
+}
+.pb-piecefaces .pb-face + .pb-face,
+.pb-also__faces .pb-face + .pb-face,
+.pb-cardfaces .pb-face + .pb-face {
+  margin-left: -6px;
+}
+.pb-email__pick:has(.pb-piecefaces) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pb-also {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 6px var(--space-4);
+  background: var(--ag-cyan-12);
+  border-bottom: 1px solid #b5e9fa;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ag-charcoal);
+  animation: pb-camp-fade var(--motion-part) var(--ease-enter) both;
+}
+.pb-also b {
+  color: var(--ag-navy);
+}
+.pb-also__faces {
+  display: inline-flex;
+  flex: none;
+}
+/* In the page's dark tools row it is a quiet pill */
+.pb-tools .pb-also {
+  padding: 3px 10px 3px 4px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #d6e8f5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.pb-tools .pb-also b {
+  color: #fff;
+}
+.pb-tools .pb-also .pb-face {
+  box-shadow: 0 0 0 2px var(--pb-navy-deep);
+}
+.pb-cardfaces {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ag-navy);
+  animation: pb-camp-fade var(--motion-part) var(--ease-enter) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pb-face.is-act::after {
+    animation: none;
+  }
+  .pb-people__one {
+    transition: none;
+  }
+  .pb-people__one:hover,
+  .pb-people__one:focus-visible {
+    transform: none;
+  }
+}

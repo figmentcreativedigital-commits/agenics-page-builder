@@ -7,6 +7,7 @@ import { useCloud } from "@/lib/cloud";
 import { hubTopUp, isStudioFile, projectFromStudio } from "@/lib/email/studio-import";
 import { useEmailUi, type Workspace } from "@/lib/email/ui";
 import { BrandLibrary } from "./BrandLibrary";
+import { CardFaces } from "./Presence";
 import { importPageJson } from "@/lib/exporters";
 import { HOME_DEFAULT, KINDS, PRODUCT_LINES, contentsOf, homeList, notStarted, productLineLabel, productLineOf, type HomeFilter } from "@/lib/projects";
 import { useBuilder } from "@/lib/store";
@@ -174,6 +175,7 @@ function Card({ page, onOpen }: { page: PageDoc; onOpen: Open }) {
           Edited {day(page.updatedAt)}
           {page.editedBy ? ` by ${page.editedBy}` : ""}
         </small>
+        <CardFaces pid={page.id} />
         <span className="pb-home__chips">
           {line ? <span className="pb-chip pb-chip--line">{productLineLabel(line)}</span> : null}
           {kinds.map((k) =>

@@ -9,6 +9,7 @@ import { uid } from "@/lib/path";
 import { activePage, useBuilder } from "@/lib/store";
 import type { SheetDoc, SheetSection } from "@/lib/types";
 import { Icon } from "../ui";
+import { AlsoHere, PieceFaces } from "../Presence";
 
 /** US Letter at 96 pixels an inch. */
 const W = 816;
@@ -146,6 +147,7 @@ export function SheetWorkspace() {
               <button type="button" className="pb-email__pick" aria-current={s.id === sheet.id} onClick={() => set({ sheetId: s.id, selected: null })}>
                 <b>{s.name}</b>
                 <small>{s.audience || `${s.sections.length} sections`}</small>
+                <PieceFaces part="sheets" piece={s.id} />
               </button>
               <span className="pb-email__itemtools">
                 <button
@@ -197,6 +199,7 @@ export function SheetWorkspace() {
             <Icon name="download" size={16} /> Download PDF
           </button>
         </div>
+        <AlsoHere part="sheets" piece={sheet.id} />
         <div className="pb-email__canvas pb-sheets__canvas" ref={box} tabIndex={0} role="region" aria-label="One-pager preview">
           <div style={{ width: W * scale, height: tall * scale, margin: "0 auto" }}>
             <iframe ref={frame} className="pb-sheets__frame" title={`${sheet.name}, as it prints`} srcDoc={html} onLoad={onLoad} style={{ width: W, height: tall, transform: `scale(${scale})` }} />

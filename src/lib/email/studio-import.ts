@@ -220,6 +220,8 @@ export function projectFromStudio(parsed: unknown): StudioImport {
     .filter((g): g is GraphicDoc => !!g)
     .slice(0, 80);
   const page: PageDoc = { ...pageFromRecipe("blank", "Dealer rep emails"), modules: [], emails, ...(sheets.length ? { sheets } : {}), ...(graphics.length ? { graphics } : {}), ...(tasks.length ? { tasks } : {}), ...(hub && sheets.length ? { hub } : {}) };
+  // Brought-in work is the team's from the start: it counts as changed, so cloud save sends it up
+  page.updatedAt = page.createdAt + 1;
   return { page, emails: emails.length, sheets: sheets.length, tasks: tasks.length, graphics: graphics.length };
 }
 

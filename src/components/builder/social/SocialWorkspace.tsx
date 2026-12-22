@@ -15,6 +15,7 @@ import { LAYOUTS, SIZES, THEMES, checkGraphic, drawGraphic, graphicFile, sizeOf,
 import { activePage, useBuilder } from "@/lib/store";
 import type { GraphicDoc } from "@/lib/types";
 import { Icon } from "../ui";
+import { AlsoHere, PieceFaces } from "../Presence";
 
 export function newGraphic(name = "New graphic"): GraphicDoc {
   const now = Date.now();
@@ -162,6 +163,7 @@ export function SocialWorkspace() {
               <button type="button" className="pb-email__pick" aria-current={x.id === g.id} onClick={() => set({ graphicId: x.id })}>
                 <b>{x.name}</b>
                 <small>{x.big || "No words yet"}</small>
+                <PieceFaces part="social" piece={x.id} />
               </button>
               <span className="pb-email__itemtools">
                 <button type="button" className="pb-mini" aria-label={`Duplicate ${x.name}`} title="Duplicate" onClick={() => edit((list) => [...list, { ...x, id: uid(), name: `${x.name} (copy)`, createdAt: Date.now(), updatedAt: Date.now() }])}>
@@ -195,7 +197,8 @@ export function SocialWorkspace() {
             <Icon name="download" size={16} /> All sizes (.zip)
           </button>
         </div>
-        <div className="pb-email__canvas pb-social__canvas">
+        <AlsoHere part="social" piece={g.id} />
+        <div className="pb-email__canvas pb-social__canvas" tabIndex={0} role="region" aria-label="Graphic preview">
           <canvas ref={canvas} className="pb-social__art" role="img" aria-label={`${g.name}: ${[g.eyebrow, g.big, g.line, g.photoPlace && g.photo?.alt ? `Photo: ${g.photo.alt}` : ""].filter(Boolean).join(". ")}`} style={{ aspectRatio: `${s.w} / ${s.h}`, maxWidth: s.w >= s.h ? 720 : 520 }} />
           <p className="pb-hint pb-social__size">
             {s.use} · {s.w} × {s.h} pixels

@@ -12,6 +12,7 @@ import { useEmailUi } from "@/lib/email/ui";
 import { activePage, useBuilder } from "@/lib/store";
 import type { EmailBlockType, EmailDoc } from "@/lib/types";
 import { Icon } from "../ui";
+import { AlsoHere, PieceFaces } from "../Presence";
 import { EmailFrame } from "./EmailFrame";
 import { EmailTemplates } from "./EmailThumb";
 import { EmailSettings } from "./EmailSettings";
@@ -320,6 +321,7 @@ export function EmailWorkspace() {
               <button type="button" className="pb-email__pick" aria-current={e.id === email.id} onClick={() => set({ emailId: e.id, selected: null })}>
                 <b>{e.name || "Untitled email"}</b>
                 <small>{e.subject || "No subject yet"}</small>
+                <PieceFaces part="email" piece={e.id} />
               </button>
               <span className="pb-email__itemtools">
                 <button
@@ -390,6 +392,7 @@ export function EmailWorkspace() {
           </button>
           <DownloadMenu email={sent ?? email} merge={merge} />
         </div>
+        <AlsoHere part="email" piece={email.id} />
         <div className="pb-email__canvas" tabIndex={0} role="region" aria-label="Email preview" onMouseDown={(e) => e.target === e.currentTarget && set({ selected: null })}>
           {view === "phone" ? <p className="pb-hint pb-email__phonenote">How a phone shows it, 390 pixels wide. Switch to Desktop to edit.</p> : null}
           <EmailFrame email={sent ?? email} selected={selected} phone={view === "phone"} onSelect={(uid) => set({ selected: uid })} />
