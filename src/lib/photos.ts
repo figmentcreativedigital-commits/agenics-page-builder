@@ -1,3 +1,4 @@
+import catalog from "./brand/catalog.json";
 import type { ImageVal } from "./types";
 
 /** Agenics photography that ships with the builder, offered in the photo library. */
@@ -44,7 +45,7 @@ export const AGENICS_PHOTOS: (Required<Pick<ImageVal, "src" | "w" | "h" | "alt" 
  * Logos and icons from the Agenics brand kit (Dropbox: Agenics Labs/Branding), as transparent
  * PNGs. White versions are for dark backgrounds; the library shows them on navy.
  */
-export const BRAND_GRAPHICS: (Required<Pick<ImageVal, "src" | "w" | "h" | "alt" | "name" | "type" | "cutout">> & { label: string; dark?: boolean })[] = [
+const KIT: (Required<Pick<ImageVal, "src" | "w" | "h" | "alt" | "name" | "type" | "cutout">> & { label: string; dark?: boolean })[] = [
   { label: "MyCheck logo", src: "/brand/kit/mycheck.png", w: 914, h: 200, alt: "MyCheck", name: "mycheck.png", type: "image/png", cutout: true },
   { label: "RapidCheck logo", src: "/brand/kit/rapidcheck.png", w: 1156, h: 210, alt: "RapidCheck", name: "rapidcheck.png", type: "image/png", cutout: true },
   { label: "SimCheck logo", src: "/brand/kit/simcheck.png", w: 984, h: 167, alt: "SimCheck", name: "simcheck.png", type: "image/png", cutout: true },
@@ -67,3 +68,23 @@ export const BRAND_GRAPHICS: (Required<Pick<ImageVal, "src" | "w" | "h" | "alt" 
   { label: "Paddle icon", src: "/brand/kit/icon-paddle.png", w: 282, h: 615, alt: "Treatment paddle icon", name: "icon-paddle.png", type: "image/png", cutout: true },
   { label: "Mail-in test icon", src: "/brand/kit/icon-mail-in.png", w: 400, h: 484, alt: "Mail-in test icon", name: "icon-mail-in.png", type: "image/png", cutout: true },
 ];
+
+/* The brand library's icons, badges and illustrations (lib/brand/catalog.json), in navy and in
+   white, so the pickers offer what the library shows. Eight icons the kit already has at a
+   larger size are left to the kit. */
+const IN_KIT = new Set(["bottle", "cartridge", "filter", "mailin", "paddle", "straw", "system", "tablet"]);
+const fromLibrary: typeof KIT = [
+  ...catalog.icons
+    .filter((i) => !IN_KIT.has(i.key))
+    .flatMap((i) => [
+      { label: i.label, src: `/brand/library/icons/navy/icon-${i.key}.png`, w: i.w, h: i.h, alt: i.label, name: `icon-${i.key}.png`, type: "image/png", cutout: true },
+      { label: `${i.label}, white`, src: `/brand/library/icons/white/icon-${i.key}.png`, w: i.w, h: i.h, alt: i.label, name: `icon-${i.key}-white.png`, type: "image/png", cutout: true, dark: true },
+    ]),
+  ...catalog.art.flatMap((a) => [
+    { label: a.label, src: `/brand/library/art/navy/${a.key}.png`, w: 600, h: 600, alt: a.label, name: `${a.key}.png`, type: "image/png", cutout: true },
+    { label: `${a.label}, white`, src: `/brand/library/art/white/${a.key}.png`, w: 600, h: 600, alt: a.label, name: `${a.key}-white.png`, type: "image/png", cutout: true, dark: true },
+  ]),
+];
+
+export const BRAND_GRAPHICS: typeof KIT = [...KIT, ...fromLibrary];
+

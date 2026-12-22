@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PageRenderer } from "@/components/page/PageRenderer";
 import { useCloud } from "@/lib/cloud";
 import { hubTopUp, isStudioFile, projectFromStudio } from "@/lib/email/studio-import";
-import type { Workspace } from "@/lib/email/ui";
+import { useEmailUi, type Workspace } from "@/lib/email/ui";
+import { BrandLibrary } from "./BrandLibrary";
 import { importPageJson } from "@/lib/exporters";
 import { HOME_DEFAULT, KINDS, PRODUCT_LINES, contentsOf, homeList, notStarted, productLineLabel, productLineOf, type HomeFilter } from "@/lib/projects";
 import { useBuilder } from "@/lib/store";
@@ -229,6 +230,8 @@ export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
   const byItem = f.kind === "email" || f.kind === "onepager" || f.kind === "social";
   const items = useMemo(() => (byItem ? itemsOf(homeList(pages, { ...f, query: "" }), f.kind, f.query) : []), [pages, f, byItem]);
   const itemWord = KINDS.find((k) => k.id === f.kind)?.plural.toLowerCase() ?? "items";
+  const homeView = useEmailUi((s) => s.homeView);
+  const setHomeView = (homeView: "projects" | "brand") => useEmailUi.getState().set({ homeView });
   const lines = PRODUCT_LINES.filter((l) => pages.some((p) => productLineOf(p) === l.id));
   const filtered = f.kind !== "all" || f.line !== "all" || f.query.trim() !== "";
 
@@ -241,6 +244,14 @@ export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
           <span>Studio</span>
         </span>
         <SaveStatus />
+        <div className="pb-seg pb-seg--dark pb-worksw" role="group" aria-label="Hub">
+          <button type="button" aria-pressed={homeView === "projects"} onClick={() => setHomeView("projects")}>
+            Projects
+          </button>
+          <button type="button" aria-pressed={homeView === "brand"} title="Icons, illustrations, logos and email banners" onClick={() => setHomeView("brand")}>
+            Brand library
+          </button>
+        </div>
         <span className="pb-spacer" />
         <a className="pb-topbtn" href="/results" aria-label="Results" title="The performance report, behind its passcode">
           <Icon name="eye" size={16} /> <span className="pb-mid">Results</span>
@@ -295,6 +306,9 @@ export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
           }}
         />
       </header>
+      {homeView === "brand" ? (
+        <BrandLibrary />
+      ) : (
       <main className="pb-home__main">
         <div className="pb-home__head">
           <h1>Projects</h1>
@@ -377,6 +391,7 @@ export function Home({ onOpen, onNew }: { onOpen: Open; onNew: () => void }) {
           </div>
         )}
       </main>
+      )}
     </div>
   );
 }

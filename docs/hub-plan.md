@@ -60,6 +60,7 @@ One-pagers, ads and distributor banners from `studio-plan.md` follow phase 2, on
 | December 21 | Email: the list of emails folds to the one in hand; a button's panel shows its tracked link |
 | December 21 | Getting around: the bar split into where you are and the page's tools, renamed Agenics Studio, Jump to anything (⌘K), ⌥1 to ⌥6 |
 | December 22 | Rep hub: built from the one-pagers, with categories, card lines, pairing with an email, a live preview and a one-file download |
+| December 22 | Brand library: 34 illustrations, 34 icons and badges, logos, 7 email banners and 4 backgrounds on Home, searchable, click to copy, and in the Page and Email pickers |
 
 ## On par with onDiem Studio, and past it
 
@@ -109,7 +110,7 @@ Each phase has its own branch and pull request, a Vercel preview, every QA suite
 3. The Content Studio's blues differ from the Corporate standards. A rep program theme, or a fix.
 4. Which Zoho product sends Agenics email.
 5. A database (Postgres on Vercel). Not needed for the campaign record's first part: it is saved with the project. Needed once campaigns span projects or feed Results (phase 4).
-7. From the Content Studio, not in the Studio yet: the brand graphics library (icons, illustrations, banners, backgrounds), replaceable logos and product wordmarks, the dealer links table, the script signature, and Canva export.
-8. Next, in order: the brand graphics library; who is in a project right now (presence); comments. onDiem Studio keeps presence and comments as small files in the same storage this project already uses, so neither needs a new service.
+7. From the Content Studio, not in the Studio yet: illustrations on one-pagers, social graphics and hub cards (the library has them; those tools can't place them yet), replaceable logos and product wordmarks, the dealer links table, the script signature, and Canva export.
+8. Next, in order: who is in a project right now (presence); comments, open to the client's view-only passcode as well as the team. onDiem Studio keeps presence and comments as small files in the same storage this project already uses, so neither needs a new service.
 9. The rep hub is downloaded and placed by hand. A hub the Studio hosts itself, with real PDF files, needs PDFs made on the server.
 6. Still to do in phase 3: save the ledger to the UTM log, tracked links and QR codes on one-pagers, a campaign's dates, and a view across projects.

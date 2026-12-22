@@ -37,7 +37,7 @@ export interface BlockSpec {
 
 const SECTION: EmailBg[] = ["white", "gray", "navy"];
 
-export const ICONS = BRAND_GRAPHICS.filter((g) => g.src.includes("/icon-") || g.src.includes("agenics-arrow.png")).map((g) => ({ src: g.src, label: g.label }));
+export const ICONS = BRAND_GRAPHICS.filter((g) => !g.dark && (g.src.includes("/icon-") || g.src.includes("agenics-arrow.png"))).map((g) => ({ src: g.src, label: g.label }));
 
 export const BLOCKS: Record<EmailBlockType, BlockSpec> = {
   logo: {

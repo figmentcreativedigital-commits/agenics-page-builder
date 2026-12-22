@@ -1,0 +1,884 @@
+{
+ "art": [
+  {
+   "key": "drop",
+   "label": "Droplet",
+   "tags": [
+    "water",
+    "agenics",
+    "brand",
+    "drop"
+   ]
+  },
+  {
+   "key": "drops",
+   "label": "Two drops",
+   "tags": [
+    "water",
+    "clean",
+    "source",
+    "tap"
+   ]
+  },
+  {
+   "key": "ripple",
+   "label": "Drop + ripple",
+   "tags": [
+    "water",
+    "clear",
+    "clean",
+    "source",
+    "shock"
+   ]
+  },
+  {
+   "key": "faucet",
+   "label": "Faucet",
+   "tags": [
+    "tap",
+    "source",
+    "municipal",
+    "water"
+   ]
+  },
+  {
+   "key": "glass",
+   "label": "Glass of water",
+   "tags": [
+    "water",
+    "clear",
+    "clean",
+    "distilled",
+    "ro"
+   ]
+  },
+  {
+   "key": "waves",
+   "label": "Waves",
+   "tags": [
+    "water",
+    "flow",
+    "line",
+    "waterline"
+   ]
+  },
+  {
+   "key": "tube",
+   "label": "Waterline",
+   "tags": [
+    "waterline",
+    "line",
+    "treat",
+    "flow",
+    "bottle",
+    "shock",
+    "tubing"
+   ]
+  },
+  {
+   "key": "bottle",
+   "label": "Water bottle",
+   "tags": [
+    "bottle",
+    "reservoir",
+    "source",
+    "water"
+   ]
+  },
+  {
+   "key": "vial",
+   "label": "Sample vial",
+   "tags": [
+    "mail-in",
+    "sample",
+    "vial",
+    "lab",
+    "standardcheck",
+    "rapidcheck",
+    "simcheck"
+   ]
+  },
+  {
+   "key": "mail",
+   "label": "Mail-in kit",
+   "tags": [
+    "mail-in",
+    "ship",
+    "mail",
+    "kit",
+    "lab"
+   ]
+  },
+  {
+   "key": "paddle",
+   "label": "In-office paddle",
+   "tags": [
+    "mycheck",
+    "in-office",
+    "paddle"
+   ]
+  },
+  {
+   "key": "plate",
+   "label": "Culture plate",
+   "tags": [
+    "standardcheck",
+    "plate",
+    "grew",
+    "r2a",
+    "photo",
+    "culture",
+    "colonies"
+   ]
+  },
+  {
+   "key": "biofilm",
+   "label": "Biofilm layer",
+   "tags": [
+    "biofilm",
+    "clear",
+    "clean",
+    "bacteria",
+    "resist",
+    "surface"
+   ]
+  },
+  {
+   "key": "surface",
+   "label": "Drop on surface",
+   "tags": [
+    "biofilm",
+    "absorb",
+    "layer",
+    "surface",
+    "line"
+   ]
+  },
+  {
+   "key": "cytometry",
+   "label": "Flow cytometry",
+   "tags": [
+    "rapidcheck",
+    "cytometry",
+    "24",
+    "fast",
+    "count",
+    "cells"
+   ]
+  },
+  {
+   "key": "shield",
+   "label": "Shield check",
+   "tags": [
+    "compliance",
+    "board",
+    "state",
+    "rule",
+    "liable",
+    "protect",
+    "cdc"
+   ]
+  },
+  {
+   "key": "clock",
+   "label": "24-hour ring",
+   "tags": [
+    "rapidcheck",
+    "24",
+    "fast",
+    "results",
+    "tomorrow",
+    "time",
+    "hours"
+   ]
+  },
+  {
+   "key": "days",
+   "label": "Days arc",
+   "tags": [
+    "days",
+    "results",
+    "5",
+    "2",
+    "turnaround",
+    "time"
+   ]
+  },
+  {
+   "key": "dropclock",
+   "label": "Drop + timer",
+   "tags": [
+    "wait",
+    "days",
+    "time",
+    "retest",
+    "shock"
+   ]
+  },
+  {
+   "key": "calendar",
+   "label": "Calendar",
+   "tags": [
+    "quarterly",
+    "monthly",
+    "schedule",
+    "routine",
+    "week",
+    "every"
+   ]
+  },
+  {
+   "key": "checklist",
+   "label": "Checklist",
+   "tags": [
+    "protocol",
+    "steps",
+    "checklist",
+    "guide",
+    "records"
+   ]
+  },
+  {
+   "key": "report",
+   "label": "Results report",
+   "tags": [
+    "results",
+    "report",
+    "records",
+    "portal",
+    "document",
+    "inspector",
+    "sample"
+   ]
+  },
+  {
+   "key": "gauge",
+   "label": "Pass / caution / fail",
+   "tags": [
+    "pass",
+    "fail",
+    "caution",
+    "result",
+    "500",
+    "cfu",
+    "limit",
+    "number"
+   ]
+  },
+  {
+   "key": "magnify",
+   "label": "Magnifier",
+   "tags": [
+    "find",
+    "cause",
+    "investigate",
+    "why",
+    "forensic",
+    "look"
+   ]
+  },
+  {
+   "key": "question",
+   "label": "Conversation",
+   "tags": [
+    "question",
+    "ask",
+    "conversation",
+    "say",
+    "objection",
+    "talk"
+   ]
+  },
+  {
+   "key": "team",
+   "label": "Clinical team",
+   "tags": [
+    "staff",
+    "team",
+    "hygienist",
+    "breathe",
+    "aerosol",
+    "assistant"
+   ]
+  },
+  {
+   "key": "chair",
+   "label": "Dental chair",
+   "tags": [
+    "practice",
+    "office",
+    "chair",
+    "dentist",
+    "patient",
+    "operatory"
+   ]
+  },
+  {
+   "key": "tooth",
+   "label": "Tooth",
+   "tags": [
+    "dentist",
+    "dental",
+    "patient",
+    "tooth",
+    "practice"
+   ]
+  },
+  {
+   "key": "hand",
+   "label": "Hand + drop",
+   "tags": [
+    "care",
+    "support",
+    "help",
+    "protect",
+    "patient"
+   ]
+  },
+  {
+   "key": "pin",
+   "label": "State pin",
+   "tags": [
+    "state",
+    "territory",
+    "board",
+    "rule",
+    "washington",
+    "georgia",
+    "california"
+   ]
+  },
+  {
+   "key": "science",
+   "label": "Lab flask",
+   "tags": [
+    "chemistry",
+    "test",
+    "lab",
+    "silver",
+    "iodine",
+    "science",
+    "method"
+   ]
+  },
+  {
+   "key": "shielddrop",
+   "label": "Protected water",
+   "tags": [
+    "safe",
+    "protect",
+    "patient",
+    "water",
+    "trust"
+   ]
+  },
+  {
+   "key": "dollar",
+   "label": "Cost",
+   "tags": [
+    "cost",
+    "expensive",
+    "price",
+    "money",
+    "budget",
+    "pays"
+   ]
+  },
+  {
+   "key": "alert",
+   "label": "Alert",
+   "tags": [
+    "outbreak",
+    "risk",
+    "alert",
+    "warning",
+    "health",
+    "infection"
+   ]
+  }
+ ],
+ "icons": [
+  {
+   "key": "germshield",
+   "label": "Germ shield",
+   "tags": [
+    "infection",
+    "protect",
+    "outbreak",
+    "bacteria"
+   ],
+   "group": "Patients + specialties",
+   "w": 207,
+   "h": 240
+  },
+  {
+   "key": "bacteria",
+   "label": "Bacteria",
+   "tags": [
+    "bacteria",
+    "biofilm",
+    "grew",
+    "infection"
+   ],
+   "group": "Patients + specialties",
+   "w": 186,
+   "h": 240
+  },
+  {
+   "key": "heart",
+   "label": "Heart health",
+   "tags": [
+    "patient",
+    "health",
+    "care"
+   ],
+   "group": "Patients + specialties",
+   "w": 240,
+   "h": 213
+  },
+  {
+   "key": "neuro",
+   "label": "Immune / neuro",
+   "tags": [
+    "patient",
+    "risk"
+   ],
+   "group": "Patients + specialties",
+   "w": 233,
+   "h": 240
+  },
+  {
+   "key": "pregnant",
+   "label": "Pregnant patient",
+   "tags": [
+    "patient",
+    "risk",
+    "vulnerable"
+   ],
+   "group": "Patients + specialties",
+   "w": 117,
+   "h": 240
+  },
+  {
+   "key": "elderly",
+   "label": "Older patient",
+   "tags": [
+    "patient",
+    "risk",
+    "vulnerable"
+   ],
+   "group": "Patients + specialties",
+   "w": 186,
+   "h": 240
+  },
+  {
+   "key": "general",
+   "label": "General dentistry",
+   "tags": [
+    "dentist",
+    "general",
+    "practice",
+    "tooth"
+   ],
+   "group": "Patients + specialties",
+   "w": 228,
+   "h": 240
+  },
+  {
+   "key": "endo",
+   "label": "Endodontics",
+   "tags": [
+    "endo",
+    "tooth"
+   ],
+   "group": "Patients + specialties",
+   "w": 179,
+   "h": 240
+  },
+  {
+   "key": "ortho",
+   "label": "Orthodontics",
+   "tags": [
+    "ortho",
+    "braces"
+   ],
+   "group": "Patients + specialties",
+   "w": 240,
+   "h": 156
+  },
+  {
+   "key": "perio",
+   "label": "Periodontics",
+   "tags": [
+    "perio",
+    "gum"
+   ],
+   "group": "Patients + specialties",
+   "w": 240,
+   "h": 234
+  },
+  {
+   "key": "prostho",
+   "label": "Prosthodontics",
+   "tags": [
+    "prostho"
+   ],
+   "group": "Patients + specialties",
+   "w": 196,
+   "h": 240
+  },
+  {
+   "key": "surgical",
+   "label": "Oral surgery",
+   "tags": [
+    "surgical",
+    "surgery",
+    "sterile"
+   ],
+   "group": "Patients + specialties",
+   "w": 173,
+   "h": 240
+  },
+  {
+   "key": "paddle",
+   "label": "MyCheck paddle",
+   "tags": [
+    "mycheck",
+    "paddle",
+    "in-office"
+   ],
+   "group": "Products + treatment",
+   "w": 110,
+   "h": 240
+  },
+  {
+   "key": "mailin",
+   "label": "Mail-in kit",
+   "tags": [
+    "mail-in",
+    "standardcheck",
+    "rapidcheck",
+    "sample"
+   ],
+   "group": "Products + treatment",
+   "w": 198,
+   "h": 240
+  },
+  {
+   "key": "bottle",
+   "label": "Bottle",
+   "tags": [
+    "bottle",
+    "source",
+    "distilled"
+   ],
+   "group": "Products + treatment",
+   "w": 101,
+   "h": 240
+  },
+  {
+   "key": "straw",
+   "label": "Straw",
+   "tags": [
+    "straw",
+    "treat",
+    "silver"
+   ],
+   "group": "Products + treatment",
+   "w": 78,
+   "h": 240
+  },
+  {
+   "key": "tablet",
+   "label": "Tablet",
+   "tags": [
+    "tablet",
+    "treat",
+    "tablets"
+   ],
+   "group": "Products + treatment",
+   "w": 128,
+   "h": 240
+  },
+  {
+   "key": "cartridge",
+   "label": "Cartridge",
+   "tags": [
+    "cartridge",
+    "treat",
+    "iodine"
+   ],
+   "group": "Products + treatment",
+   "w": 240,
+   "h": 107
+  },
+  {
+   "key": "filter",
+   "label": "Filter",
+   "tags": [
+    "filter",
+    "treat"
+   ],
+   "group": "Products + treatment",
+   "w": 171,
+   "h": 240
+  },
+  {
+   "key": "system",
+   "label": "Centralized system",
+   "tags": [
+    "system",
+    "centralized"
+   ],
+   "group": "Products + treatment",
+   "w": 234,
+   "h": 240
+  },
+  {
+   "key": "shock",
+   "label": "Shock",
+   "tags": [
+    "shock",
+    "clean",
+    "remediate",
+    "fail"
+   ],
+   "group": "Products + treatment",
+   "w": 146,
+   "h": 240
+  },
+  {
+   "key": "b24",
+   "label": "24 HRS badge",
+   "tags": [
+    "24",
+    "rapidcheck",
+    "tomorrow"
+   ],
+   "group": "Badges",
+   "w": 240,
+   "h": 240
+  },
+  {
+   "key": "b2d",
+   "label": "2 DAYS badge",
+   "tags": [
+    "2 days",
+    "mycheck",
+    "simcheck"
+   ],
+   "group": "Badges",
+   "w": 240,
+   "h": 240
+  },
+  {
+   "key": "b3d",
+   "label": "3 DAYS badge",
+   "tags": [
+    "3 days"
+   ],
+   "group": "Badges",
+   "w": 240,
+   "h": 240
+  },
+  {
+   "key": "b5d",
+   "label": "5 DAYS badge",
+   "tags": [
+    "5 days",
+    "standardcheck"
+   ],
+   "group": "Badges",
+   "w": 240,
+   "h": 240
+  },
+  {
+   "key": "b80",
+   "label": "80% badge",
+   "tags": [
+    "80%"
+   ],
+   "group": "Badges",
+   "w": 240,
+   "h": 240
+  },
+  {
+   "key": "b95",
+   "label": "95% badge",
+   "tags": [
+    "95%"
+   ],
+   "group": "Badges",
+   "w": 240,
+   "h": 240
+  },
+  {
+   "key": "b99",
+   "label": "99% badge",
+   "tags": [
+    "99%"
+   ],
+   "group": "Badges",
+   "w": 240,
+   "h": 240
+  },
+  {
+   "key": "b999",
+   "label": "99.9% badge",
+   "tags": [
+    "99.9%"
+   ],
+   "group": "Badges",
+   "w": 240,
+   "h": 240
+  },
+  {
+   "key": "bepa",
+   "label": "EPA seal",
+   "tags": [
+    "epa",
+    "method",
+    "9215"
+   ],
+   "group": "Badges",
+   "w": 240,
+   "h": 239
+  },
+  {
+   "key": "bfc",
+   "label": "FC badge",
+   "tags": [
+    "flow cytometry",
+    "fc"
+   ],
+   "group": "Badges",
+   "w": 240,
+   "h": 240
+  },
+  {
+   "key": "bhpc",
+   "label": "HPC badge",
+   "tags": [
+    "hpc"
+   ],
+   "group": "Badges",
+   "w": 240,
+   "h": 240
+  },
+  {
+   "key": "br2a",
+   "label": "R2A badge",
+   "tags": [
+    "r2a",
+    "standardcheck"
+   ],
+   "group": "Badges",
+   "w": 240,
+   "h": 240
+  },
+  {
+   "key": "bsim",
+   "label": "SIM badge",
+   "tags": [
+    "sim",
+    "simcheck"
+   ],
+   "group": "Badges",
+   "w": 240,
+   "h": 240
+  }
+ ],
+ "banners": [
+  {
+   "key": "header-agenics",
+   "label": "Agenics header",
+   "file": "header-agenics.jpg",
+   "w": 600,
+   "h": 150,
+   "tags": [
+    "email",
+    "banner",
+    "header",
+    "agenics"
+   ]
+  },
+  {
+   "key": "header-mycheck",
+   "label": "MyCheck header",
+   "file": "header-mycheck.jpg",
+   "w": 600,
+   "h": 150,
+   "tags": [
+    "email",
+    "banner",
+    "header",
+    "mycheck"
+   ]
+  },
+  {
+   "key": "header-standardcheck",
+   "label": "StandardCheck header",
+   "file": "header-standardcheck.png",
+   "w": 600,
+   "h": 150,
+   "tags": [
+    "email",
+    "banner",
+    "header",
+    "standardcheck"
+   ]
+  },
+  {
+   "key": "header-rapidcheck",
+   "label": "RapidCheck header",
+   "file": "header-rapidcheck.png",
+   "w": 600,
+   "h": 150,
+   "tags": [
+    "email",
+    "banner",
+    "header",
+    "rapidcheck"
+   ]
+  },
+  {
+   "key": "header-simcheck",
+   "label": "SimCheck header",
+   "file": "header-simcheck.png",
+   "w": 600,
+   "h": 150,
+   "tags": [
+    "email",
+    "banner",
+    "header",
+    "simcheck"
+   ]
+  },
+  {
+   "key": "footer-agenics",
+   "label": "Agenics footer",
+   "file": "footer-agenics.png",
+   "w": 600,
+   "h": 125,
+   "tags": [
+    "email",
+    "banner",
+    "footer",
+    "agenics"
+   ]
+  },
+  {
+   "key": "footer-products",
+   "label": "Products footer",
+   "file": "footer-products.png",
+   "w": 600,
+   "h": 125,
+   "tags": [
+    "email",
+    "banner",
+    "footer",
+    "products"
+   ]
+  }
+ ]
+}
