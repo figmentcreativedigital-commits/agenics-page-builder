@@ -13,6 +13,8 @@ interface EmailUi {
   graphicId: string | null;
   selected: string | null;
   view: "desktop" | "phone";
+  /** On Home: the projects, or the brand library. */
+  homeView: "projects" | "brand";
   set: (patch: Partial<Omit<EmailUi, "set">>) => void;
 }
 
@@ -23,5 +25,6 @@ export const useEmailUi = create<EmailUi>((set) => ({
   graphicId: null,
   selected: null,
   view: "desktop",
+  homeView: "projects",
   set: (patch) => set(patch),
 }));

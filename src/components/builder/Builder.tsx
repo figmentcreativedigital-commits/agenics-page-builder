@@ -692,7 +692,12 @@ export function Builder() {
     setKeys(false);
     useBuilder.getState().setPreview(false);
     rememberInProject(false);
+    useEmailUi.getState().set({ homeView: "projects" });
     setHome(true);
+  };
+  const goBrand = () => {
+    goHome();
+    useEmailUi.getState().set({ homeView: "brand" });
   };
 
   if (!ready) return <div className="pb-loading">Loading the page builder…</div>;
@@ -702,7 +707,7 @@ export function Builder() {
       <div className="pb pb--home">
         <Home onOpen={(id, at) => openProject(id, at?.emailId, at)} onNew={() => setNewPage(true)} />
         <Toast />
-        {jump ? <Palette inProject={false} onGo={(id, at) => openProject(id, at?.emailId, at)} onClose={() => setJump(false)} actions={[{ label: "New project", run: () => setNewPage(true) }]} /> : null}
+        {jump ? <Palette inProject={false} onGo={(id, at) => openProject(id, at?.emailId, at)} onClose={() => setJump(false)} actions={[{ label: "Brand library", hint: "Icons, logos, banners", run: goBrand }, { label: "New project", run: () => setNewPage(true) }]} /> : null}
         {newPage ? <NewPageDialog project onClose={() => setNewPage(false)} onCreated={(_, emailId) => openProject(undefined, emailId)} /> : null}
       </div>
     );
@@ -760,6 +765,7 @@ export function Builder() {
           onClose={() => setJump(false)}
           actions={[
             { label: "All projects", run: goHome },
+            { label: "Brand library", hint: "Icons, logos, banners", run: goBrand },
             { label: "Share a preview link", run: () => setSharing(true) },
             { label: "Keyboard shortcuts", hint: "?", run: () => setKeys(true) },
           ]}

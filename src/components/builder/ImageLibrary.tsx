@@ -19,6 +19,11 @@ export function ImageLibrary() {
   const page = useBuilder((s) => activePage(s));
   const update = useBuilder((s) => s.updateField);
   const [uploads, setUploads] = useState<Upload[] | null>(null);
+  const [find, setFind] = useState("");
+  const graphics = useMemo(() => {
+    const words = find.toLowerCase().split(/\s+/).filter(Boolean);
+    return BRAND_GRAPHICS.filter((g) => words.every((w) => g.label.toLowerCase().includes(w)));
+  }, [find]);
   const input = useRef<HTMLInputElement>(null);
 
   const mod = page?.modules.find((m) => m.uid === target?.uid);
@@ -98,10 +103,15 @@ export function ImageLibrary() {
         </div>
 
         <div className="pb-lib-head">
-          <p className="pb-blocks__cat">Logos and icons</p>
+          <p className="pb-blocks__cat">Logos, icons and illustrations</p>
+          <label className="pb-lib-find">
+            <span className="sr-only">Find a logo, icon or illustration</span>
+            <input type="search" placeholder="Find one: water, 24, patient…" value={find} onChange={(e) => setFind(e.target.value)} />
+          </label>
         </div>
         <div className="pb-lib-grid">
-          {BRAND_GRAPHICS.map(({ dark, ...g }) => (
+          {graphics.length ? null : <p className="pb-hint">Nothing matches “{find.trim()}”.</p>}
+          {graphics.map(({ dark, ...g }) => (
             <button key={g.src} type="button" className={`pb-lib-item ${dark ? "pb-lib-item--dark" : ""} ${current?.src === g.src ? "is-on" : ""}`} onClick={() => choose({ id: null, ...g })}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={g.src} alt="" />
