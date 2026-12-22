@@ -6087,6 +6087,11 @@ button.pb-chip--go:hover {
   .pb.has-comments .pb-jump {
     padding: 0 9px;
   }
+  /* The save state keeps its icon and gives up its word */
+  .pb.has-comments .pb-top--work .pb-saved {
+    font-size: 0;
+    gap: 0;
+  }
   .pb.has-comments .pb-worksw button {
     padding: 0 8px;
   }
@@ -6101,4 +6106,36 @@ button.pb-chip--go:hover {
   .pb.has-comments .pb-email__left {
     display: none;
   }
+}
+
+/* In the comments: whether clients can see this project */
+.pb-review {
+  display: grid;
+  gap: 6px;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--ag-silver-40);
+}
+.pb-review.is-on {
+  background: var(--ag-cyan-12);
+}
+.pb-review__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.pb-review__row span {
+  display: grid;
+  font-size: 13px;
+  color: var(--ag-charcoal);
+}
+.pb-review__row b {
+  color: var(--ag-navy);
+}
+.pb-review .pb-switch.is-on {
+  background: var(--ag-navy);
+}
+.pb-review .pb-linkbtn {
+  justify-self: start;
+  font-size: 13px;
 }

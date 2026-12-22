@@ -43,7 +43,13 @@ interface State {
 }
 export const useComments = create<State>(() => ({ threads: {}, counts: {}, open: false, error: "" }));
 
-const on = () => ["syncing", "saved", "error", "offline"].includes(useCloud.getState().status);
+const cloudOn = () => ["syncing", "saved", "error", "offline"].includes(useCloud.getState().status);
+/** Who is commenting and whether comments are reachable. The Studio answers from cloud save; the review view sets its own. */
+let cfg: { enabled: () => boolean; name: () => string } = { enabled: cloudOn, name: cloudName };
+export const configureComments = (c: Partial<typeof cfg>) => {
+  cfg = { ...cfg, ...c };
+};
+const on = () => cfg.enabled();
 const loadedAt = new Map<string, number>();
 let lastWrite = 0;
 /** When this browser last commented: teammates' tabs fetch when they see it move. */
@@ -88,7 +94,7 @@ export async function loadCounts(): Promise<void> {
 
 async function post(pid: string, body: Record<string, unknown>): Promise<boolean> {
   try {
-    await call("/api/comments", { method: "POST", body: JSON.stringify({ pid, name: cloudName(), ...body }) });
+    await call("/api/comments", { method: "POST", body: JSON.stringify({ pid, name: cfg.name(), ...body }) });
     lastWrite = Date.now();
     await loadComments(pid);
     return true;

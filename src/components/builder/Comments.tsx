@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useCloud } from "@/lib/cloud";
+import { cloudName, useCloud } from "@/lib/cloud";
 import { addComment, ago, anchorFor, anchorLabel, isHere, loadComments, loadCounts, replyTo, setResolved, useComments, type Thread } from "@/lib/comments";
 import { useEmailUi, type Workspace } from "@/lib/email/ui";
 import { initials, toneFor } from "@/lib/presence";
@@ -80,6 +80,45 @@ export function useHomeCounts() {
   useEffect(() => {
     if (cloudOn(status)) void loadCounts();
   }, [status]);
+}
+
+/** Whether clients can see this project. The team flips it; the review view lists only what is on. */
+function ReviewSwitch() {
+  const page = useBuilder((s) => activePage(s));
+  const update = useBuilder((s) => s.updatePage);
+  const showToast = useBuilder((s) => s.showToast);
+  if (!page) return null;
+  const on = !!page.review?.on;
+  const link = typeof window === "undefined" ? "" : `${window.location.origin}/review?p=${page.id}`;
+  return (
+    <div className={`pb-review ${on ? "is-on" : ""}`}>
+      <div className="pb-review__row">
+        <span id="pb-review-label">
+          <b>{on ? "Up for client review" : "Client review is off"}</b>
+          <small>{on ? "Anyone with the view-only passcode can read this project and comment. They can't change it." : "Only the team can see this project."}</small>
+        </span>
+        <button type="button" role="switch" aria-checked={on} aria-labelledby="pb-review-label" className={`pb-switch ${on ? "is-on" : ""}`} onClick={() => update({ review: { on: !on, at: Date.now(), by: cloudName() } })}>
+          <i />
+        </button>
+      </div>
+      {on ? (
+        <button
+          type="button"
+          className="pb-linkbtn"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(link);
+              showToast("Copied the review link. Send it with the view-only passcode.");
+            } catch {
+              showToast(link);
+            }
+          }}
+        >
+          Copy the review link
+        </button>
+      ) : null}
+    </div>
+  );
 }
 
 function Who({ name, role }: { name: string; role: "team" | "client" }) {
@@ -242,6 +281,8 @@ export function CommentsDrawer() {
           <Icon name="close" size={16} />
         </button>
       </header>
+
+      <ReviewSwitch />
 
       <div className="pb-comments__new">
         <label htmlFor="pb-comment-new">

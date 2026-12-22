@@ -96,6 +96,8 @@ export interface PageDoc {
   campaign?: Campaign;
   /** The rep hub page's settings (lib/hub). The resources on it are the one-pagers. */
   hub?: HubSettings;
+  /** Up for review: people with the view-only passcode can open it read-only and comment. */
+  review?: { on: boolean; at: number; by: string };
   /** The product line the project is for (see lib/projects). Unset: worked out from the page. */
   productLine?: ProductLine;
   /**
